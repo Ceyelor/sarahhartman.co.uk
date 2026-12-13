@@ -11,6 +11,9 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
 header{display:flex;justify-content:space-between;align-items:stretch;gap:20px 24px;flex-wrap:wrap;padding:40px clamp(12px,3vw,40px) 32px;max-width:1600px;margin:0 auto}
+/* Header stays at the top: slides away when scrolling down, comes back on a small scroll up */
+header{position:sticky;top:0;z-index:30;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);transition:transform .3s ease}
+header.hide{transform:translateY(-100%)}
 .brand,.right{display:flex;flex-direction:column}
 .right{align-items:flex-end}
 .name{font-size:clamp(26px,4vw,38px);font-weight:500;letter-spacing:.02em;margin:0}
@@ -45,6 +48,14 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 .vitem:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
 .vitem:nth-child(even) .vmedia{order:2}
 @media (max-width:800px){.vitem,.vitem:nth-child(even){grid-template-columns:1fr}.vitem:nth-child(even) .vmedia{order:0}.videos{gap:48px}}
+
+/* Mobile menu button (hidden on desktop) */
+.burger{display:none;background:none;border:0;padding:10px 8px;cursor:pointer;color:var(--fg)}
+.burger span{display:block;width:24px;height:1.5px;background:currentColor;transition:transform .2s,opacity .2s}
+.burger span+span{margin-top:6px}
+.navopen .burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.navopen .burger span:nth-child(2){opacity:0}
+.navopen .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 
 /* Photography dropdown */
 .dd{position:relative}
@@ -87,7 +98,14 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 @media (max-width:560px){
   header{padding-top:28px}
   .right{align-items:flex-start}
-  nav.tabs{gap:2px;justify-content:flex-start;margin-left:-12px}
+  header{row-gap:0}
+  .brand{padding-right:48px}
+  .right{width:100%}
+  .burger{display:block;position:absolute;top:24px;right:clamp(4px,3vw,32px)}
+  nav.tabs{display:none;flex-direction:column;align-items:flex-start;gap:0;margin:16px 0 0 -14px}
+  .navopen nav.tabs{display:flex}
+  nav.tabs a.tab{padding:9px 14px}
+  .dd .menu,.dd.open .menu{display:block;position:static;border:0;box-shadow:none;background:none;padding:0 0 4px 14px;min-width:0}
   .social{justify-content:flex-start}
   .photos{--h:130px;gap:8px}
 }
