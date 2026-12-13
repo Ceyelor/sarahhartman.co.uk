@@ -37,10 +37,11 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 section[hidden]{display:none}
 
 /* Photography: columns grid */
-.photos{columns:3 320px;column-gap:14px}
-.photo{break-inside:avoid;margin:0 0 14px;display:block;width:100%;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
-.photo img{display:block;width:100%;height:auto}
-.photo .ph{display:block;width:100%}
+.photos{--h:clamp(180px,22vw,320px);display:flex;flex-wrap:wrap;gap:14px}
+.photos::after{content:"";flex-grow:1000000}
+.photo{display:block;height:var(--h);flex-grow:var(--r,1.5);flex-basis:calc(var(--r,1.5) * var(--h));max-width:100%;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.photo .ph{display:block;width:100%;height:100%}
 
 /* Videography: list of panels */
 .videos{display:flex;flex-direction:column;gap:64px;max-width:1300px;margin:0 auto;padding-top:8px}
@@ -93,8 +94,7 @@ nav.tabs .menu button[aria-selected="true"]{color:var(--fg)}
   .right{align-items:flex-start}
   nav.tabs{gap:2px;justify-content:flex-start;margin-left:-12px}
   .social{justify-content:flex-start}
-  .photos{columns:2 150px;column-gap:8px}
-  .photo{margin-bottom:8px}
+  .photos{--h:130px;gap:8px}
 }
 </style>
 </head>
@@ -200,7 +200,7 @@ let cur = -1;
 let PHOTOS = GALLERIES.digital;
 function renderPhotos(){
   $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
-  <button class="photo" type="button" data-i="${i}" aria-label="Open ${esc(p.alt)}">
+  <button class="photo" type="button" data-i="${i}" style="--r:${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
     ${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy">`
             : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
   </button>`).join("");
