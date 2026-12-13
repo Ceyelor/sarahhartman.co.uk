@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>sarahhartman.co.uk</title>
+<title>sarahhartman.com</title>
+<meta name="claude:search" content="A minimal portfolio website for a photographer and videographer. Two tabs show a photo gallery and a set of video projects, with links to Instagram, YouTube and email. Clean white layout with a centred name, similar to a classic Squarespace photographer site.">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -23,7 +24,7 @@ header{display:flex;justify-content:space-between;align-items:stretch;gap:20px 2
 .right{align-items:flex-end}
 .name{font-size:clamp(26px,4vw,38px);font-weight:500;letter-spacing:.02em;margin:0}
 .tag{margin:0;color:var(--muted);font-size:15px;letter-spacing:.04em}
-nav.tabs{display:flex;justify-content:flex-end;gap:4px;margin-top:4px;margin-right:-14px}
+nav.tabs{display:flex;align-items:flex-start;justify-content:flex-end;gap:4px;margin-top:4px;margin-right:-14px}
 nav.tabs button{background:none;border:0;padding:7px 14px;font:inherit;font-size:17px;letter-spacing:.02em;color:#a0a0a0;cursor:pointer;transition:color .15s}
 nav.tabs button:hover{color:#555}
 nav.tabs button[aria-selected="true"]{color:var(--fg)}
@@ -58,6 +59,17 @@ section[hidden]{display:none}
 footer{text-align:center;padding:36px 20px 56px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;letter-spacing:.03em}
 footer a{color:var(--fg);border-bottom:1px solid var(--line)}
 footer a:hover{border-bottom-color:var(--fg)}
+
+/* Photography dropdown */
+.dd{position:relative}
+.menu{display:none;position:absolute;top:100%;left:0;z-index:20;min-width:150px;padding:6px 0;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.06)}
+.dd:hover .menu,.dd:focus-within .menu{display:block}
+nav.tabs .menu button{display:block;width:100%;text-align:left;padding:8px 18px;font-size:15px;white-space:nowrap}
+nav.tabs .menu button:hover{color:#555}
+nav.tabs .menu button[aria-selected="true"]{color:var(--fg)}
+@media (hover:none){
+  .dd.open .menu{display:block;position:static;border:0;box-shadow:none;background:none;padding:0 0 4px;min-width:0}
+}
 
 /* About */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start;max-width:1100px;margin:0 auto;padding-top:24px}
@@ -98,7 +110,13 @@ footer a:hover{border-bottom-color:var(--fg)}
   </div>
   <div class="right">
   <nav class="tabs" role="tablist" aria-label="Portfolio sections">
-    <button role="tab" id="tab-photography" aria-controls="photography" aria-selected="true" data-view="photography">Photography</button>
+    <div class="dd" id="photoDd">
+      <button role="tab" id="tab-photography" aria-controls="photography" aria-selected="true" aria-haspopup="true" data-view="photography">Photography</button>
+      <div class="menu" id="subTabs">
+        <button type="button" data-view="digital" aria-selected="true">Digital</button>
+        <button type="button" data-view="film" aria-selected="false">35mm Film</button>
+      </div>
+    </div>
     <button role="tab" id="tab-videography" aria-controls="videography" aria-selected="false" data-view="videography">Videography</button>
     <button role="tab" id="tab-about" aria-controls="about" aria-selected="false" data-view="about">About</button>
   </nav>
@@ -121,7 +139,9 @@ footer a:hover{border-bottom-color:var(--fg)}
   <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden>
     <div class="about">
       <div class="about-text">
-        <p>Hello, my name is Sarah. I'm a photographer and videographer/filmmaker from the North East of England. I built this website to display my portfolio of work, if you'd like to get in touch please use the social links at the top of the page.</p>
+        <p>Hi, I’m Sarah. This is where you can tell people a little about yourself: who you are, what you shoot, and what draws you to photography and video.</p>
+        <p>Add a second paragraph about your approach, your favourite subjects, or the kind of work you take on. When you’re ready, replace this text with your own words.</p>
+        <p>To get in touch, use the email icon at the top of the page.</p>
       </div>
       <div class="about-photo" id="aboutPhoto"></div>
     </div>
@@ -140,15 +160,27 @@ const SITE = {
 };
 
 /* src: path or URL to your image (leave "" to show a placeholder).
-   ratio: width / height, e.g. 3/2 landscape, 2/3 portrait, 1/1 square. */
-const PHOTOS = [
-  {src:"", alt:"Photo 1", ratio:3/2}, {src:"", alt:"Photo 2", ratio:2/3},
-  {src:"", alt:"Photo 3", ratio:1},   {src:"", alt:"Photo 4", ratio:3/2},
-  {src:"", alt:"Photo 5", ratio:4/5}, {src:"", alt:"Photo 6", ratio:3/2},
-  {src:"", alt:"Photo 7", ratio:2/3}, {src:"", alt:"Photo 8", ratio:3/2},
-  {src:"", alt:"Photo 9", ratio:1},   {src:"", alt:"Photo 10", ratio:4/5},
-  {src:"", alt:"Photo 11", ratio:3/2},{src:"", alt:"Photo 12", ratio:2/3}
+   ratio: width / height, e.g. 3/2 landscape, 2/3 portrait, 1/1 square.
+   Add or remove lines to change how many photos each page has. */
+const PHOTOS_DIGITAL = [
+  {src:"", alt:"Digital photo 1", ratio:3/2},
+  {src:"", alt:"Digital photo 2", ratio:2/3},
+  {src:"", alt:"Digital photo 3", ratio:1},
+  {src:"", alt:"Digital photo 4", ratio:3/2},
+  {src:"", alt:"Digital photo 5", ratio:4/5},
+  {src:"", alt:"Digital photo 6", ratio:3/2},
+  {src:"", alt:"Digital photo 7", ratio:2/3},
+  {src:"", alt:"Digital photo 8", ratio:3/2},
+  {src:"", alt:"Digital photo 9", ratio:1},
+  {src:"", alt:"Digital photo 10", ratio:4/5},
+  {src:"", alt:"Digital photo 11", ratio:3/2},
+  {src:"", alt:"Digital photo 12", ratio:2/3}
 ];
+const PHOTOS_FILM = [
+  {src:"", alt:"Film photo 1", ratio:3/2},
+  {src:"", alt:"Film photo 2", ratio:2/3}
+];
+const GALLERIES = {digital: PHOTOS_DIGITAL, film: PHOTOS_FILM};
 
 /* Self-hosted videos.
    src: path to your video file (.mp4 works best). poster: preview image shown before playing (optional).
@@ -185,11 +217,14 @@ const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*
 
 /* Photography grid */
 let cur = -1;
-$("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
+let PHOTOS = GALLERIES.digital;
+function renderPhotos(){
+  $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
   <button class="photo" type="button" data-i="${i}" aria-label="Open ${esc(p.alt)}">
     ${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy">`
             : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
   </button>`).join("");
+}
 function showPhoto(i){
   cur = (i + PHOTOS.length) % PHOTOS.length;
   const p = PHOTOS[cur];
@@ -242,16 +277,32 @@ $("#videoGrid").addEventListener("play", e => {
 $("#aboutPhoto").innerHTML = ABOUT_PHOTO ? `<img src="${esc(ABOUT_PHOTO)}" alt="Portrait of ${esc(SITE.name)}">` : "Your photo here";
 
 /* Tabs with hash routing: #photography / #videography / #about */
-const views = ["photography","videography","about"];
+const views = ["digital","film","videography","about"];
+let lastPhoto = "digital";
 function show(v){
-  if(!views.includes(v)) v = "photography";
-  views.forEach(n => {
-    $("#"+n).hidden = n !== v;
-    $("#tab-"+n).setAttribute("aria-selected", n === v);
-  });
+  closeViewer();
+  if(!views.includes(v)) v = lastPhoto;
+  const photo = v === "digital" || v === "film";
+  if(photo){
+    lastPhoto = v;
+    PHOTOS = GALLERIES[v];
+    renderPhotos();
+  }
+  $("#photography").hidden = !photo;
+  $("#videography").hidden = v !== "videography";
+  $("#about").hidden = v !== "about";
+  $("#tab-photography").setAttribute("aria-selected", photo);
+  $("#tab-videography").setAttribute("aria-selected", v === "videography");
+  $("#tab-about").setAttribute("aria-selected", v === "about");
+  $("#photoDd").classList.toggle("open", photo);
+  document.querySelectorAll("#subTabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === v));
 }
-document.querySelectorAll("nav.tabs button").forEach(b =>
-  b.addEventListener("click", () => { closeViewer(); document.querySelectorAll("video").forEach(v => v.pause()); location.hash = b.dataset.view; }));
+document.querySelectorAll("nav.tabs button, #subTabs button").forEach(b =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("video").forEach(x => x.pause());
+    const t = b.dataset.view === "photography" ? lastPhoto : b.dataset.view;
+    if(location.hash.slice(1) === t) show(t); else location.hash = t;
+  }));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
 </script>
