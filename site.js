@@ -11,7 +11,7 @@ const SITE = {
    poster: preview image for a video file (optional; YouTube videos use their own thumbnail).
    meta: the small line under the title (optional). desc: a short description (optional). */
 const VIDEOS = [
-  {title:"Video title", meta:"", desc:"", src:"https://youtu.be/9yWJjDO4HnI", poster:""}
+  {title:"Hartlepool Headland - Short Film", meta:"", desc:"Short film I made of the Hartlepool headland to test out my new camera (Sony A7 IV)", src:"https://youtu.be/9yWJjDO4HnI", poster:""}
 ];
 
 /* Your portrait for the About page (path or URL; "" shows a placeholder). */
