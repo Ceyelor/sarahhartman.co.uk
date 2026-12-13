@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:30;background:var(--bg);border-image:conic-
 header.hide{transform:translateY(-100%)}
 .brand,.right{display:flex;flex-direction:column}
 .right{align-items:flex-end}
-.name{font-size:clamp(26px,4vw,38px);font-weight:500;letter-spacing:.02em;margin:0}
+.name{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(26px,4vw,38px);font-weight:500;letter-spacing:.02em;margin:0}
 nav.tabs{display:flex;align-items:flex-start;justify-content:flex-end;gap:4px;margin-top:4px;margin-right:-14px}
 nav.tabs a.tab{display:block;padding:7px 14px;font-size:17px;letter-spacing:.02em;color:#a0a0a0;transition:color .15s}
 nav.tabs a.tab:hover{color:#555}
