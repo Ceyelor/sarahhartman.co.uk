@@ -18,16 +18,20 @@ const VIDEOS = [
 
 /* Your portrait for the About page (path or URL; "" shows a placeholder). */
 const ABOUT_PHOTO = "About/About Pic.jpg";
+
+/* Pictures for the three boxes on the home page (path or URL).
+   Leave one as "" and the home page uses your newest photo from that section. */
+const HOME_COVERS = {digital:"", film:"", videography:""};
 /* ============ END EDIT SECTION ============ */
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Turns "Photos/x.jpg" into "/Photos/x.jpg" so it works from any page */
 const url = s => /^(https?:)?\//.test(s) ? s : "/" + s;
-const PAGE = document.body.dataset.page;   /* digital | film | videography | about */
+const PAGE = document.body.dataset.page;   /* home | digital | film | videography | about */
 
 /* Old #hash links (e.g. /#film) now go to the clean pages */
-const OLD = {digital:"/", film:"/film/", videography:"/videography/", about:"/about/"};
+const OLD = {digital:"/digital/", film:"/film/", videography:"/videography/", about:"/about/"};
 const oldHash = location.hash.slice(1);
 if(OLD[oldHash] && OLD[oldHash] !== location.pathname) location.replace(OLD[oldHash]);
 
@@ -54,10 +58,11 @@ $("#siteHeader").innerHTML = `
   </div>
   <div class="right">
     <nav class="tabs" aria-label="Portfolio sections">
+      <a class="tab${cls(PAGE === "home")}" href="/">Home</a>
       <div class="dd${isPhoto ? " open" : ""}">
-        <a class="tab${cls(isPhoto)}" href="/">Photography</a>
+        <a class="tab${cls(isPhoto)}" href="/digital/">Photography</a>
         <div class="menu">
-          <a class="${PAGE === "digital" ? "on" : ""}" href="/">Digital</a>
+          <a class="${PAGE === "digital" ? "on" : ""}" href="/digital/">Digital</a>
           <a class="${PAGE === "film" ? "on" : ""}" href="/film/">35mm Film</a>
         </div>
       </div>
@@ -208,6 +213,31 @@ function initVideos(){
   }, true);
 }
 
+/* ---------- Home page ---------- */
+function initHome(){
+  const SECTIONS = [
+    {key:"digital", label:"Digital", href:"/digital/"},
+    {key:"film", label:"35mm Film", href:"/film/"},
+    {key:"videography", label:"Videography", href:"/videography/"}
+  ];
+  const draw = covers => {
+    $("#homeGrid").innerHTML = SECTIONS.map((c,i) => `
+      <a class="card" href="${c.href}">
+        <span class="cover" style="${covers[c.key] ? "" : "background:" + tint(i+2)}">${covers[c.key] ? `<img src="${esc(url(covers[c.key]))}" alt="">` : ""}</span>
+        <h2>${c.label}</h2>
+      </a>`).join("");
+  };
+  const chosen = {};
+  for(const k in HOME_COVERS) if(HOME_COVERS[k]) chosen[k] = encodeURI(HOME_COVERS[k]);
+  const poster = VIDEOS.find(v => v.poster);
+  const fromVideos = poster ? {videography: encodeURI(poster.poster)} : {};
+  fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => ({digital: d.digital && d.digital[0] && d.digital[0].src, film: d.film && d.film[0] && d.film[0].src}))
+    .catch(() => ({}))
+    .then(auto => draw({...fromVideos, ...auto, ...chosen}));
+}
+
 /* ---------- About page ---------- */
 function initAbout(){
   $("#aboutPhoto").innerHTML = ABOUT_PHOTO
@@ -218,3 +248,4 @@ function initAbout(){
 if(isPhoto) initGallery();
 else if(PAGE === "videography") initVideos();
 else if(PAGE === "about") initAbout();
+else if(PAGE === "home") initHome();
