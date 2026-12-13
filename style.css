@@ -21,11 +21,11 @@ nav.tabs{display:flex;align-items:flex-start;justify-content:flex-end;gap:4px;ma
 nav.tabs a.tab{display:block;padding:7px 14px;font-size:17px;letter-spacing:.02em;color:#a0a0a0;transition:color .15s}
 nav.tabs a.tab:hover{color:#555}
 nav.tabs a.tab.on{color:var(--fg)}
-.namerow{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 24px}
-.social{display:flex;justify-content:flex-start;gap:22px;margin-top:0}
-.social a{display:inline-flex;align-items:center;height:24px;color:var(--fg)}
-.social a:hover{color:var(--muted)}
-.social svg{width:24px;height:24px;shape-rendering:geometricPrecision;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.namerow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 28px}
+.social{display:flex;justify-content:flex-start;gap:16px;margin-top:0}
+.social a{display:inline-flex;align-items:center;height:18px;color:#a0a0a0;transition:color .15s}
+.social a:hover{color:var(--fg)}
+.social svg{width:18px;height:18px;shape-rendering:geometricPrecision;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
 main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 
