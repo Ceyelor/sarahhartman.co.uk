@@ -45,6 +45,17 @@ def git_date(path):
         return None
 
 
+def ratio(path):
+    try:
+        with Image.open(path) as im:
+            w, h = im.size
+            if im.getexif().get(0x0112) in (5, 6, 7, 8):  # photo is stored rotated
+                w, h = h, w
+            return round(w / h, 4)
+    except Exception:
+        return 1.5
+
+
 result = {}
 for name, folder in GALLERIES.items():
     items = []
@@ -57,7 +68,7 @@ for name, folder in GALLERIES.items():
             d = (name_date(f) or exif_date(path) or git_date(path)
                  or datetime.fromtimestamp(os.path.getmtime(path)))
             alt = re.sub(r"^\d{4}-\d{2}-\d{2}[-_ ]*", "", stem).replace("-", " ").replace("_", " ").strip()
-            items.append({"src": quote(path), "alt": alt or stem, "date": d.isoformat()})
+            items.append({"src": quote(path), "alt": alt or stem, "date": d.isoformat(), "ratio": ratio(path)})
     items.sort(key=lambda x: x["date"], reverse=True)
     result[name] = items
 
