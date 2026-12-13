@@ -17,7 +17,7 @@ const VIDEOS = [
 ];
 
 /* Your portrait for the About page (path or URL; "" shows a placeholder). */
-const ABOUT_PHOTO = "About/About Pic.jpg";
+const ABOUT_PHOTO = "Photos/About/About Pic.jpg";
 
 /* Pictures for the three boxes on the home page (path or URL).
    Leave one as "" and the home page uses your newest photo from that section. */
