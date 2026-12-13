@@ -6,7 +6,7 @@ const SITE = {
   youtube: "https://youtube.com/@yourchannel"
 };
 
-/* Your videos, in the order they appear.
+/* Your videos, newest first (they appear in this order).
    src: a YouTube link (any form: youtu.be/..., youtube.com/watch?v=...) or a path to a video file (.mp4 works best).
    poster: preview image for a video file (optional; YouTube videos use their own thumbnail).
    meta: the small line under the title (optional). desc: a short description (optional). */
