@@ -1,0 +1,220 @@
+/* ============ EDIT THIS SECTION ============ */
+const SITE = {
+  name: "Sarah Hartman",
+  email: "hello@yourname.com",
+  instagram: "https://instagram.com/yourhandle",
+  youtube: "https://youtube.com/@yourchannel"
+};
+
+/* Self-hosted videos.
+   src: path to your video file (.mp4 works best). poster: preview image shown before playing (optional).
+   desc: a short description (optional). */
+const VIDEOS = [
+  {title:"Video title one",   meta:"Short film · 2026",  desc:"", src:"", poster:""},
+  {title:"Video title two",   meta:"Travel · 2026",      desc:"", src:"", poster:""},
+  {title:"Video title three", meta:"Commercial · 2025",  desc:"", src:"", poster:""},
+  {title:"Video title four",  meta:"Documentary · 2025", desc:"", src:"", poster:""}
+];
+
+/* Your portrait for the About page (path or URL; "" shows a placeholder). */
+const ABOUT_PHOTO = "About/About Pic.jpg";
+/* ============ END EDIT SECTION ============ */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Turns "Photos/x.jpg" into "/Photos/x.jpg" so it works from any page */
+const url = s => /^(https?:)?\//.test(s) ? s : "/" + s;
+const PAGE = document.body.dataset.page;   /* digital | film | videography | about */
+
+/* Old #hash links (e.g. /#film) now go to the clean pages */
+const OLD = {digital:"/", film:"/film/", videography:"/videography/", about:"/about/"};
+const oldHash = location.hash.slice(1);
+if(OLD[oldHash] && OLD[oldHash] !== location.pathname) location.replace(OLD[oldHash]);
+
+/* ---------- Header (same on every page) ---------- */
+const icons = {
+  instagram:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>',
+  youtube:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>',
+  email:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'
+};
+const socials = [
+  ["Email", "mailto:" + SITE.email, icons.email, false],
+  ["Instagram", SITE.instagram, icons.instagram, true],
+  ["YouTube", SITE.youtube, icons.youtube, true]
+].map(([l,h,i,ext]) => `<a href="${esc(h)}" aria-label="${l}" title="${l}"${ext?' target="_blank" rel="noopener"':''}>${i}</a>`).join("");
+
+const isPhoto = PAGE === "digital" || PAGE === "film";
+const cls = on => on ? ' on" aria-current="page' : '';
+$("#siteHeader").innerHTML = `
+  <div class="brand">
+    <div class="namerow">
+      <h1 class="name"><a href="/">${esc(SITE.name)}</a></h1>
+      <div class="social" aria-label="Social links">${socials}</div>
+    </div>
+  </div>
+  <div class="right">
+    <nav class="tabs" aria-label="Portfolio sections">
+      <div class="dd${isPhoto ? " open" : ""}">
+        <a class="tab${cls(isPhoto)}" href="/">Photography</a>
+        <div class="menu">
+          <a class="${PAGE === "digital" ? "on" : ""}" href="/">Digital</a>
+          <a class="${PAGE === "film" ? "on" : ""}" href="/film/">35mm Film</a>
+        </div>
+      </div>
+      <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
+      <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
+    </nav>
+  </div>`;
+
+/* Placeholder tint for tiles without an image */
+const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*47+30)%360} 14% 66%))`;
+
+/* ---------- Photography pages (Digital and 35mm Film) ---------- */
+function initGallery(){
+  let cur = -1;
+  let PHOTOS = [];
+  const PLACEHOLDER = n => Array.from({length:n}, (_,i) => ({src:"", alt:"Photo " + (i+1), ratio:[3/2,2/3,1,4/5][i%4]}));
+
+  function renderPhotos(){
+    $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
+    <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
+      ${p.src ? `<img src="${esc(url(p.src))}" alt="${esc(p.alt)}" loading="lazy">`
+              : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
+    </button>`).join("");
+    layoutPhotos();
+  }
+  function showPhoto(i){
+    cur = (i + PHOTOS.length) % PHOTOS.length;
+    const p = PHOTOS[cur];
+    $("#vStage").innerHTML = p.src
+      ? `<img src="${esc(url(p.src))}" alt="${esc(p.alt)}">`
+      : `<div role="img" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ratio};height:min(calc(100vh - 220px),calc((100vw - 160px) / ${p.ratio}));background:${tint(cur)}"></div>`;
+    $("#photoGrid").hidden = true;
+    $("#viewer").hidden = false;
+    window.scrollTo(0,0);
+  }
+  function closeViewer(){
+    if(cur < 0) return;
+    const i = cur; cur = -1;
+    $("#viewer").hidden = true;
+    $("#photoGrid").hidden = false;
+    const t = document.querySelector('.photo[data-i="' + i + '"]');
+    if(t) t.scrollIntoView({block:"center"});
+  }
+  $("#photoGrid").addEventListener("click", e => {
+    const b = e.target.closest(".photo"); if(b) showPhoto(+b.dataset.i);
+  });
+  $("#vPrev").addEventListener("click", () => showPhoto(cur - 1));
+  $("#vNext").addEventListener("click", () => showPhoto(cur + 1));
+  $("#vClose").addEventListener("click", closeViewer);
+  document.addEventListener("keydown", e => {
+    if(cur < 0) return;
+    if(e.key === "ArrowLeft") showPhoto(cur - 1);
+    else if(e.key === "ArrowRight") showPhoto(cur + 1);
+    else if(e.key === "Escape") closeViewer();
+  });
+
+  /* Lay photos out in even rows (at most 3 per row), newest first, left to right */
+  function layoutPhotos(){
+    const grid = $("#photoGrid");
+    const W = grid.clientWidth;
+    if(grid.hidden || !W) return;
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    const target = W < 600 ? 130 : Math.min(320, Math.max(180, window.innerWidth * 0.22));
+    let row = [], sum = 0;
+    const flush = last => {
+      let h = (W - gap * (row.length - 1)) / sum;
+      if(last && h > target) h = target;
+      row.forEach(el => {
+        const r = +el.dataset.r;
+        el.style.height = h + "px";
+        el.style.width = Math.floor(r * h) + "px";
+      });
+      row = []; sum = 0;
+    };
+    [...grid.children].forEach(el => {
+      row.push(el); sum += +el.dataset.r;
+      if(row.length === 3 || (W - gap * (row.length - 1)) / sum <= target) flush(false);
+    });
+    if(row.length) flush(true);
+  }
+  new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
+
+  /* Drag (mouse) or swipe (touch) the photo to move between photos */
+  const stage = $("#vStage");
+  stage.style.touchAction = "pan-y";
+  stage.style.cursor = "grab";
+  stage.addEventListener("dragstart", e => e.preventDefault());
+  let sx = 0, dx = 0, dragging = false, pid = null;
+  const slide = (x, op, ms) => {
+    stage.style.transition = ms ? `transform ${ms}ms ease, opacity ${ms}ms ease` : "none";
+    stage.style.transform = x ? `translateX(${x}px)` : "";
+    stage.style.opacity = op;
+  };
+  stage.addEventListener("pointerdown", e => {
+    if(cur < 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    dragging = true; pid = e.pointerId; sx = e.clientX; dx = 0;
+    stage.setPointerCapture(pid);
+    stage.style.cursor = "grabbing";
+    slide(0, 1, 0);
+  });
+  stage.addEventListener("pointermove", e => {
+    if(!dragging || e.pointerId !== pid) return;
+    dx = e.clientX - sx;
+    slide(dx, 1, 0);
+  });
+  const release = e => {
+    if(!dragging || e.pointerId !== pid) return;
+    dragging = false;
+    stage.style.cursor = "grab";
+    const far = Math.abs(dx) > Math.min(100, stage.clientWidth * 0.15);
+    if(e.type !== "pointerup" || !far || PHOTOS.length < 2){ slide(0, 1, 180); return; }
+    const dir = dx < 0 ? 1 : -1;   /* drag left = next photo, drag right = previous */
+    slide(-dir * stage.clientWidth * 0.6, 0, 160);
+    setTimeout(() => {
+      showPhoto(cur + dir);
+      slide(dir * 60, 0, 0);
+      void stage.offsetWidth;
+      slide(0, 1, 180);
+    }, 160);
+  };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+
+  /* Load the photo list built from your Photos folders (see make_photos_json.py) */
+  fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => { PHOTOS = data[PAGE] || []; })
+    .catch(() => { PHOTOS = PLACEHOLDER(PAGE === "film" ? 2 : 12); })   /* grey boxes if the list can't be found */
+    .then(renderPhotos);
+}
+
+/* ---------- Videography page ---------- */
+function initVideos(){
+  $("#videoGrid").innerHTML = VIDEOS.map((v,i) => `
+    <article class="vitem">
+      ${v.src
+        ? `<div class="vmedia"><video controls preload="metadata" playsinline${v.poster ? ` poster="${esc(url(encodeURI(v.poster)))}"` : ""} src="${esc(url(encodeURI(v.src)))}"></video></div>`
+        : `<div class="vmedia empty" style="background:${tint(i+5)}">Your video here</div>`}
+      <div class="vinfo">
+        <h2 class="vtitle">${esc(v.title)}</h2>
+        ${v.meta ? `<p class="vmeta">${esc(v.meta)}</p>` : ""}
+        ${v.desc ? `<p class="vdesc">${esc(v.desc)}</p>` : ""}
+      </div>
+    </article>`).join("");
+  /* Only one video plays at a time */
+  $("#videoGrid").addEventListener("play", e => {
+    document.querySelectorAll("#videoGrid video").forEach(v => { if(v !== e.target) v.pause(); });
+  }, true);
+}
+
+/* ---------- About page ---------- */
+function initAbout(){
+  $("#aboutPhoto").innerHTML = ABOUT_PHOTO
+    ? `<img src="${esc(url(encodeURI(ABOUT_PHOTO)))}" alt="Portrait of ${esc(SITE.name)}">`
+    : "Your photo here";
+}
+
+if(isPhoto) initGallery();
+else if(PAGE === "videography") initVideos();
+else if(PAGE === "about") initAbout();
