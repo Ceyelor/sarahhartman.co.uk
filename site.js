@@ -186,7 +186,7 @@ function initGallery(){
   stage.addEventListener("pointerup", release);
   stage.addEventListener("pointercancel", release);
 
-  /* Load the photo list built from your Photos folders (see make_photos_json.py) */
+  /* Load the photo list built from Photos/Digital and Photos/Film (see make_photos_json.py) */
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
     .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(data => { PHOTOS = data[PAGE] || []; })

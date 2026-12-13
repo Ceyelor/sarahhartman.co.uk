@@ -1,4 +1,6 @@
-"""Builds photos.json from the photos/digital and photos/film folders, newest first.
+"""Builds photos.json from the Photos/Digital and Photos/Film folders, newest first.
+
+To add a photo, drop it into Photos/Digital or Photos/Film (names are case-sensitive online).
 
 Date used for each photo (first one found wins):
   1. A date at the start of the file name, e.g. 2026-08-14-lake.jpg
