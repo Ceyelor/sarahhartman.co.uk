@@ -316,7 +316,7 @@ function layoutPhotos(){
   };
   [...grid.children].forEach(el => {
     row.push(el); sum += +el.dataset.r;
-    if((W - gap * (row.length - 1)) / sum <= target) flush(false);
+    if(row.length === 3 || (W - gap * (row.length - 1)) / sum <= target) flush(false);
   });
   if(row.length) flush(true);
 }
