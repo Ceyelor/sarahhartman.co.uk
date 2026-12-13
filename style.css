@@ -11,6 +11,9 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
 header{display:flex;justify-content:space-between;align-items:stretch;gap:20px 24px;flex-wrap:wrap;padding:40px clamp(12px,3vw,40px) 32px;max-width:1600px;margin:0 auto}
+/* Header stays at the top: slides away when scrolling down, comes back on a small scroll up */
+header{position:sticky;top:0;z-index:30;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);transition:transform .3s ease}
+header.hide{transform:translateY(-100%)}
 .brand,.right{display:flex;flex-direction:column}
 .right{align-items:flex-end}
 .name{font-size:clamp(26px,4vw,38px);font-weight:500;letter-spacing:.02em;margin:0}
@@ -95,7 +98,7 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 @media (max-width:560px){
   header{padding-top:28px}
   .right{align-items:flex-start}
-  header{position:relative;row-gap:0}
+  header{row-gap:0}
   .brand{padding-right:48px}
   .right{width:100%}
   .burger{display:block;position:absolute;top:24px;right:clamp(4px,3vw,32px)}

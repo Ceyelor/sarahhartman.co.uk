@@ -77,6 +77,24 @@ $("#siteHeader .burger").addEventListener("click", e => {
   e.currentTarget.setAttribute("aria-expanded", open);
 });
 
+/* Hide the header while scrolling down, show it again as soon as you scroll up */
+{
+  const header = $("#siteHeader");
+  let lastY = scrollY, ticking = false;
+  addEventListener("scroll", () => {
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = Math.max(0, scrollY), dy = y - lastY;
+      if(y < header.offsetHeight || header.classList.contains("navopen")) header.classList.remove("hide");
+      else if(dy > 6) header.classList.add("hide");
+      else if(dy < -6) header.classList.remove("hide");
+      if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
+      ticking = false;
+    });
+  }, {passive:true});
+}
+
 /* Placeholder tint for tiles without an image */
 const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*47+30)%360} 14% 66%))`;
 
