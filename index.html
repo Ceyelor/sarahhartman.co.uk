@@ -321,6 +321,49 @@ function layoutPhotos(){
   if(row.length) flush(true);
 }
 new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
+
+/* Drag (mouse) or swipe (touch) the photo to move between photos */
+(function(){
+  const stage = $("#vStage");
+  stage.style.touchAction = "pan-y";
+  stage.style.cursor = "grab";
+  stage.addEventListener("dragstart", e => e.preventDefault());
+  let sx = 0, dx = 0, dragging = false, pid = null;
+  const slide = (x, op, ms) => {
+    stage.style.transition = ms ? `transform ${ms}ms ease, opacity ${ms}ms ease` : "none";
+    stage.style.transform = x ? `translateX(${x}px)` : "";
+    stage.style.opacity = op;
+  };
+  stage.addEventListener("pointerdown", e => {
+    if(cur < 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    dragging = true; pid = e.pointerId; sx = e.clientX; dx = 0;
+    stage.setPointerCapture(pid);
+    stage.style.cursor = "grabbing";
+    slide(0, 1, 0);
+  });
+  stage.addEventListener("pointermove", e => {
+    if(!dragging || e.pointerId !== pid) return;
+    dx = e.clientX - sx;
+    slide(dx, 1, 0);
+  });
+  const release = e => {
+    if(!dragging || e.pointerId !== pid) return;
+    dragging = false;
+    stage.style.cursor = "grab";
+    const far = Math.abs(dx) > Math.min(100, stage.clientWidth * 0.15);
+    if(e.type !== "pointerup" || !far || PHOTOS.length < 2){ slide(0, 1, 180); return; }
+    const dir = dx < 0 ? 1 : -1;   /* drag left = next photo, drag right = previous */
+    slide(-dir * stage.clientWidth * 0.6, 0, 160);
+    setTimeout(() => {
+      showPhoto(cur + dir);
+      slide(dir * 60, 0, 0);
+      void stage.offsetWidth;
+      slide(0, 1, 180);
+    }, 160);
+  };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+})();
 </script>
 </body>
 </html>
