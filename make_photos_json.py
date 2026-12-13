@@ -10,7 +10,7 @@ from datetime import datetime
 from urllib.parse import quote
 from PIL import Image
 
-GALLERIES = {"digital": "photos/digital", "film": "photos/film"}
+GALLERIES = {"digital": "Photos/Digital", "film": "Photos/Film"}
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 
 
