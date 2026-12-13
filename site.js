@@ -56,7 +56,8 @@ $("#siteHeader").innerHTML = `
     </div>
   </div>
   <div class="right">
-    <nav class="tabs" aria-label="Portfolio sections">
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><span></span><span></span><span></span></button>
+    <nav class="tabs" id="siteNav" aria-label="Portfolio sections">
       <a class="tab${cls(PAGE === "home")}" href="/">Home</a>
       <div class="dd${isPhoto ? " open" : ""}">
         <a class="tab${cls(isPhoto)}" href="/digital/">Photography</a>
@@ -69,6 +70,12 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
+
+/* Mobile: the three-line button opens and closes the menu */
+$("#siteHeader .burger").addEventListener("click", e => {
+  const open = $("#siteHeader").classList.toggle("navopen");
+  e.currentTarget.setAttribute("aria-expanded", open);
+});
 
 /* Placeholder tint for tiles without an image */
 const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*47+30)%360} 14% 66%))`;
