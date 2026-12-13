@@ -6,14 +6,13 @@ const SITE = {
   youtube: "https://youtube.com/@yourchannel"
 };
 
-/* Self-hosted videos.
-   src: path to your video file (.mp4 works best). poster: preview image shown before playing (optional).
-   desc: a short description (optional). */
+/* Your videos, newest first (they appear in this order).
+   src: a YouTube link (any form: youtu.be/..., youtube.com/watch?v=...) or a path to a video file (.mp4 works best).
+   poster: preview image for a video file (optional; YouTube videos use their own thumbnail).
+   meta: the small line under the title (optional). desc: a short description (optional). */
 const VIDEOS = [
-  {title:"Video title one",   meta:"Short film · 2026",  desc:"", src:"", poster:""},
-  {title:"Video title two",   meta:"Travel · 2026",      desc:"", src:"", poster:""},
-  {title:"Video title three", meta:"Commercial · 2025",  desc:"", src:"", poster:""},
-  {title:"Video title four",  meta:"Documentary · 2025", desc:"", src:"", poster:""}
+  {title:"Vinyl Setup (Test) - In My Life", meta:"", desc:"Another test video this time as an excuse to show off my newly completed vinyl player setup.", src:"https://youtu.be/UvyrIFbfmkY", poster:""},
+  {title:"Hartlepool Headland - Short Film", meta:"", desc:"Short film I made of the Hartlepool headland to test out my new camera (Sony A7 IV)", src:"https://youtu.be/9yWJjDO4HnI", poster:""}
 ];
 
 /* Your portrait for the About page (path or URL; "" shows a placeholder). */
@@ -195,10 +194,19 @@ function initGallery(){
 }
 
 /* ---------- Videography page ---------- */
+/* Pulls the video id out of a YouTube link, or returns "" if it isn't one */
+const youtubeId = s => {
+  const m = String(s).match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
+  return m ? m[1] : "";
+};
+const videoPoster = v => v.poster ? encodeURI(v.poster) : (youtubeId(v.src) ? `https://i.ytimg.com/vi/${youtubeId(v.src)}/hqdefault.jpg` : "");
+
 function initVideos(){
   $("#videoGrid").innerHTML = VIDEOS.map((v,i) => `
     <article class="vitem">
-      ${v.src
+      ${youtubeId(v.src)
+        ? `<div class="vmedia"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId(v.src)}?rel=0" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`
+        : v.src
         ? `<div class="vmedia"><video controls preload="metadata" playsinline${v.poster ? ` poster="${esc(url(encodeURI(v.poster)))}"` : ""} src="${esc(url(encodeURI(v.src)))}"></video></div>`
         : `<div class="vmedia empty" style="background:${tint(i+5)}">Your video here</div>`}
       <div class="vinfo">
@@ -229,8 +237,8 @@ function initHome(){
   };
   const chosen = {};
   for(const k in HOME_COVERS) if(HOME_COVERS[k]) chosen[k] = encodeURI(HOME_COVERS[k]);
-  const poster = VIDEOS.find(v => v.poster);
-  const fromVideos = poster ? {videography: encodeURI(poster.poster)} : {};
+  const poster = VIDEOS.map(videoPoster).find(Boolean);
+  const fromVideos = poster ? {videography: poster} : {};
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
     .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
     .then(d => ({digital: d.digital && d.digital[0] && d.digital[0].src, film: d.film && d.film[0] && d.film[0].src}))
