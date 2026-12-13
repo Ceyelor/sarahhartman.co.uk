@@ -74,7 +74,7 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 @media (max-width:700px){.about{grid-template-columns:1fr}}
 
 /* Single-photo viewer */
-.viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);min-height:calc(100vh - 170px);padding-top:36px}
+.viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);min-height:calc(100vh - 170px);padding-top:36px;overflow:hidden;overflow:clip}
 .viewer[hidden]{display:none}
 .stage{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}
 .stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
