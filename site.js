@@ -80,10 +80,15 @@ function initGallery(){
   let PHOTOS = [];
   const PLACEHOLDER = n => Array.from({length:n}, (_,i) => ({src:"", alt:"Photo " + (i+1), ratio:[3/2,2/3,1,4/5][i%4]}));
 
+  /* Smaller copies made at deploy time (see make_photos_json.py); falls back to the original */
+  const big = p => url(p.large || p.src);
+  const srcset = p => ["small","medium","large"].filter(k => p[k] && p[k + "W"])
+    .map(k => `${url(p[k])} ${p[k + "W"]}w`).join(", ");
+
   function renderPhotos(){
     $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
     <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
-      ${p.src ? `<img src="${esc(url(p.src))}" alt="${esc(p.alt)}" loading="lazy">`
+      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="(max-width:600px) 50vw, 33vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`).join("");
     layoutPhotos();
@@ -92,11 +97,16 @@ function initGallery(){
     cur = (i + PHOTOS.length) % PHOTOS.length;
     const p = PHOTOS[cur];
     $("#vStage").innerHTML = p.src
-      ? `<img src="${esc(url(p.src))}" alt="${esc(p.alt)}">`
+      ? `<img src="${esc(big(p))}" alt="${esc(p.alt)}">`
       : `<div role="img" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ratio};height:min(calc(100vh - 220px),calc((100vw - 160px) / ${p.ratio}));background:${tint(cur)}"></div>`;
     $("#photoGrid").hidden = true;
     $("#viewer").hidden = false;
     window.scrollTo(0,0);
+    /* Fetch the photos either side so next/previous show straight away */
+    [cur + 1, cur - 1].forEach(j => {
+      const n = PHOTOS[(j + PHOTOS.length) % PHOTOS.length];
+      if(n && n.src) new Image().src = big(n);
+    });
   }
   function closeViewer(){
     if(cur < 0) return;
@@ -134,6 +144,8 @@ function initGallery(){
         const r = +el.dataset.r;
         el.style.height = h + "px";
         el.style.width = Math.floor(r * h) + "px";
+        const img = el.querySelector("img[srcset]");
+        if(img) img.sizes = Math.ceil(r * h) + "px";   /* lets the browser pick the right-sized copy */
       });
       row = []; sum = 0;
     };
@@ -233,7 +245,10 @@ function initHome(){
   const fromVideos = poster ? {videography: encodeURI(poster.poster)} : {};
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
     .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => ({digital: d.digital && d.digital[0] && d.digital[0].src, film: d.film && d.film[0] && d.film[0].src}))
+    .then(d => {
+      const first = k => d[k] && d[k][0] && (d[k][0].medium || d[k][0].src);
+      return {digital: first("digital"), film: first("film")};
+    })
     .catch(() => ({}))
     .then(auto => draw({...fromVideos, ...auto, ...chosen}));
 }

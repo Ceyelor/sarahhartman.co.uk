@@ -6,14 +6,23 @@ Date used for each photo (first one found wins):
   1. A date at the start of the file name, e.g. 2026-08-14-lake.jpg
   2. The "date taken" stored inside the photo (EXIF)
   3. The date the file was added to the repository
+
+It also makes smaller, faster-loading copies of every photo in the "resized" folder
+(small and medium ones for the gallery grid, a large one for the full-screen view).
+Your originals are never changed. The "resized" folder is rebuilt on every deploy
+and is not saved in the repository.
 """
 import json, os, re, subprocess
 from datetime import datetime
 from urllib.parse import quote
-from PIL import Image
+from PIL import Image, ImageOps
 
 GALLERIES = {"digital": "Photos/Digital", "film": "Photos/Film"}
 EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+RESIZED = "resized"
+# Longest side, in pixels, of each copy. "large" is used in the full-screen viewer.
+SIZES = {"small": 480, "medium": 960, "large": 2000}
+QUALITY = 80
 
 
 def load_dates():
@@ -79,6 +88,29 @@ def ratio(path):
         return 1.5
 
 
+def make_copies(path, folder, stem):
+    """Writes WebP copies of one photo and returns {size: (url, width)}."""
+    out = {}
+    try:
+        with Image.open(path) as im:
+            im = ImageOps.exif_transpose(im)
+            if im.mode not in ("RGB", "RGBA"):
+                im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+            for size, edge in SIZES.items():
+                dest = f"{RESIZED}/{folder}/{stem}-{size}.webp"
+                if not (os.path.exists(dest) and os.path.getmtime(dest) >= os.path.getmtime(path)):
+                    copy = im.copy()
+                    copy.thumbnail((edge, edge), Image.LANCZOS)  # never enlarges
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    copy.save(dest, "WEBP", quality=QUALITY, method=4)
+                with Image.open(dest) as done:
+                    out[size] = (quote(dest), done.width)
+    except Exception as e:
+        print(f"Could not resize {path}: {e}")
+        return {}
+    return out
+
+
 result = {}
 for name, folder in GALLERIES.items():
     items = []
@@ -91,7 +123,11 @@ for name, folder in GALLERIES.items():
             d = (name_date(f) or DATES.get(f) or exif_date(path) or git_date(path)
                  or datetime.fromtimestamp(os.path.getmtime(path)))
             alt = re.sub(r"^\d{4}-\d{2}-\d{2}[-_ ]*", "", stem).replace("-", " ").replace("_", " ").strip()
-            items.append({"src": quote(path), "alt": alt or stem, "date": d.isoformat(), "ratio": ratio(path)})
+            item = {"src": quote(path), "alt": alt or stem, "date": d.isoformat(), "ratio": ratio(path)}
+            for size, (u, w) in make_copies(path, folder, stem).items():
+                item[size] = u
+                item[size + "W"] = w
+            items.append(item)
     items.sort(key=lambda x: (x["date"], x["src"]), reverse=True)
     result[name] = items
 
