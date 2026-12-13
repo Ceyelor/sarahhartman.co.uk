@@ -158,28 +158,9 @@ const SITE = {
   youtube: "https://youtube.com/@yourchannel"
 };
 
-/* src: path or URL to your image (leave "" to show a placeholder).
-   ratio: width / height, e.g. 3/2 landscape, 2/3 portrait, 1/1 square.
-   Add or remove lines to change how many photos each page has. */
-const PHOTOS_DIGITAL = [
-  {src:"", alt:"Digital photo 1", ratio:3/2},
-  {src:"", alt:"Digital photo 2", ratio:2/3},
-  {src:"", alt:"Digital photo 3", ratio:1},
-  {src:"", alt:"Digital photo 4", ratio:3/2},
-  {src:"", alt:"Digital photo 5", ratio:4/5},
-  {src:"", alt:"Digital photo 6", ratio:3/2},
-  {src:"", alt:"Digital photo 7", ratio:2/3},
-  {src:"", alt:"Digital photo 8", ratio:3/2},
-  {src:"", alt:"Digital photo 9", ratio:1},
-  {src:"", alt:"Digital photo 10", ratio:4/5},
-  {src:"", alt:"Digital photo 11", ratio:3/2},
-  {src:"", alt:"Digital photo 12", ratio:2/3}
-];
-const PHOTOS_FILM = [
-  {src:"Photos/Film/000097060025.png", alt:"Film photo 2", ratio:3/2},
-  {src:"Photos/Film/000097060023.png", alt:"Film photo 1", ratio:3/2}
-];
-const GALLERIES = {digital: PHOTOS_DIGITAL, film: PHOTOS_FILM};
+/* Photos load automatically from photos.json. The grey placeholders only show if that file can't be found. */
+const PLACEHOLDER = n => Array.from({length:n}, (_,i) => ({src:"", alt:"Photo " + (i+1), ratio:[3/2,2/3,1,4/5][i%4]}));
+const GALLERIES = {digital: PLACEHOLDER(12), film: PLACEHOLDER(2)};
 
 /* Self-hosted videos.
    src: path to your video file (.mp4 works best). poster: preview image shown before playing (optional).
@@ -304,6 +285,16 @@ document.querySelectorAll("nav.tabs button, #subTabs button").forEach(b =>
   }));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
+
+/* Load the photo list built from your photos folders */
+fetch("photos.json")
+  .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => {
+    GALLERIES.digital = data.digital || [];
+    GALLERIES.film = data.film || [];
+    show(location.hash.slice(1));
+  })
+  .catch(() => {});  
 </script>
 </body>
 </html>
