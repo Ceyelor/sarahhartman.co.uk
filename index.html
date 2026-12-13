@@ -191,7 +191,7 @@ const VIDEOS = [
   {title:"Video title four",  meta:"Documentary · 2025", desc:"", src:"", poster:""}
 ];
 /* Your portrait for the About page (path or URL; "" shows a placeholder). */
-const ABOUT_PHOTO = "";
+const ABOUT_PHOTO = "About/About Pic.jpg";
 /* ============ END EDIT SECTION ============ */
 
 const $ = s => document.querySelector(s);
@@ -273,7 +273,7 @@ $("#videoGrid").addEventListener("play", e => {
 }, true);
 
 /* About photo */
-$("#aboutPhoto").innerHTML = ABOUT_PHOTO ? `<img src="About/About Pic.jpg" alt="Portrait of ${esc(SITE.name)}">`;
+$("#aboutPhoto").innerHTML = ABOUT_PHOTO ? `<img src="${esc(ABOUT_PHOTO)}" alt="Portrait of ${esc(SITE.name)}">` : "Your photo here";
 
 /* Tabs with hash routing: #photography / #videography / #about */
 const views = ["digital","film","videography","about"];
