@@ -1,0 +1,66 @@
+"""Builds photos.json from the photos/digital and photos/film folders, newest first.
+
+Date used for each photo (first one found wins):
+  1. A date at the start of the file name, e.g. 2026-08-14-lake.jpg
+  2. The "date taken" stored inside the photo (EXIF)
+  3. The date the file was added to the repository
+"""
+import json, os, re, subprocess
+from datetime import datetime
+from urllib.parse import quote
+from PIL import Image
+
+GALLERIES = {"digital": "photos/digital", "film": "photos/film"}
+EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def name_date(filename):
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", filename)
+    if m:
+        try:
+            return datetime(int(m[1]), int(m[2]), int(m[3]))
+        except ValueError:
+            return None
+    return None
+
+
+def exif_date(path):
+    try:
+        with Image.open(path) as im:
+            exif = im.getexif()
+            raw = exif.get_ifd(0x8769).get(0x9003) or exif.get(0x0132)
+            if raw:
+                return datetime.strptime(str(raw).strip(), "%Y:%m:%d %H:%M:%S")
+    except Exception:
+        pass
+    return None
+
+
+def git_date(path):
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", path],
+                             capture_output=True, text=True).stdout.strip()
+        return datetime.fromtimestamp(int(out)) if out else None
+    except Exception:
+        return None
+
+
+result = {}
+for name, folder in GALLERIES.items():
+    items = []
+    if os.path.isdir(folder):
+        for f in os.listdir(folder):
+            stem, ext = os.path.splitext(f)
+            if ext.lower() not in EXTS:
+                continue
+            path = f"{folder}/{f}"
+            d = (name_date(f) or exif_date(path) or git_date(path)
+                 or datetime.fromtimestamp(os.path.getmtime(path)))
+            alt = re.sub(r"^\d{4}-\d{2}-\d{2}[-_ ]*", "", stem).replace("-", " ").replace("_", " ").strip()
+            items.append({"src": quote(path), "alt": alt or stem, "date": d.isoformat()})
+    items.sort(key=lambda x: x["date"], reverse=True)
+    result[name] = items
+
+with open("photos.json", "w", encoding="utf-8") as fh:
+    json.dump(result, fh, indent=2)
+print({k: len(v) for k, v in result.items()})
