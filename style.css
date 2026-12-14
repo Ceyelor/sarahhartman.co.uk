@@ -100,14 +100,14 @@ body[data-page="home"] .panels{margin-top:-90px}   /* the bar's 12px gap + 50px 
 .panel-text h2{margin:0;font-size:clamp(24px,2.6vw,38px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .panel-text p{margin:6px 0 18px;font-size:15px;color:rgba(255,255,255,.9)}
 .pill,.pill-dd{pointer-events:auto;text-shadow:none}
-.pill{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 20px;border-radius:999px;color:#111;font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s;
+.pill{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 20px;border-radius:6px;color:#111;font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08)}
 .pill:hover{background:rgba(255,255,255,.92)}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 /* Photography button: Digital and 35mm Film slide out to its right on hover */
 .pill-dd{position:relative;display:flex;align-items:center;gap:8px}
 .pill-menu{display:flex;gap:8px;opacity:0;visibility:hidden;transform:translateX(-10px);transition:opacity .2s ease,transform .25s ease,visibility .2s}
-.pill-menu a{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;color:#111;font-size:15px;white-space:nowrap;
+.pill-menu a{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:6px;color:#111;font-size:15px;white-space:nowrap;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08);transition:background .15s}
 .pill-menu a:hover{background:rgba(255,255,255,.92)}
 .pill-dd:hover .pill-menu,.pill-dd:focus-within .pill-menu,.pill-dd.open .pill-menu{opacity:1;visibility:visible;transform:none}
