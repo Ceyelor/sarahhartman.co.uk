@@ -80,6 +80,10 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 /* Single-photo viewer */
 .viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);min-height:calc(100vh - 170px);padding-top:36px;overflow:hidden;overflow:clip}
 .viewer[hidden]{display:none}
+/* While a photo is open, the whole page can be dragged or swiped sideways */
+body.viewing{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+body.viewing.grabbing{cursor:grabbing}
+body.viewing #siteHeader{cursor:auto}
 .stage{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}
 .stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
 .vnav,.vclose{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
