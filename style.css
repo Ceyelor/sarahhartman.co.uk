@@ -78,9 +78,9 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 }
 
 
-/* Home: three wide panels, text in alternating bottom corners (right, left, right) */
-.panels{display:flex;flex-direction:column;gap:clamp(10px,1.2vw,16px)}
-.panel{position:relative;aspect-ratio:21/9;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
+/* Home: three full-width panels, text in alternating bottom corners (left, right, left) */
+.panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}
+.panel{position:relative;aspect-ratio:21/9;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-hit{position:absolute;inset:0;z-index:2}
 .panel-img{position:absolute;inset:0;z-index:0}
 .panel-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -88,8 +88,8 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 #panel-about .panel-img img{object-position:50% 30%}
 .panel::after{content:"";position:absolute;inset:auto 0 0 0;height:60%;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0))}
 .panel-text{position:absolute;bottom:0;z-index:3;padding:clamp(18px,2.4vw,36px);color:#fff;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start}
-.panel:nth-child(odd) .panel-text{right:0;align-items:flex-end;text-align:right}
-.panel:nth-child(even) .panel-text{left:0}
+.panel:nth-child(odd) .panel-text{left:0}
+.panel:nth-child(even) .panel-text{right:0;align-items:flex-end;text-align:right}
 .panel-text h2{margin:0;font-size:clamp(24px,2.6vw,38px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .panel-text p{margin:6px 0 18px;font-size:15px;opacity:.85}
 .pill,.pill-dd{pointer-events:auto}
@@ -97,23 +97,22 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 .pill:hover{background:#e9e9e9}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:focus-visible{outline-color:#fff}
-/* Photography button: Digital and 35mm Film open beside it on hover (the button sits at the bottom edge) */
-.pill-dd{position:relative;display:flex;align-items:center;gap:8px;flex-direction:row-reverse}
-.pill-menu{display:flex;gap:8px;opacity:0;visibility:hidden;transform:translateX(10px);transition:opacity .2s ease,transform .25s ease,visibility .2s}
+/* Photography button: Digital and 35mm Film slide out to its right on hover */
+.pill-dd{position:relative;display:flex;align-items:center;gap:8px}
+.pill-menu{display:flex;gap:8px;opacity:0;visibility:hidden;transform:translateX(-10px);transition:opacity .2s ease,transform .25s ease,visibility .2s}
 .pill-menu a{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;color:#111;font-size:15px;white-space:nowrap;
   background:rgba(255,255,255,.75);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:background .15s}
 .pill-menu a:hover{background:#fff}
 .pill-dd:hover .pill-menu,.pill-dd:focus-within .pill-menu,.pill-dd.open .pill-menu{opacity:1;visibility:visible;transform:none}
-.pill .chev{transform:rotate(90deg)}
-.pill-dd:hover .pill .chev,.pill-dd:focus-within .pill .chev,.pill-dd.open .pill .chev{transform:rotate(-90deg)}
+.pill .chev{transform:rotate(-90deg)}
+.pill-dd:hover .pill .chev,.pill-dd:focus-within .pill .chev,.pill-dd.open .pill .chev{transform:rotate(90deg)}
 @media (max-width:800px){
   .panel{aspect-ratio:4/3}
 }
 @media (max-width:560px){
   .panel{aspect-ratio:4/5}
-  .pill-dd{flex-direction:column-reverse;align-items:flex-end}
-  .pill-menu{display:none;flex-direction:column;align-items:flex-end;transform:none}
-  .pill-dd.open .pill-menu,.pill-dd:focus-within .pill-menu{display:flex}
+  .pill-dd,.pill-menu{gap:6px}
+  .pill,.pill-menu a{height:38px;padding:0 14px;font-size:14px}
 }
 
 /* About */
