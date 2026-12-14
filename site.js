@@ -15,8 +15,13 @@ const VIDEOS = [
   {title:"Hartlepool Headland - Short Film", meta:"", desc:"Short film I made of the Hartlepool headland to test out my new camera (Sony A7 IV)", src:"https://youtu.be/9yWJjDO4HnI", poster:""}
 ];
 
-/* Your portrait for the About page (the home page) (path or URL; "" shows a placeholder). */
+/* Your portrait for the About page (path or URL; "" shows a placeholder). */
 const ABOUT_PHOTO = "Photos/About/About Pic.jpg";
+
+/* Pictures for the three panels on the home page (path or URL).
+   Leave one as "" to use: your newest digital photo (Photography), your newest video's
+   YouTube thumbnail (Videography) or your About photo (About). */
+const HOME_PANELS = {photography:"", videography:"", about:""};
 
 /* ============ END EDIT SECTION ============ */
 
@@ -24,10 +29,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Turns "Photos/x.jpg" into "/Photos/x.jpg" so it works from any page */
 const url = s => /^(https?:)?\//.test(s) ? s : "/" + s;
-const PAGE = document.body.dataset.page;   /* about (the home page) | digital | film | videography */
+const PAGE = document.body.dataset.page;   /* home | about | digital | film | videography */
 
 /* Old #hash links (e.g. /#film) now go to the clean pages */
-const OLD = {digital:"/digital/", film:"/film/", videography:"/videography/", about:"/"};
+const OLD = {digital:"/digital/", film:"/film/", videography:"/videography/", about:"/about/"};
 const oldHash = location.hash.slice(1);
 if(OLD[oldHash] && OLD[oldHash] !== location.pathname) location.replace(OLD[oldHash]);
 
@@ -55,7 +60,7 @@ $("#siteHeader").innerHTML = `
   <div class="right">
     <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><span></span><span></span><span></span></button>
     <nav class="tabs" id="siteNav" aria-label="Portfolio sections">
-      <a class="tab${cls(PAGE === "about")}" href="/">About</a>
+      <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
       <div class="dd${isPhoto ? " open" : ""}">
         <a class="tab${cls(isPhoto)}" href="/digital/">Photography</a>
         <div class="menu">
@@ -368,6 +373,67 @@ function initAbout(){
     : "Your photo here";
 }
 
-if(isPhoto) initGallery();
+/* ---------- Home page: three panels ---------- */
+function initHome(){
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const panel = (key, title, line, href, button, img) => `
+    <section class="panel" id="panel-${key}">
+      <a class="panel-hit" href="${href}" tabindex="-1" aria-hidden="true"></a>
+      <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
+      <div class="panel-text">
+        <h2>${title}</h2>
+        <p>${line}</p>
+        ${button}
+      </div>
+    </section>`;
+  const photoBtn = `
+        <div class="pill-dd">
+          <a class="pill" href="/digital/" aria-haspopup="true">Photography ${arrow}</a>
+          <div class="pill-menu">
+            <a href="/digital/">Digital</a>
+            <a href="/film/">35mm Film</a>
+          </div>
+        </div>`;
+  const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
+  const videoImg = HOME_PANELS.videography ? url(encodeURI(HOME_PANELS.videography))
+    : vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
+    : VIDEOS[0] && VIDEOS[0].poster ? url(encodeURI(VIDEOS[0].poster)) : "";
+  const aboutImg = HOME_PANELS.about || ABOUT_PHOTO;
+
+  $("#homePanels").innerHTML =
+    panel("photography", "Photography", "Digital and 35mm film.", "/digital/", photoBtn,
+          HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
+    panel("videography", "Videography", "Short films and video projects.", "/videography/",
+          `<a class="pill" href="/videography/">Watch</a>`, videoImg) +
+    panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
+          `<a class="pill" href="/about/">About me</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+
+  /* Newest digital photo for the Photography panel, unless one is set above */
+  if(!HOME_PANELS.photography){
+    fetch("/photos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(d => {
+      const p = (d.digital || [])[0];
+      if(!p) return;
+      const box = $("#panel-photography .panel-img");
+      box.style.background = "";
+      box.innerHTML = `<img src="${esc(url(p.large || p.src))}" alt="" decoding="async">`;
+    }).catch(() => {});
+  }
+  /* YouTube has no large thumbnail for some videos: fall back to the standard one */
+  const vimg = $("#panel-videography img");
+  if(vimg && vid) vimg.addEventListener("error", () => { vimg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; }, {once:true});
+
+  /* Touch screens can't hover: the first tap on Photography opens Digital / 35mm Film */
+  const dd = $("#homePanels .pill-dd");
+  dd.querySelector(".pill").addEventListener("click", e => {
+    if(matchMedia("(hover:none)").matches && !dd.classList.contains("open")){
+      e.preventDefault();
+      dd.classList.add("open");
+    }
+  });
+  document.addEventListener("click", e => { if(!dd.contains(e.target)) dd.classList.remove("open"); });
+}
+
+if(PAGE === "home") initHome();
+else if(isPhoto) initGallery();
 else if(PAGE === "videography") initVideos();
 else if(PAGE === "about") initAbout();
