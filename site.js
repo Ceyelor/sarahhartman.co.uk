@@ -408,14 +408,30 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">About me</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
-  /* Newest digital photo for the Photography panel, unless one is set above */
+  /* Photography panel: a slideshow of the photos on the Digital and 35mm Film pages, newest first,
+     unless one fixed picture is set above */
   if(!HOME_PANELS.photography){
     fetch("/photos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(d => {
-      const p = (d.digital || [])[0];
-      if(!p) return;
+      const list = [...(d.digital || []), ...(d.film || [])].sort((x,y) => (y.date || "").localeCompare(x.date || ""));
+      if(!list.length) return;
       const box = $("#panel-photography .panel-img");
       box.style.background = "";
-      box.innerHTML = `<img src="${esc(url(p.large || p.src))}" alt="" decoding="async">`;
+      const src = p => esc(url(p.large || p.src));
+      box.innerHTML = list.map((p,i) => `<img class="slide${i ? "" : " on"}" ${i ? "data-src" : "src"}="${src(p)}" alt="" decoding="async">`).join("");
+      const slides = [...box.querySelectorAll(".slide")];
+      const load = img => { if(img && img.dataset.src){ img.src = img.dataset.src; delete img.dataset.src; } };
+      load(slides[1]);
+      if(slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let n = 0;
+      setInterval(() => {
+        if(document.hidden) return;
+        const next = slides[(n + 1) % slides.length];
+        if(!next.complete || !next.naturalWidth) return;   /* wait until the next photo has loaded */
+        slides[n].classList.remove("on");
+        n = (n + 1) % slides.length;
+        next.classList.add("on");
+        load(slides[(n + 1) % slides.length]);   /* fetch the one after while this one shows */
+      }, 4000);
     }).catch(() => {});
   }
   /* YouTube has no large thumbnail for some videos: fall back to the standard one */
