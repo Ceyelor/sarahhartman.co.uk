@@ -131,37 +131,23 @@ function initGallery(){
     .map(k => `${url(p[k])} ${p[k + "W"]}w`).join(", ");
 
   function renderPhotos(){
-    /* Three photos to a row, newest first. Each row shares one height and together fills the
-       page width, so every photo shows whole (no cropping). */
     const tile = (p,i) => `
-    <button class="photo" type="button" data-i="${i}" style="aspect-ratio:${p.ratio || 1.5};flex-grow:${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
-      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="34vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
+    <button class="photo" type="button" data-i="${i}" style="aspect-ratio:${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
+      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="(max-width:560px) 50vw, 34vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`;
-    /* Panoramas (2:1 or wider) get a whole row to themselves. A row left short just before a
-       panorama is stretched to fill the width; a short last row keeps its photos' usual size. */
-    const PER_ROW = 3;
-    const pano = p => (p.ratio || 1.5) >= 2;
-    const groups = [];
-    let row = [];
-    PHOTOS.forEach(p => {
-      if(pano(p)){ if(row.length) groups.push(row); row = []; groups.push([p]); return; }
-      row.push(p);
-      if(row.length === PER_ROW){ groups.push(row); row = []; }
+    /* Masonry: columns of photos at their own shape (nothing cropped). Each photo, newest first,
+       goes into whichever column is shortest so far, so the order still reads left to right,
+       top to bottom. Three columns, two on phones. */
+    const cols = innerWidth <= 560 ? 2 : 3;
+    const heights = Array(cols).fill(0), buckets = Array.from({length: cols}, () => []);
+    PHOTOS.forEach((p, i) => {
+      const c = heights.indexOf(Math.min(...heights));
+      buckets[c].push(tile(p, i));
+      heights[c] += 1 / (p.ratio || 1.5);
     });
-    if(row.length) groups.push(row);
-    let n = 0;
-    const gap = `<span class="pgap" aria-hidden="true"></span>`;
-    const rows = groups.map((g, k) => {
-      /* A short row with a panorama below it is stretched to the full width instead; a single
-         photo narrower than 3:2 is cropped to 3:2 there so it doesn't fill several screens */
-      const before = !pano(g[0]) && g.length < PER_ROW && groups[k + 1] && pano(groups[k + 1][0]);
-      if(before && g.length === 1)
-        return `<div class="prow">${tile(g[0], n++).replace(/aspect-ratio:[^;]+;flex-grow:[^"]+/, `aspect-ratio:${Math.max(g[0].ratio || 1.5, 1.5)};flex-grow:1`)}</div>`;
-      return `<div class="prow">${g.map(p => tile(p, n++)).join("")}${
-        before || pano(g[0]) ? "" : gap.repeat(PER_ROW - g.length)}</div>`;
-    });
-    $("#photoGrid").innerHTML = rows.join("");
+    $("#photoGrid").innerHTML = buckets.map(b => `<div class="pcol">${b.join("")}</div>`).join("");
+    $("#photoGrid").dataset.cols = cols;
   }
   function showPhoto(i){
     const opening = cur < 0;
@@ -347,6 +333,8 @@ function initGallery(){
     closeViewer();
   }, true);
   window.addEventListener("resize", () => { if(cur >= 0) applyZoom(0); });
+  /* Re-sort into 2 or 3 columns when the window crosses the phone width */
+  matchMedia("(max-width:560px)").addEventListener("change", () => { if(PHOTOS.length) renderPhotos(); });
 
   /* Load the photo list built from Photos/Digital and Photos/Film (see make_photos_json.py) */
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
