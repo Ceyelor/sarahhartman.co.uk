@@ -159,16 +159,13 @@ function initGallery(){
     if(!opening) stage.style.minHeight = stage.offsetHeight + "px";
     stage.innerHTML = p.src
       ? `<img src="${esc(big(p))}" alt="${esc(p.alt)}">`
-      : `<div role="img" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ratio};height:min(calc(100vh - 220px),calc((100vw - 160px) / ${p.ratio}));background:${tint(cur)}"></div>`;
-    $("#photoGrid").hidden = true;
+      : `<div role="img" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ratio};height:min(calc(100vh - 120px),calc((100vw - 160px) / ${p.ratio}));background:${tint(cur)}"></div>`;
     $("#viewer").hidden = false;
     document.body.classList.add("viewing");
     const img = stage.querySelector("img");
     const settle = () => { stage.style.minHeight = ""; };
     if(img && !img.complete){ img.addEventListener("load", settle, {once:true}); img.addEventListener("error", settle, {once:true}); }
     else settle();
-    /* Only jump to the top when the viewer first opens; moving between photos keeps your scroll position */
-    if(opening) window.scrollTo(0,0);
     /* Fetch the photos either side so next/previous show straight away */
     [cur + 1, cur - 1].forEach(j => {
       const n = PHOTOS[(j + PHOTOS.length) % PHOTOS.length];
@@ -181,9 +178,9 @@ function initGallery(){
     const i = cur; cur = -1;
     $("#viewer").hidden = true;
     document.body.classList.remove("viewing");
-    $("#photoGrid").hidden = false;
+    /* Leave the page where the photo you were last looking at is */
     const t = document.querySelector('.photo[data-i="' + i + '"]');
-    if(t) t.scrollIntoView({block:"center"});
+    if(t){ const r = t.getBoundingClientRect(); if(r.bottom < 0 || r.top > innerHeight) t.scrollIntoView({block:"center"}); }
   }
   $("#photoGrid").addEventListener("click", e => {
     const b = e.target.closest(".photo"); if(b) showPhoto(+b.dataset.i);

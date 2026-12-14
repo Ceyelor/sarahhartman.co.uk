@@ -41,7 +41,6 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 .photos[hidden]{display:none}
 /* Page title, centred above the photos */
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
-body.viewing .page-title,body.viewing .switch{display:none}
 /* Digital / 35mm Film switcher under the title: frosted like the top bar, the current page in black like the Explore buttons */
 .switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:10px;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
@@ -56,7 +55,6 @@ body.viewing .page-title,body.viewing .switch{display:none}
 
 /* Footer on every page */
 .site-footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 32px}
-body.viewing .site-footer{display:none}
 
 /* Videography: list of panels */
 .videos{display:flex;flex-direction:column;gap:64px;max-width:1300px;margin:0 auto;padding-top:8px}
@@ -137,7 +135,13 @@ body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
 
 /* Single-photo viewer */
-.viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);min-height:calc(100vh - 170px);padding-top:36px;overflow:hidden;overflow:clip}
+/* Opens over the page: the photo sits on frosted glass that blurs everything behind it, and the top bar steps aside */
+.viewer{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);overflow:hidden;overflow:clip;
+  background:rgba(255,255,255,.55)}
+/* The frost itself: the page behind is blurred directly (more reliable than backdrop-filter over a whole screen of photos) */
+body.viewing main > :not(.viewer),body.viewing .site-footer{filter:saturate(1.8) blur(28px)}
+html:has(body.viewing){overflow:hidden}
+body.viewing #siteHeader{opacity:0;visibility:hidden;pointer-events:none}
 .viewer[hidden]{display:none}
 /* While a photo is open, the whole page can be dragged or swiped sideways */
 /* overscroll-behavior stops a swipe from triggering the browser's pull-to-refresh */
@@ -152,7 +156,7 @@ body.zoomed #vStage img{cursor:zoom-out}
 body.zoomed #vStage{overflow:hidden}   /* zoom stays inside the photo's own space */
 body.zoomed.grabbing #vStage img{cursor:grabbing}
 .stage{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}
-.stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
+.stage img{display:block;max-width:100%;max-height:calc(100vh - 120px);max-height:calc(100svh - 120px);width:auto;height:auto}
 .vnav,.vclose{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
 .vnav:hover,.vclose:hover{color:var(--fg)}
 /* The arrows' clickable area runs the full height of the viewer, so they're easy to hit */
@@ -161,7 +165,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08);transition:background .2s}
 .vnav:hover svg{background:rgba(255,255,255,.95)}   /* round frosted arrow buttons, like the top bar */
 @media (max-width:560px){.vnav svg{width:18px;height:18px;padding:9px}}
-.vclose{position:absolute;top:6px;right:6px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;font-size:14px;color:var(--fg);
+.vclose{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;font-size:14px;color:var(--fg);
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08)}
 .vclose svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 
