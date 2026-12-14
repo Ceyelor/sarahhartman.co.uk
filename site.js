@@ -69,7 +69,7 @@ $("#siteHeader").innerHTML = `
         </div>
       </div>
       <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
-      <a class="tab${cls(PAGE === "about")}" href="/about/">About me</a>
+      <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
 
