@@ -409,17 +409,15 @@ function initAbout(){
 function initHome(){
   const arrow = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const panel = (key, title, line, href, button, img) => `
-    <section class="panel" id="panel-${key}">
+    <section class="panel" id="panel-${key}" aria-label="${title}">
       <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
       <div class="panel-text">
-        <h2>${title}</h2>
-        <p>${line}</p>
         ${button}
       </div>
     </section>`;
   const photoBtn = `
         <div class="pill-dd">
-          <a class="pill" href="/digital/" aria-haspopup="true">Explore ${arrow}</a>
+          <a class="pill" href="/digital/" aria-haspopup="true">Photography ${arrow}</a>
           <div class="pill-menu">
             <a href="/digital/">Digital</a>
             <a href="/film/">35mm Film</a>
@@ -435,9 +433,9 @@ function initHome(){
     panel("photography", "Photography", "Digital and 35mm film.", "/digital/", photoBtn,
           HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
     panel("videography", "Videography", "Short films and video projects.", "/videography/",
-          `<a class="pill" href="/videography/">Explore ${arrow}</a>`, videoImg) +
+          `<a class="pill" href="/videography/">Videography ${arrow}</a>`, videoImg) +
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
-          `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+          `<a class="pill" href="/about/">About ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
