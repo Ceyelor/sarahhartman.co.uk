@@ -78,19 +78,34 @@ $("#siteHeader .burger").addEventListener("click", e => {
   e.currentTarget.setAttribute("aria-expanded", open);
 });
 
-/* Hide the header while scrolling down, show it again as soon as you scroll up */
+/* Hide the header while scrolling down, show it again as soon as you scroll up.
+   On the home page, scrolled to the top, the bar is wide (spans the panels) and shrinks as you scroll. */
 {
   const header = $("#siteHeader");
   let lastY = scrollY, ticking = false;
-  header.classList.toggle("wide", scrollY < 10);
+  const wideNow = () => PAGE === "home" && scrollY < 10;
+  /* Moving between pages: start the bar at the width it had on the last page, then let it ease to this page's width,
+     so going from the home page to Photography (or back) shrinks or grows smoothly instead of snapping */
+  let before = null;
+  try { before = sessionStorage.getItem("barWide"); } catch(e){}
+  if(before !== null && (before === "1") !== wideNow()){
+    header.style.transition = "none";   /* jump straight to the starting width... */
+    header.classList.toggle("wide", before === "1");
+    void header.offsetWidth;
+    header.style.transition = "";        /* ...then animate from there */
+    requestAnimationFrame(() => requestAnimationFrame(() => header.classList.toggle("wide", wideNow())));
+  } else header.classList.toggle("wide", wideNow());
+  const remember = () => { try { sessionStorage.setItem("barWide", header.classList.contains("wide") ? "1" : "0"); } catch(e){} };
+  addEventListener("pagehide", remember);
+  document.addEventListener("click", e => { if(e.target.closest("a[href^='/']")) remember(); });
   addEventListener("scroll", () => {
     if(ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const y = Math.max(0, scrollY), dy = y - lastY;
-      header.classList.toggle("wide", y < 10);
-      /* Wait a little before hiding, so the shrink can be seen */
-      if(y < 240 || header.classList.contains("navopen")) header.classList.remove("hide");
+      header.classList.toggle("wide", PAGE === "home" && y < 10);
+      /* On the home page wait a little longer before hiding, so the shrink can be seen */
+      if(y < (PAGE === "home" ? 240 : header.offsetHeight) || header.classList.contains("navopen")) header.classList.remove("hide");
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;

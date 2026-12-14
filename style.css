@@ -14,7 +14,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 :root{--glass:rgba(255,255,255,.72);--blur:saturate(180%) blur(20px)}
 header{position:sticky;top:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:min(720px,calc(100% - 24px));height:50px;margin:12px auto 28px;padding:0 8px 0 20px;transition:transform .3s ease,width .5s cubic-bezier(.22,1,.36,1)}
-/* Scrolled to the top of any page: the bar spans the width of the panels, then shrinks back to 720px as you scroll */
+/* Home page, scrolled to the top: the bar spans the width of the panels, then shrinks back to 720px as you scroll */
 header.wide{width:max(min(720px,calc(100% - 24px)),calc(min(100%,1600px) - 2*clamp(12px,3vw,40px)))}
 /* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
 header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--glass);
