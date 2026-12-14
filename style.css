@@ -81,17 +81,16 @@ body.viewing .page-title{display:none}
 }
 
 
-/* Home: three full-width panels. Each photo fades to white on one side (alternating),
-   with the title and black button on the white side: left, right, left. */
+/* Home: three full-width panels. Title and black button in alternating bottom corners: left, right, left.
+   Only the buttons are links. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}
 /* No white above or below: the panels start under the floating top bar and run to the bottom of the page */
 body[data-page="home"] main{padding-bottom:0}
 body[data-page="home"] .panels{margin-top:-90px}   /* the bar's 12px gap + 50px height + 28px space below it */
 .panel{position:relative;aspect-ratio:21/9;overflow:hidden;background:var(--bg);isolation:isolate}
-.panel-hit{position:absolute;inset:0;z-index:2}
+/* The photo fades gently into white towards the bottom, where the title and button sit */
 .panel-img{position:absolute;inset:0;z-index:0;
-  -webkit-mask-image:linear-gradient(to right,transparent 18%,#000 62%);mask-image:linear-gradient(to right,transparent 18%,#000 62%)}
-.panel:nth-child(even) .panel-img{-webkit-mask-image:linear-gradient(to left,transparent 18%,#000 62%);mask-image:linear-gradient(to left,transparent 18%,#000 62%)}
+  -webkit-mask-image:linear-gradient(to bottom,#000 50%,rgba(0,0,0,.12) 100%);mask-image:linear-gradient(to bottom,#000 50%,rgba(0,0,0,.12) 100%)}
 .panel-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #panel-about .panel-img img{object-position:50% 30%}
 /* Photography slideshow: photos cross-fade every few seconds */
@@ -101,7 +100,7 @@ body[data-page="home"] .panels{margin-top:-90px}   /* the bar's 12px gap + 50px 
 .panel:nth-child(odd) .panel-text{left:0}
 .panel:nth-child(even) .panel-text{right:0;align-items:flex-end;text-align:right}
 .panel-text h2{margin:0;font-size:clamp(24px,2.6vw,38px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
-.panel-text p{margin:6px 0 18px;font-size:15px;color:var(--muted)}
+.panel-text p{margin:6px 0 18px;font-size:15px;color:#3a3a3a}
 .pill,.pill-dd{pointer-events:auto}
 .pill{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 20px;border-radius:999px;background:#111;color:#fff;font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
 .pill:hover{background:#333}
@@ -119,10 +118,8 @@ body[data-page="home"] .panels{margin-top:-90px}   /* the bar's 12px gap + 50px 
   .panel{aspect-ratio:4/3}
   .panel-text{max-width:60%}
 }
-/* Phones: the photo fills the top and fades to white at the bottom, where the text sits */
 @media (max-width:560px){
   .panel{aspect-ratio:4/5}
-  .panel-img,.panel:nth-child(even) .panel-img{-webkit-mask-image:linear-gradient(to top,transparent 22%,#000 60%);mask-image:linear-gradient(to top,transparent 22%,#000 60%)}
   .panel-text{max-width:none}
   .pill-dd,.pill-menu{gap:6px}
   .pill,.pill-menu a{height:38px;padding:0 14px;font-size:14px}

@@ -410,7 +410,6 @@ function initHome(){
   const arrow = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const panel = (key, title, line, href, button, img) => `
     <section class="panel" id="panel-${key}">
-      <a class="panel-hit" href="${href}" tabindex="-1" aria-hidden="true"></a>
       <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
       <div class="panel-text">
         <h2>${title}</h2>
