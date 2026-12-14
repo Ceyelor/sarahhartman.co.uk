@@ -115,6 +115,7 @@ function initGallery(){
   }
   function showPhoto(i){
     const opening = cur < 0;
+    if(!opening) resetZoom();
     cur = (i + PHOTOS.length) % PHOTOS.length;
     const p = PHOTOS[cur];
     const stage = $("#vStage");
@@ -140,6 +141,7 @@ function initGallery(){
   }
   function closeViewer(){
     if(cur < 0) return;
+    resetZoom();
     const i = cur; cur = -1;
     $("#viewer").hidden = true;
     document.body.classList.remove("viewing");
@@ -157,7 +159,7 @@ function initGallery(){
     if(cur < 0) return;
     if(e.key === "ArrowLeft") showPhoto(cur - 1);
     else if(e.key === "ArrowRight") showPhoto(cur + 1);
-    else if(e.key === "Escape") closeViewer();
+    else if(e.key === "Escape"){ if(zoomed()) resetZoom(); else closeViewer(); }
   });
 
   /* Lay photos out in even rows (at most 3 per row), newest first, left to right */
@@ -188,36 +190,115 @@ function initGallery(){
   }
   new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
 
-  /* Drag (mouse) or swipe (touch) anywhere on the page to move between photos.
-     A click or tap that isn't on the photo (or a button or link) closes the viewer. */
+  /* Moving between photos, zooming and closing:
+     - Drag (mouse) or swipe (touch) sideways anywhere on the page to move between photos.
+     - Click or tap the photo to zoom in there; click again to zoom out. Pinch, or
+       Ctrl/trackpad-pinch scroll, to zoom by any amount. While zoomed, drag to look around.
+     - A click or tap that isn't on the photo (or a button or link) closes the viewer. */
   const stage = $("#vStage");
-  const viewer = $("#viewer");
   stage.addEventListener("dragstart", e => e.preventDefault());
-  let sx = 0, sy = 0, dx = 0, moved = false, dragging = false, pid = null, startOn = null;
+  let sx = 0, sy = 0, st = 0, dx = 0, moved = false, dragging = false, pid = null, startOn = null;
   const slide = (x, op, ms) => {
     stage.style.transition = ms ? `transform ${ms}ms ease, opacity ${ms}ms ease` : "none";
     stage.style.transform = x ? `translateX(${x}px)` : "";
     stage.style.opacity = op;
   };
+
+  /* ----- Zoom ----- */
+  const MAX_ZOOM = 4, TAP_ZOOM = 2.5;
+  let z = 1, tx = 0, ty = 0;
+  const zImg = () => stage.querySelector("img");
+  const zoomed = () => z > 1.01;
+  function applyZoom(ms){
+    const img = zImg(); if(!img) return;
+    /* Keep the photo covering its space: no panning past its edges */
+    const w = img.offsetWidth, h = img.offsetHeight;
+    const mx = Math.max(0, (w * z - Math.max(w, stage.clientWidth)) / 2), my = Math.max(0, (h * z - h) / 2);
+    tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+    img.style.transition = ms ? `transform ${ms}ms ease` : "none";
+    img.style.transform = zoomed() ? `translate(${tx}px,${ty}px) scale(${z})` : "";
+    document.body.classList.toggle("zoomed", zoomed());
+    /* Swap in the full-size original once zoomed, for extra detail */
+    const p = PHOTOS[cur];
+    if(zoomed() && p && p.src && img.dataset.full !== "1"){
+      img.dataset.full = "1";
+      const full = new Image();
+      full.onload = () => { if(zImg() === img) img.src = full.src; };
+      full.src = url(p.src);
+    }
+  }
+  /* Zoom to z2, keeping the point (px,py) on screen still */
+  function zoomAt(z2, px, py, ms){
+    const img = zImg(); if(!img) return;
+    const r = stage.getBoundingClientRect();   /* the photo sits in the middle of the stage */
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const ux = (px - cx - tx) / z, uy = (py - cy - ty) / z;
+    z = Math.min(MAX_ZOOM, Math.max(1, z2));
+    tx = px - cx - ux * z; ty = py - cy - uy * z;
+    if(!zoomed()){ z = 1; tx = ty = 0; }
+    applyZoom(ms);
+  }
+  function resetZoom(){ z = 1; tx = ty = 0; applyZoom(0); }
+  document.addEventListener("wheel", e => {
+    if(cur < 0 || !e.ctrlKey || !zImg()) return;   /* Ctrl + scroll, or a trackpad pinch */
+    e.preventDefault();
+    zoomAt(z * Math.exp(-e.deltaY / 300), e.clientX, e.clientY, 0);
+  }, {passive:false});
+
+  /* ----- Pointers: swipe, pan and pinch ----- */
+  const pts = new Map();
+  let pinch = null, panFrom = null;
+  const mid = () => { const [a, b] = [...pts.values()]; return {x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, d:Math.hypot(a.x - b.x, a.y - b.y) || 1}; };
   document.addEventListener("pointerdown", e => {
     if(cur < 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
     if(e.target.closest("button, a, input, #siteHeader")) return;   /* let buttons and links work as normal */
-    dragging = true; moved = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; startOn = e.target;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2 && zImg()){
+      /* Second finger down: pinch to zoom instead of swiping */
+      if(dragging) slide(0, 1, 0);
+      dragging = false; moved = true; panFrom = null;
+      const m = mid(); pinch = {z, d:m.d, x:m.x, y:m.y, tx, ty};
+      return;
+    }
+    if(pts.size > 1) return;
+    dragging = true; moved = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; st = performance.now(); startOn = e.target;
+    panFrom = zoomed() ? {tx, ty} : null;
     document.body.classList.add("grabbing");
-    slide(0, 1, 0);
+    if(!panFrom) slide(0, 1, 0);
   });
   document.addEventListener("pointermove", e => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pinch && pts.size === 2){
+      const m = mid();
+      /* Zoom about where the pinch started, and follow the fingers as they move */
+      z = pinch.z; tx = pinch.tx; ty = pinch.ty;
+      zoomAt(pinch.z * m.d / pinch.d, pinch.x, pinch.y, 0);
+      tx += m.x - pinch.x; ty += m.y - pinch.y; applyZoom(0);
+      return;
+    }
     if(!dragging || e.pointerId !== pid) return;
     dx = e.clientX - sx;
     if(Math.abs(dx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true;
-    if(moved) slide(dx, 1, 0);
+    if(!moved) return;
+    if(panFrom){ tx = panFrom.tx + dx; ty = panFrom.ty + (e.clientY - sy); applyZoom(0); }
+    else slide(dx, 1, 0);
   });
   const release = e => {
+    if(!pts.delete(e.pointerId)) return;
+    if(pinch){
+      if(pts.size < 2) pinch = null;
+      if(!pts.size && !zoomed()) resetZoom();
+      return;
+    }
     if(!dragging || e.pointerId !== pid) return;
     dragging = false;
     document.body.classList.remove("grabbing");
+    if(panFrom){ panFrom = null; return; }
     if(!moved){ slide(0, 1, 0); return; }   /* a plain click: handled below */
-    const far = Math.abs(dx) > Math.min(100, stage.clientWidth * 0.15);
+    /* A short drag, or a quick flick, is enough to change photo */
+    const fast = Math.abs(dx) > 20 && Math.abs(dx) / Math.max(1, performance.now() - st) > 0.3;
+    const far = fast || Math.abs(dx) > Math.min(60, stage.clientWidth * 0.1);
     if(e.type !== "pointerup" || !far || PHOTOS.length < 2){ slide(0, 1, 180); return; }
     const dir = dx < 0 ? 1 : -1;   /* drag left = next photo, drag right = previous */
     slide(-dir * stage.clientWidth * 0.6, 0, 160);
@@ -232,11 +313,17 @@ function initGallery(){
   document.addEventListener("pointercancel", release);
   document.addEventListener("click", e => {
     if(cur < 0 || e.target.closest("button, a, input, #siteHeader")) return;
-    if(moved){ moved = false; e.preventDefault(); return; }   /* the end of a drag isn't a click */
-    if(startOn && startOn.closest("#vStage img")) return;     /* clicking the photo itself does nothing */
+    if(moved){ moved = false; e.preventDefault(); return; }   /* the end of a drag or pinch isn't a click */
     e.preventDefault();
+    if(startOn && startOn.closest("#vStage img")){
+      /* Clicking the photo zooms in on that spot, or back out */
+      if(zoomed()) zoomAt(1, e.clientX, e.clientY, 250);
+      else zoomAt(TAP_ZOOM, e.clientX, e.clientY, 250);
+      return;
+    }
     closeViewer();
   }, true);
+  window.addEventListener("resize", () => { if(cur >= 0) applyZoom(0); });
 
   /* Load the photo list built from Photos/Digital and Photos/Film (see make_photos_json.py) */
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
