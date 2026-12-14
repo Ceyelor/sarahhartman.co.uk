@@ -450,10 +450,8 @@ function initVideos(){
         <h2 class="vtitle">${esc(v.title)}</h2>
         ${v.meta ? `<p class="vmeta">${esc(v.meta)}</p>` : ""}
         ${v.desc ? `<p class="vdesc">${esc(v.desc)}</p>` : ""}
-        ${youtubeId(v.src) ? `<a class="pill" href="https://www.youtube.com/watch?v=${youtubeId(v.src)}" target="_blank" rel="noopener">Watch on YouTube ${arrow}</a>` : ""}
       </div>
-    </article>`).join("") +
-    (SITE.youtube ? `<p class="vmore"><a class="pill" href="${esc(SITE.youtube)}" target="_blank" rel="noopener">More on my YouTube channel ${arrow}</a></p>` : "");
+    </article>`).join("");
   /* Only one video plays at a time */
   $("#videoGrid").addEventListener("play", e => {
     document.querySelectorAll("#videoGrid video").forEach(v => { if(v !== e.target) v.pause(); });
