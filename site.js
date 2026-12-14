@@ -168,8 +168,8 @@ function initGallery(){
   });
 
   /* Scatter the photos down the page: varied sizes, loose positions and staggered heights,
-     still newest first (top to bottom). Each photo's size, position and whether it shares a line
-     come from its own file name, so a photo always keeps its look: a new upload only nudges the rest down. */
+     still newest first (top to bottom). Each photo's size and position come from its own
+     file name, so a photo keeps its look when new ones are uploaded. */
   function layoutPhotos(){
     const grid = $("#photoGrid");
     const W = grid.clientWidth;
@@ -182,17 +182,16 @@ function initGallery(){
       let seed = h >>> 0;
       return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     };
-    const minH = phone ? W * 0.42 : Math.min(240, innerHeight * 0.3), maxH = phone ? W * 0.7 : Math.min(460, innerHeight * 0.55);
+    const minH = phone ? W * 0.42 : Math.min(320, innerHeight * 0.38), maxH = phone ? W * 0.7 : Math.min(600, innerHeight * 0.7);
     const gap = phone ? 12 : Math.max(32, W * 0.04);
-    const maxPerLine = phone ? 2 : 3;
 
-    /* Group into lines: each photo decides for itself whether it joins the line before it */
+    /* Two photos to a line */
     const lines = [];
     [...grid.children].forEach(el => {
       const rnd = rngFor(el.dataset.k);
-      const p = {el, rnd, r: +el.dataset.r || 1.5, join: rnd()};
+      const p = {el, rnd, r: +el.dataset.r || 1.5};
       const last = lines[lines.length - 1];
-      if(last && last.length < maxPerLine && p.join < (last.length === 1 ? .6 : .25)) last.push(p);
+      if(last && last.length < 2) last.push(p);
       else lines.push([p]);
     });
 
@@ -201,7 +200,7 @@ function initGallery(){
       const n = row.length;
       row.forEach(p => {
         const b = (lo, hi) => lo + p.rnd() * (hi - lo);
-        const maxW = (n === 1 ? b(phone ? .6 : .3, phone ? .9 : .55) : n === 2 ? b(phone ? .38 : .22, phone ? .55 : .46) : b(.2, .3)) * W;
+        const maxW = (n === 1 ? b(phone ? .6 : .4, phone ? .9 : .6) : b(phone ? .42 : .34, phone ? .5 : .5)) * W;
         p.h = b(minH, maxH); p.w = p.r * p.h;
         if(p.w > maxW){ p.w = maxW; p.h = p.w / p.r; }
         p.cut = p.rnd(); p.drop = p.rnd(); p.after = p.rnd();
