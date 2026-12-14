@@ -81,16 +81,15 @@ body.viewing .page-title{display:none}
 }
 
 
-/* Home: rounded panels, Photography and Videography side by side, About full width beneath; on phones they stack.
-   One centred button in the middle of each; only the buttons are links. */
-.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
-.panel{position:relative;aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
+/* Home: three rounded panels side by side on one row, filling the screen height; on phones they stack.
+   A frosted bar along the bottom of each links to its page. */
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
+.panel{position:relative;height:max(440px,calc(100svh - 150px));border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
 .panel-img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .panel:hover .panel-img{transform:scale(1.04)}   /* hovering a panel zooms the photo in slightly */
 @media (prefers-reduced-motion:reduce){.panel:hover .panel-img{transform:none}}
 .panel-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#panel-about{grid-column:1 / -1;aspect-ratio:7/2}
 #panel-about .panel-img img{object-position:50% 25%}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
@@ -106,10 +105,16 @@ a.panel-bar:hover{background:rgba(255,255,255,.92)}
 .bar-go{display:inline-flex;color:#555}
 .panel-bar .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);transition:transform .2s}
 .bar-links a:hover .chev,a.panel-bar:hover .chev{transform:rotate(-90deg) translateY(3px)}
+/* Narrower screens with three panels in a row: tighten the bars so Photography's links fit */
+@media (max-width:1200px) and (min-width:801px){
+  .panel-bar{padding:0 16px;font-size:15px;gap:10px}
+  .bar-links{gap:12px}
+  .bar-links a{font-size:14px}
+  .bar-links a .chev{display:none}
+}
 @media (max-width:800px){
   .panels{grid-template-columns:1fr}
-  .panel{width:100%}
-  #panel-about{aspect-ratio:1/1}
+  .panel{width:100%;height:auto;aspect-ratio:1/1}
 }
 @media (max-width:560px){
   .panel-bar{height:52px;padding:0 18px;font-size:16px}
