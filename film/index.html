@@ -15,9 +15,13 @@
 
 <main>
   <h2 class="page-title">35mm Film</h2>
+  <nav class="switch" aria-label="Photography">
+    <a href="/digital/">Digital</a>
+    <a href="/film/" class="on" aria-current="page">35mm Film</a>
+  </nav>
   <div class="photos" id="photoGrid"></div>
   <div class="viewer" id="viewer" hidden>
-    <button type="button" class="vclose" id="vClose">Close</button>
+    <button type="button" class="vclose" id="vClose"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Close</button>
     <button type="button" class="vnav" id="vPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="stage" id="vStage"></div>
     <button type="button" class="vnav" id="vNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
