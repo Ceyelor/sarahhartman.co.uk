@@ -179,7 +179,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
-  nav.tabs{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:flex-end;padding:8px 6px;border-radius:6px;
+  nav.tabs{display:none;position:absolute;top:calc(100% + 8px);left:auto;right:0;min-width:160px;flex-direction:column;align-items:flex-end;padding:8px 6px;border-radius:6px;
     background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
