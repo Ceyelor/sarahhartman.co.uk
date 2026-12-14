@@ -409,22 +409,24 @@ function initAbout(){
 function initHome(){
   const arrow = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const panel = (key, title, line, href, button, img) => `
-    <section class="panel" id="panel-${key}">
+    <section class="panel" id="panel-${key}" aria-label="${title}">
       <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
-      <div class="panel-text">
-        <h2>${title}</h2>
-        <p>${line}</p>
-        ${button}
-      </div>
+      ${button}
     </section>`;
+  /* A frosted bar along the bottom of each panel. Photography's bar links to both photo pages */
   const photoBtn = `
-        <div class="pill-dd">
-          <a class="pill" href="/digital/" aria-haspopup="true">Explore ${arrow}</a>
-          <div class="pill-menu">
-            <a href="/digital/">Digital</a>
-            <a href="/film/">35mm Film</a>
-          </div>
-        </div>`;
+      <div class="panel-bar">
+        <span class="bar-title">Photography</span>
+        <span class="bar-links">
+          <a href="/digital/">Digital ${arrow}</a>
+          <a href="/film/">35mm Film ${arrow}</a>
+        </span>
+      </div>`;
+  const bar = (title, href) => `
+      <a class="panel-bar" href="${href}">
+        <span class="bar-title">${title}</span>
+        <span class="bar-links"><span class="bar-go">${arrow}</span></span>
+      </a>`;
   const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
   const videoImg = HOME_PANELS.videography ? url(encodeURI(HOME_PANELS.videography))
     : vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
@@ -435,9 +437,9 @@ function initHome(){
     panel("photography", "Photography", "Digital and 35mm film.", "/digital/", photoBtn,
           HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
     panel("videography", "Videography", "Short films and video projects.", "/videography/",
-          `<a class="pill" href="/videography/">Explore ${arrow}</a>`, videoImg) +
+          bar("Videography", "/videography/"), videoImg) +
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
-          `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+          bar("About", "/about/"), aboutImg ? url(encodeURI(aboutImg)) : "");
 
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
@@ -473,15 +475,6 @@ function initHome(){
   const vimg = $("#panel-videography img");
   if(vimg && vid) vimg.addEventListener("error", () => { vimg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; }, {once:true});
 
-  /* Touch screens can't hover: the first tap on Photography opens Digital / 35mm Film */
-  const dd = $("#homePanels .pill-dd");
-  dd.querySelector(".pill").addEventListener("click", e => {
-    if(matchMedia("(hover:none)").matches && !dd.classList.contains("open")){
-      e.preventDefault();
-      dd.classList.add("open");
-    }
-  });
-  document.addEventListener("click", e => { if(!dd.contains(e.target)) dd.classList.remove("open"); });
 }
 
 if(PAGE === "home") initHome();
