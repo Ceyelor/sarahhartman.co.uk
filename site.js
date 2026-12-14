@@ -59,7 +59,6 @@ $("#siteHeader").innerHTML = `
   <div class="brand">
     <div class="namerow">
       <h1 class="name"><a href="/">${esc(SITE.name)}</a></h1>
-      <div class="social" aria-label="Social links">${socials}</div>
     </div>
   </div>
   <div class="right">
@@ -70,21 +69,6 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
-
-/* Keep the social icons on whole screen pixels (the name before them can end part-way through a pixel, which blurs thin lines) */
-{
-  const soc = $("#siteHeader .social");
-  const snap = () => {
-    soc.style.marginLeft = "";
-    const x = soc.getBoundingClientRect().left, d = devicePixelRatio || 1;
-    const off = Math.ceil(x * d - .01) / d - x;
-    if(off > .01) soc.style.marginLeft = `${off}px`;
-  };
-  snap();
-  if(document.fonts) document.fonts.ready.then(snap);
-  addEventListener("resize", snap);
-  $("#siteHeader").addEventListener("transitionend", e => { if(e.propertyName === "width") snap(); });
-}
 
 /* Mobile: the three-line button opens and closes the menu */
 $("#siteHeader .burger").addEventListener("click", e => {
@@ -467,10 +451,8 @@ function initAbout(){
   $("#aboutPhoto").innerHTML = ABOUT_PHOTO
     ? `<img src="${esc(url(encodeURI(ABOUT_PHOTO)))}" alt="Portrait of ${esc(SITE.name)}">`
     : "Your photo here";
-  /* The same social links as the top bar, a bit bigger, under the name in the tile */
-  /* Each icon is cropped to its own outline so all three come out the same height (Instagram is square, the others wide) */
-  const tight = socials.replace(/viewBox="0 0 16 16"><rect x="1.5" y="(\d\.5)"/g, (m, y) => m.replace('0 0 16 16', y === "1.5" ? "1 1 14 14" : "1 3 14 10"));
-  $(".about-intro").insertAdjacentHTML("beforeend", `<div class="about-social" aria-label="Social links">${tight}</div>`);
+  /* Social links (email, Instagram, YouTube) under the name in the tile */
+  $(".about-intro").insertAdjacentHTML("beforeend", `<div class="about-social" aria-label="Social links">${socials}</div>`);
 }
 
 /* ---------- Home page: three panels ---------- */
