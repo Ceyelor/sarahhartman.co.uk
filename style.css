@@ -81,12 +81,13 @@ body.viewing .page-title{display:none}
 }
 
 
-/* Home: three tall panels side by side with rounded corners; on phones they stack.
+/* Home: rounded panels, Photography and Videography side by side, About full width beneath; on phones they stack.
    One centred button at the bottom of each; only the buttons are links. */
-.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,16px);height:clamp(420px,calc(100svh - 150px),900px)}
-.panel{position:relative;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
+.panel{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
 .panel-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#panel-about{grid-column:1 / -1;aspect-ratio:21/9}
 #panel-about .panel-img img{object-position:50% 30%}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
@@ -112,8 +113,8 @@ body.viewing .page-title{display:none}
 .pill-dd .pill .chev{transform:rotate(180deg)}   /* points up, to where the menu opens */
 .pill-dd:hover .pill .chev,.pill-dd:focus-within .pill .chev,.pill-dd.open .pill .chev{transform:none}
 @media (max-width:800px){
-  .panels{grid-template-columns:1fr;height:auto}
-  .panel{aspect-ratio:4/5;max-height:72svh;width:100%}
+  .panels{grid-template-columns:1fr}
+  .panel,#panel-about{aspect-ratio:4/5;max-height:72svh;width:100%}
 }
 @media (max-width:560px){
   .pill-dd,.pill-menu{gap:6px}
