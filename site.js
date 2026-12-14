@@ -82,12 +82,15 @@ $("#siteHeader .burger").addEventListener("click", e => {
 {
   const header = $("#siteHeader");
   let lastY = scrollY, ticking = false;
+  header.classList.toggle("wide", PAGE === "home" && scrollY < 10);
   addEventListener("scroll", () => {
     if(ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
       const y = Math.max(0, scrollY), dy = y - lastY;
-      if(y < header.offsetHeight || header.classList.contains("navopen")) header.classList.remove("hide");
+      header.classList.toggle("wide", PAGE === "home" && y < 10);
+      /* On the home page wait a little longer before hiding, so the shrink can be seen */
+      if(y < (PAGE === "home" ? 240 : header.offsetHeight) || header.classList.contains("navopen")) header.classList.remove("hide");
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
