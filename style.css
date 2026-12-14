@@ -87,7 +87,10 @@ body.viewing .page-title,body.viewing .switch{display:none}
 body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
 .panel{position:relative;height:calc(100vh - 90px - clamp(12px,1.6vw,20px));height:calc(100svh - 90px - clamp(12px,1.6vw,20px));min-height:420px;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
-.panel-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.panel-img img,.panel-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* Videography clip: fades in over its poster picture once it starts playing */
+.panel-img video{opacity:0;transition:opacity .6s ease}
+.panel-img video.on{opacity:1}
 #panel-about .panel-img img{object-position:50% 30%}
 /* A very subtle shadow fading out from the corner the info card sits in */
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
@@ -116,7 +119,9 @@ body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
 /* About */
 /* About: round avatar with name and role beside it, the text beneath */
 .about{max-width:720px;margin:0 auto}
-.about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px);margin-bottom:clamp(28px,4vw,44px)}
+.about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px);margin-bottom:clamp(28px,4vw,44px);
+  padding:clamp(16px,2.4vw,24px);border-radius:12px;   /* a rounded frosted tile, like the home page cards */
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 32px rgba(0,0,0,.08)}
 .about-photo{flex:none;width:clamp(96px,14vw,136px);aspect-ratio:1/1;border-radius:50%;background:var(--tile);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center}
 .about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
   transform:translate(3%,20%) scale(2.6);transform-origin:47% 21%}   /* zoom in on the face; adjust these two if the photo changes */
