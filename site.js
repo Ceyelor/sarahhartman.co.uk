@@ -125,6 +125,7 @@ function initGallery(){
       : `<div role="img" aria-label="${esc(p.alt)}" style="aspect-ratio:${p.ratio};height:min(calc(100vh - 220px),calc((100vw - 160px) / ${p.ratio}));background:${tint(cur)}"></div>`;
     $("#photoGrid").hidden = true;
     $("#viewer").hidden = false;
+    document.body.classList.add("viewing");
     const img = stage.querySelector("img");
     const settle = () => { stage.style.minHeight = ""; };
     if(img && !img.complete){ img.addEventListener("load", settle, {once:true}); img.addEventListener("error", settle, {once:true}); }
@@ -141,6 +142,7 @@ function initGallery(){
     if(cur < 0) return;
     const i = cur; cur = -1;
     $("#viewer").hidden = true;
+    document.body.classList.remove("viewing");
     $("#photoGrid").hidden = false;
     const t = document.querySelector('.photo[data-i="' + i + '"]');
     if(t) t.scrollIntoView({block:"center"});
@@ -186,33 +188,35 @@ function initGallery(){
   }
   new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
 
-  /* Drag (mouse) or swipe (touch) the photo to move between photos */
+  /* Drag (mouse) or swipe (touch) anywhere on the page to move between photos.
+     A click or tap that isn't on the photo (or a button or link) closes the viewer. */
   const stage = $("#vStage");
-  stage.style.touchAction = "pan-y";
-  stage.style.cursor = "grab";
+  const viewer = $("#viewer");
   stage.addEventListener("dragstart", e => e.preventDefault());
-  let sx = 0, dx = 0, dragging = false, pid = null;
+  let sx = 0, sy = 0, dx = 0, moved = false, dragging = false, pid = null, startOn = null;
   const slide = (x, op, ms) => {
     stage.style.transition = ms ? `transform ${ms}ms ease, opacity ${ms}ms ease` : "none";
     stage.style.transform = x ? `translateX(${x}px)` : "";
     stage.style.opacity = op;
   };
-  stage.addEventListener("pointerdown", e => {
+  document.addEventListener("pointerdown", e => {
     if(cur < 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
-    dragging = true; pid = e.pointerId; sx = e.clientX; dx = 0;
-    stage.setPointerCapture(pid);
-    stage.style.cursor = "grabbing";
+    if(e.target.closest("button, a, input, #siteHeader")) return;   /* let buttons and links work as normal */
+    dragging = true; moved = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; startOn = e.target;
+    document.body.classList.add("grabbing");
     slide(0, 1, 0);
   });
-  stage.addEventListener("pointermove", e => {
+  document.addEventListener("pointermove", e => {
     if(!dragging || e.pointerId !== pid) return;
     dx = e.clientX - sx;
-    slide(dx, 1, 0);
+    if(Math.abs(dx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true;
+    if(moved) slide(dx, 1, 0);
   });
   const release = e => {
     if(!dragging || e.pointerId !== pid) return;
     dragging = false;
-    stage.style.cursor = "grab";
+    document.body.classList.remove("grabbing");
+    if(!moved){ slide(0, 1, 0); return; }   /* a plain click: handled below */
     const far = Math.abs(dx) > Math.min(100, stage.clientWidth * 0.15);
     if(e.type !== "pointerup" || !far || PHOTOS.length < 2){ slide(0, 1, 180); return; }
     const dir = dx < 0 ? 1 : -1;   /* drag left = next photo, drag right = previous */
@@ -224,8 +228,15 @@ function initGallery(){
       slide(0, 1, 180);
     }, 160);
   };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
+  document.addEventListener("pointerup", release);
+  document.addEventListener("pointercancel", release);
+  document.addEventListener("click", e => {
+    if(cur < 0 || e.target.closest("button, a, input, #siteHeader")) return;
+    if(moved){ moved = false; e.preventDefault(); return; }   /* the end of a drag isn't a click */
+    if(startOn && startOn.closest("#vStage img")) return;     /* clicking the photo itself does nothing */
+    e.preventDefault();
+    closeViewer();
+  }, true);
 
   /* Load the photo list built from Photos/Digital and Photos/Film (see make_photos_json.py) */
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
