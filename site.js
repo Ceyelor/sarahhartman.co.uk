@@ -435,6 +435,12 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
+  /* Phones: tapping anywhere on a panel opens it, not just the arrow */
+  document.querySelectorAll(".panel").forEach(el => el.addEventListener("click", e => {
+    const a = el.querySelector(".pill");
+    if(a && !e.target.closest("a") && matchMedia("(max-width:560px)").matches) location.href = a.href;
+  }));
+
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
   if(!HOME_PANELS.photography){
