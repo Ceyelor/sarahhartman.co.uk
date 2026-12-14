@@ -2,8 +2,8 @@
 const SITE = {
   name: "Sarah Hartman",
   email: "hello@yourname.com",
-  instagram: "https://instagram.com/yourhandle",
-  youtube: "https://youtube.com/@yourchannel"
+  instagram: "https://www.instagram.com/sarahhartman.creates/",
+  youtube: "https://www.youtube.com/@SarahHartman767"
 };
 
 /* Your videos, newest first (they appear in this order).
@@ -37,10 +37,11 @@ const oldHash = location.hash.slice(1);
 if(OLD[oldHash] && OLD[oldHash] !== location.pathname) location.replace(OLD[oldHash]);
 
 /* ---------- Header (same on every page) ---------- */
+/* Social icons drawn on a 16px grid with 1px lines on whole/half pixels, so they stay sharp on every screen */
 const icons = {
-  instagram:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>',
-  youtube:'<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>',
-  email:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>'
+  instagram:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5"/><circle cx="8" cy="8" r="3"/><circle cx="11.75" cy="4.25" r=".5" fill="currentColor"/></svg>',
+  youtube:'<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="2.5"/><path d="M6.75 6.25v3.5l3-1.75z" fill="currentColor"/></svg>',
+  email:'<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5l6 4 6-4"/></svg>'
 };
 const socials = [
   ["Email", "mailto:" + SITE.email, icons.email, false],
@@ -71,6 +72,21 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
+
+/* Keep the social icons on whole screen pixels (the name before them can end part-way through a pixel, which blurs thin lines) */
+{
+  const soc = $("#siteHeader .social");
+  const snap = () => {
+    soc.style.marginLeft = "";
+    const x = soc.getBoundingClientRect().left, d = devicePixelRatio || 1;
+    const off = Math.ceil(x * d - .01) / d - x;
+    if(off > .01) soc.style.marginLeft = `${off}px`;
+  };
+  snap();
+  if(document.fonts) document.fonts.ready.then(snap);
+  addEventListener("resize", snap);
+  $("#siteHeader").addEventListener("transitionend", e => { if(e.propertyName === "width") snap(); });
+}
 
 /* Mobile: the three-line button opens and closes the menu */
 $("#siteHeader .burger").addEventListener("click", e => {
