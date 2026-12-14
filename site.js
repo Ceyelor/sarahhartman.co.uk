@@ -135,23 +135,26 @@ function initGallery(){
       ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="50vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`;
-    /* Panoramas (2:1 or wider) get a whole row to themselves */
+    /* Panoramas (2:1 or wider) get a whole row to themselves. If one turns up while a photo is
+       waiting for its partner, the panorama waits until that pair is complete (it moves down a
+       place or so), so no photo is left on its own. Only a photo left over at the very end sits
+       alone, centred at the size it would have beside a normal landscape photo. */
     const pano = p => (p.ratio || 1.5) >= 2;
-    const rows = [];
+    const groups = [], held = [];
     let pair = [];
-    /* A photo left without a partner (before a panorama, or at the end) is sized as if it sat beside
-       a normal landscape photo, and centred, so a tall one doesn't fill the screen */
-    const flush = () => {
-      if(pair.length === 1) rows.push(`<div class="prow lone" style="--r:${pair.r}">${pair[0]}</div>`);
-      else if(pair.length) rows.push(`<div class="prow">${pair.join("")}</div>`);
-      pair = [];
-    };
-    PHOTOS.forEach((p, i) => {
-      if(pano(p)){ flush(); rows.push(`<div class="prow">${tile(p, i)}</div>`); return; }
-      pair.push(tile(p, i)); pair.r = p.ratio || 1.5;
-      if(pair.length === 2) flush();
+    PHOTOS.forEach(p => {
+      if(pano(p)){ if(pair.length) held.push(p); else groups.push([p]); return; }
+      pair.push(p);
+      if(pair.length === 2){ groups.push(pair); pair = []; held.splice(0).forEach(h => groups.push([h])); }
     });
-    flush();
+    if(pair.length) groups.push(pair);
+    held.forEach(h => groups.push([h]));
+    /* The viewer steps through photos in the same order as the page shows them */
+    PHOTOS = groups.flat();
+    let n = 0;
+    const rows = groups.map(g => g.length === 1 && !pano(g[0])
+      ? `<div class="prow lone" style="--r:${g[0].ratio || 1.5}">${tile(g[0], n++)}</div>`
+      : `<div class="prow">${g.map(p => tile(p, n++)).join("")}</div>`);
     $("#photoGrid").innerHTML = rows.join("");
   }
   function showPhoto(i){
