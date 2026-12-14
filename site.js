@@ -112,7 +112,7 @@ function initGallery(){
 
   function renderPhotos(){
     $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
-    <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
+    <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" data-k="${esc(p.src || i)}" aria-label="Open ${esc(p.alt)}">
       ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="(max-width:600px) 50vw, 33vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`).join("");
@@ -168,51 +168,62 @@ function initGallery(){
   });
 
   /* Scatter the photos down the page: varied sizes, loose positions and staggered heights,
-     still newest first (top to bottom). The "random" layout is the same every visit, so it doesn't jump around. */
+     still newest first (top to bottom). Each photo's size, position and whether it shares a line
+     come from its own file name, so a photo always keeps its look: a new upload only nudges the rest down. */
   function layoutPhotos(){
     const grid = $("#photoGrid");
     const W = grid.clientWidth;
     if(grid.hidden || !W) return;
     const phone = W < 600;
-    let seed = 20261214;
-    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-    const between = (a, b) => a + rnd() * (b - a);
+    /* A repeatable "random" number generator for each photo, seeded from its file name */
+    const rngFor = key => {
+      let h = 2166136261;
+      for(const c of String(key)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+      let seed = h >>> 0;
+      return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    };
     const minH = phone ? W * 0.42 : Math.min(240, innerHeight * 0.3), maxH = phone ? W * 0.7 : Math.min(460, innerHeight * 0.55);
     const gap = phone ? 12 : Math.max(32, W * 0.04);
-    const els = [...grid.children];
-    let y = 0, i = 0, lastSide = 0;
-    while(i < els.length){
-      /* One or two photos on each line, sometimes three on wide screens */
-      const pick = rnd();
-      const n = Math.min(els.length - i, phone ? (pick < .45 ? 1 : 2) : (pick < .3 ? 1 : pick < .85 ? 2 : 3));
-      const row = els.slice(i, i + n); i += n;
-      let sizes = row.map(el => {
-        const r = +el.dataset.r || 1.5;
-        /* Each photo gets its own size limit, so some are big and some small */
-        const maxW = (n === 1 ? between(phone ? .6 : .3, phone ? .9 : .55) : n === 2 ? between(phone ? .38 : .22, phone ? .55 : .46) : between(.2, .3)) * W;
-        let h = between(minH, maxH), w = r * h;
-        if(w > maxW){ w = maxW; h = w / r; }
-        return {el, w, h};
+    const maxPerLine = phone ? 2 : 3;
+
+    /* Group into lines: each photo decides for itself whether it joins the line before it */
+    const lines = [];
+    [...grid.children].forEach(el => {
+      const rnd = rngFor(el.dataset.k);
+      const p = {el, rnd, r: +el.dataset.r || 1.5, join: rnd()};
+      const last = lines[lines.length - 1];
+      if(last && last.length < maxPerLine && p.join < (last.length === 1 ? .6 : .25)) last.push(p);
+      else lines.push([p]);
+    });
+
+    let y = 0;
+    lines.forEach(row => {
+      const n = row.length;
+      row.forEach(p => {
+        const b = (lo, hi) => lo + p.rnd() * (hi - lo);
+        const maxW = (n === 1 ? b(phone ? .6 : .3, phone ? .9 : .55) : n === 2 ? b(phone ? .38 : .22, phone ? .55 : .46) : b(.2, .3)) * W;
+        p.h = b(minH, maxH); p.w = p.r * p.h;
+        if(p.w > maxW){ p.w = maxW; p.h = p.w / p.r; }
+        p.cut = p.rnd(); p.drop = p.rnd(); p.after = p.rnd();
       });
       /* Shrink the line if it would be wider than the page */
-      const total = sizes.reduce((t, s) => t + s.w, 0) + gap * (n - 1);
-      if(total > W){ const k = (W - gap * (n - 1)) / (total - gap * (n - 1)); sizes.forEach(s => { s.w *= k; s.h *= k; }); }
-      /* Spread the leftover width randomly around the photos */
-      let free = W - sizes.reduce((t, s) => t + s.w, 0) - gap * (n - 1);
-      const cuts = Array.from({length:n + 1}, rnd);
-      if(n === 1){ cuts[0] = lastSide ? between(.6, 1) : between(0, .4); cuts[1] = 1 - cuts[0]; lastSide = 1 - lastSide; }
-      const sum = cuts.reduce((t, c) => t + c, 0);
+      const total = row.reduce((t, p) => t + p.w, 0) + gap * (n - 1);
+      if(total > W){ const k = (W - gap * (n - 1)) / (total - gap * (n - 1)); row.forEach(p => { p.w *= k; p.h *= k; }); }
+      /* Spread the leftover width around the photos, by each photo's own numbers */
+      const free = W - row.reduce((t, p) => t + p.w, 0) - gap * (n - 1);
+      const cuts = [...row.map(p => p.cut), row[n - 1].after];
+      const sum = cuts.reduce((t, c) => t + c, 0) || 1;
       let x = free * cuts[0] / sum, bottom = 0;
-      sizes.forEach((s, k) => {
-        const top = y + (k ? between(0, phone ? 40 : 90) : between(0, phone ? 16 : 40));
-        Object.assign(s.el.style, {left: Math.round(x) + "px", top: Math.round(top) + "px", width: Math.round(s.w) + "px", height: Math.round(s.h) + "px"});
-        const img = s.el.querySelector("img[srcset]");
-        if(img) img.sizes = Math.ceil(s.w) + "px";   /* lets the browser pick the right-sized copy */
-        x += s.w + gap + free * cuts[k + 1] / sum;
-        bottom = Math.max(bottom, top + s.h);
+      row.forEach((p, k) => {
+        const top = y + p.drop * (k ? (phone ? 40 : 90) : (phone ? 16 : 40));
+        Object.assign(p.el.style, {left: Math.round(x) + "px", top: Math.round(top) + "px", width: Math.round(p.w) + "px", height: Math.round(p.h) + "px"});
+        const img = p.el.querySelector("img[srcset]");
+        if(img) img.sizes = Math.ceil(p.w) + "px";   /* lets the browser pick the right-sized copy */
+        x += p.w + gap + free * cuts[k + 1] / sum;
+        bottom = Math.max(bottom, top + p.h);
       });
-      y = bottom + (phone ? between(16, 36) : between(30, 80));
-    }
+      y = bottom + (phone ? 16 : 30) + row[0].after * (phone ? 20 : 50);
+    });
     grid.style.height = Math.round(y) + "px";
   }
   new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
