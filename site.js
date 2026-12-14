@@ -129,15 +129,29 @@ function initGallery(){
 
   function renderPhotos(){
     /* Two photos to a row, newest first. Each pair shares one height and together fills the
-       page width, so every photo shows whole (no cropping). A lone last photo takes half a row. */
+       page width, so every photo shows whole (no cropping). */
     const tile = (p,i) => `
     <button class="photo" type="button" data-i="${i}" style="aspect-ratio:${p.ratio || 1.5};flex-grow:${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
       ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="50vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`;
+    /* Panoramas (2:1 or wider) get a whole row to themselves */
+    const pano = p => (p.ratio || 1.5) >= 2;
     const rows = [];
-    for(let i = 0; i < PHOTOS.length; i += 2)
-      rows.push(`<div class="prow${i + 1 < PHOTOS.length ? "" : " lone"}">${tile(PHOTOS[i], i)}${PHOTOS[i + 1] ? tile(PHOTOS[i + 1], i + 1) : ""}</div>`);
+    let pair = [];
+    /* A photo left without a partner (before a panorama, or at the end) is sized as if it sat beside
+       a normal landscape photo, and centred, so a tall one doesn't fill the screen */
+    const flush = () => {
+      if(pair.length === 1) rows.push(`<div class="prow lone" style="--r:${pair.r}">${pair[0]}</div>`);
+      else if(pair.length) rows.push(`<div class="prow">${pair.join("")}</div>`);
+      pair = [];
+    };
+    PHOTOS.forEach((p, i) => {
+      if(pano(p)){ flush(); rows.push(`<div class="prow">${tile(p, i)}</div>`); return; }
+      pair.push(tile(p, i)); pair.r = p.ratio || 1.5;
+      if(pair.length === 2) flush();
+    });
+    flush();
     $("#photoGrid").innerHTML = rows.join("");
   }
   function showPhoto(i){
