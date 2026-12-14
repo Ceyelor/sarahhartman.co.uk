@@ -29,14 +29,14 @@ nav.tabs{display:flex;align-items:center;gap:0}
 nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
 .social{display:flex;justify-content:flex-start;gap:10px;margin-top:0}
-.social a{display:inline-flex;align-items:center;height:15px;transition:color .2s}
+.social a{display:inline-flex;align-items:center;height:16px;transition:color .2s}
 /* Top bar links and social icons are all black; hovering one keeps it black and greys out the rest.
    The whole Photography dropdown (and the gaps between icons) counts as hovered, so crossing a gap doesn't flash everything black */
 .social a,nav.tabs a{color:var(--fg)}
 header:has(.social:hover,nav.tabs a:hover,.dd:hover) :is(.social a,nav.tabs a){color:#b4b4b4}
 header:has(.social:hover,nav.tabs a:hover,.dd:hover) :is(.social a,nav.tabs a):hover{color:var(--fg)}
 header:has(.social:hover,nav.tabs a:hover,.dd:hover) .dd:hover > a.tab{color:var(--fg)}   /* Photography stays black while its dropdown is in use */
-.social svg{width:15px;height:15px;shape-rendering:geometricPrecision;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.social svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 
 main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 
