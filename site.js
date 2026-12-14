@@ -128,29 +128,30 @@ function initGallery(){
     .map(k => `${url(p[k])} ${p[k + "W"]}w`).join(", ");
 
   function renderPhotos(){
-    /* Two photos to a row, newest first. Each pair shares one height and together fills the
+    /* Three photos to a row, newest first. Each row shares one height and together fills the
        page width, so every photo shows whole (no cropping). */
     const tile = (p,i) => `
     <button class="photo" type="button" data-i="${i}" style="aspect-ratio:${p.ratio || 1.5};flex-grow:${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
-      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="50vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
+      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="34vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`;
-    /* Panoramas (2:1 or wider) get a whole row to themselves. A photo left without a partner
-       (just before a panorama, or at the end) is stretched to the full width too; anything
-       narrower than 3:2 is cropped to 3:2 there so a tall photo doesn't fill several screens. */
+    /* Panoramas (2:1 or wider) get a whole row to themselves. A row left short (just before a
+       panorama, or at the end) keeps the size its photos would have in a full row, with empty
+       space after them, rather than being stretched. */
+    const PER_ROW = 3;
     const pano = p => (p.ratio || 1.5) >= 2;
     const groups = [];
-    let pair = [];
+    let row = [];
     PHOTOS.forEach(p => {
-      if(pano(p)){ if(pair.length) groups.push(pair); pair = []; groups.push([p]); return; }
-      pair.push(p);
-      if(pair.length === 2){ groups.push(pair); pair = []; }
+      if(pano(p)){ if(row.length) groups.push(row); row = []; groups.push([p]); return; }
+      row.push(p);
+      if(row.length === PER_ROW){ groups.push(row); row = []; }
     });
-    if(pair.length) groups.push(pair);
+    if(row.length) groups.push(row);
     let n = 0;
-    const rows = groups.map(g => g.length === 1
-      ? `<div class="prow">${tile(g[0], n++).replace(/aspect-ratio:[^;]+;flex-grow:[^"]+/, `aspect-ratio:${Math.max(g[0].ratio || 1.5, 1.5)};flex-grow:1`)}</div>`
-      : `<div class="prow">${g.map(p => tile(p, n++)).join("")}</div>`);
+    const gap = `<span class="pgap" aria-hidden="true"></span>`;
+    const rows = groups.map(g => `<div class="prow">${g.map(p => tile(p, n++)).join("")}${
+      g.length === 1 && pano(g[0]) ? "" : gap.repeat(PER_ROW - g.length)}</div>`);
     $("#photoGrid").innerHTML = rows.join("");
   }
   function showPhoto(i){
