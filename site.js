@@ -29,12 +29,12 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Turns "Photos/x.jpg" into "/Photos/x.jpg" so it works from any page */
 const url = s => /^(https?:)?\//.test(s) ? s : "/" + s;
-const PAGE = document.body.dataset.page;   /* home | about | digital | film | videography */
+const PAGE = document.body.dataset.page;   /* home | about | photography | videography */
 
-/* Old #hash links (e.g. /#film) now go to the clean pages */
-const OLD = {digital:"/digital/", film:"/film/", videography:"/videography/", about:"/about/"};
+/* Old #hash links on the home page (e.g. /#film) now go to the clean pages */
+const OLD = {digital:"/photography/", film:"/photography/#film", videography:"/videography/", about:"/about/"};
 const oldHash = location.hash.slice(1);
-if(OLD[oldHash] && OLD[oldHash] !== location.pathname) location.replace(OLD[oldHash]);
+if(PAGE === "home" && OLD[oldHash]) location.replace(OLD[oldHash]);
 
 /* ---------- Header (same on every page) ---------- */
 /* Social icons drawn on a 16px grid with 1px lines on whole/half pixels, so they stay sharp on every screen */
@@ -49,7 +49,7 @@ const socials = [
   ["YouTube", SITE.youtube, icons.youtube, true]
 ].map(([l,h,i,ext]) => `<a href="${esc(h)}" aria-label="${l}" title="${l}"${ext?' target="_blank" rel="noopener"':''}>${i}</a>`).join("");
 
-const isPhoto = PAGE === "digital" || PAGE === "film";
+const isPhoto = PAGE === "photography";
 const cls = on => on ? ' on" aria-current="page' : '';
 $("#siteHeader").innerHTML = `
   <div class="brand">
@@ -61,13 +61,7 @@ $("#siteHeader").innerHTML = `
   <div class="right">
     <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><span></span><span></span><span></span></button>
     <nav class="tabs" id="siteNav" aria-label="Portfolio sections">
-      <div class="dd${isPhoto ? " open" : ""}">
-        <a class="tab${cls(isPhoto)}" href="/digital/">Photography</a>
-        <div class="menu">
-          <a class="${PAGE === "digital" ? "on" : ""}" href="/digital/">Digital</a>
-          <a class="${PAGE === "film" ? "on" : ""}" href="/film/">35mm Film</a>
-        </div>
-      </div>
+      <a class="tab${cls(isPhoto)}" href="/photography/">Photography</a>
       <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
@@ -136,7 +130,8 @@ const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*
 /* ---------- Photography pages (Digital and 35mm Film) ---------- */
 function initGallery(){
   let cur = -1;
-  let PHOTOS = [];
+  let PHOTOS = [], DATA = {};
+  const SETS = {digital:"Digital Photography", film:"35mm Film"};
   const PLACEHOLDER = n => Array.from({length:n}, (_,i) => ({src:"", alt:"Photo " + (i+1), ratio:[3/2,2/3,1,4/5][i%4]}));
 
   /* Smaller copies made at deploy time (see make_photos_json.py); falls back to the original */
@@ -399,9 +394,37 @@ function initGallery(){
   /* Load the photo list built from Photos/Digital and Photos/Film (see make_photos_json.py) */
   fetch("/photos.json?v=" + Date.now(), {cache: "no-store"})
     .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(data => { PHOTOS = data[PAGE] || []; })
-    .catch(() => { PHOTOS = PLACEHOLDER(PAGE === "film" ? 2 : 12); })   /* grey boxes if the list can't be found */
-    .then(renderPhotos);
+    .then(data => { DATA = data; })
+    .catch(() => { DATA = {digital:PLACEHOLDER(12), film:PLACEHOLDER(2)}; })   /* grey boxes if the list can't be found */
+    .then(() => showSet(setFromHash(), false));
+
+  /* Digital and 35mm Film share one page: the switch under the title flips between them in place */
+  function setFromHash(){ return location.hash === "#film" ? "film" : "digital"; }
+  function showSet(set, animate){
+    if(cur >= 0) closeViewer();
+    const name = SETS[set];
+    $(".page-title").textContent = name;
+    document.title = name + " – " + SITE.name;
+    document.querySelectorAll(".switch a").forEach(a => {
+      const on = a.dataset.set === set;
+      a.classList.toggle("on", on);
+      if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    const grid = $("#photoGrid");
+    const swap = () => { PHOTOS = DATA[set] || []; renderPhotos(); grid.classList.remove("fading"); };
+    if(animate && grid.innerHTML){ grid.classList.add("fading"); setTimeout(swap, 250); }
+    else swap();
+  }
+  document.querySelectorAll(".switch a").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const set = a.dataset.set;
+    if(set === setFromHash() && $("#photoGrid").innerHTML) return;
+    history.replaceState(null, "", set === "film" ? "#film" : location.pathname);
+    showSet(set, true);
+  }));
+  /* Back/forward or a #film link while already on this page */
+  addEventListener("hashchange", () => showSet(setFromHash(), true));
+
 }
 
 /* ---------- Videography page ---------- */
@@ -455,14 +478,6 @@ function initHome(){
         ${button}
       </div>
     </section>`;
-  const photoBtn = `
-        <div class="pill-dd">
-          <a class="pill" href="/digital/" aria-haspopup="true">Explore ${arrow}</a>
-          <div class="pill-menu"><div class="pill-menu-in">
-            <a href="/digital/">Digital</a>
-            <a href="/film/">35mm Film</a>
-          </div></div>
-        </div>`;
   const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
   const videoImg = HOME_PANELS.videography ? url(encodeURI(HOME_PANELS.videography))
     : vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
@@ -470,7 +485,7 @@ function initHome(){
   const aboutImg = HOME_PANELS.about || ABOUT_PHOTO;
 
   $("#homePanels").innerHTML =
-    panel("photography", "Photography", "Digital &amp; 35mm Film", "/digital/", photoBtn,
+    panel("photography", "Photography", "Digital &amp; 35mm Film", "/photography/", `<a class="pill" href="/photography/">Explore ${arrow}</a>`,
           HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
     panel("videography", "Videography", "Short films and video projects.", "/videography/",
           `<a class="pill" href="/videography/">Explore ${arrow}</a>`, videoImg) +
@@ -523,16 +538,6 @@ function initHome(){
   /* YouTube has no large thumbnail for some videos: fall back to the standard one */
   const vimg = $("#panel-videography img");
   if(vimg && vid) vimg.addEventListener("error", () => { vimg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; }, {once:true});
-
-  /* Touch screens can't hover: the first tap on Photography opens Digital / 35mm Film */
-  const dd = $("#homePanels .pill-dd");
-  dd.querySelector(".pill").addEventListener("click", e => {
-    if(matchMedia("(hover:none)").matches && !dd.classList.contains("open")){
-      e.preventDefault();
-      dd.classList.add("open");
-    }
-  });
-  document.addEventListener("click", e => { if(!dd.contains(e.target)) dd.classList.remove("open"); });
 }
 
 if(PAGE === "home") initHome();
