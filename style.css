@@ -24,13 +24,15 @@ header.hide{transform:translateY(calc(-100% - 24px))}
 .brand,.right{display:flex;align-items:center}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
-nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;color:#8a8a8a;transition:color .15s;white-space:nowrap}
-nav.tabs a.tab:hover{color:#444}
-nav.tabs a.tab.on{color:var(--fg)}
+nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
 .social{display:flex;justify-content:flex-start;gap:10px;margin-top:0}
-.social a{display:inline-flex;align-items:center;height:15px;color:#a0a0a0;transition:color .15s}
-.social a:hover{color:var(--fg)}
+.social a{display:inline-flex;align-items:center;height:15px;transition:color .2s}
+/* Top bar links and social icons are all black; hovering one keeps it black and greys out the rest */
+.social a,nav.tabs a{color:var(--fg)}
+header:has(.social a:hover,nav.tabs a:hover) :is(.social a,nav.tabs a){color:#b4b4b4}
+header:has(.social a:hover,nav.tabs a:hover) :is(.social a,nav.tabs a):hover{color:var(--fg)}
+header:has(.social a:hover,nav.tabs a:hover) .dd:hover > a.tab{color:var(--fg)}   /* Photography stays black while its dropdown is in use */
 .social svg{width:15px;height:15px;shape-rendering:geometricPrecision;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
@@ -73,56 +75,62 @@ body.viewing .page-title{display:none}
   opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .25s ease,transform .25s ease,visibility .25s}
 .menu::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px}  /* bridge so it stays open */
 .dd:hover .menu,.dd:focus-within .menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.menu a{display:block;padding:3px 0;font-size:13px;letter-spacing:.03em;white-space:nowrap;color:#a0a0a0;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:5px;transition:color .15s,text-decoration-color .2s}
-.menu a:hover{color:#555;text-decoration-color:currentColor}
-.menu a.on{color:var(--fg)}
+.menu a{display:block;padding:3px 0;font-size:13px;letter-spacing:.03em;white-space:nowrap;transition:color .2s}
 @media (hover:none){
   .dd.open .menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
 }
 
 
-/* Home: Photography and Videography side by side, About full width beneath, all sized to fit one screen with no scrolling.
-   A frosted bar along the bottom of each links to its page. */
-body[data-page="home"]{height:100vh;height:100svh;display:flex;flex-direction:column;overflow:hidden}
-body[data-page="home"] main{flex:1;min-height:0;width:100%;box-sizing:border-box;padding-bottom:clamp(12px,2vw,24px)}
-.panels{display:grid;height:100%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:3fr 2fr;gap:clamp(10px,1.2vw,16px)}
-.panel{position:relative;min-height:0;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
-.panel-img{position:absolute;inset:0;z-index:0}
-.panel-img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.panel:hover .panel-img{transform:scale(1.04)}   /* hovering a panel zooms the photo in slightly */
+/* Home: three full-width panels. Each has a rounded frosted card with its title, a line of info and an Explore button,
+   in alternating bottom corners: left, right, left. Only the buttons are links. */
+.panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}
+/* No white above or below: the panels start under the floating top bar and run to the bottom of the page */
+body[data-page="home"] main{padding-bottom:0}
+body[data-page="home"] .panels{margin-top:-90px}   /* the bar's 12px gap + 50px height + 28px space below it */
+.panel{position:relative;aspect-ratio:21/9;overflow:hidden;background:var(--bg);isolation:isolate}
+.panel-img{position:absolute;inset:0;z-index:0;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.panel:hover .panel-img{transform:scale(1.03)}   /* hovering a panel zooms the photo in slightly */
 @media (prefers-reduced-motion:reduce){.panel:hover .panel-img{transform:none}}
 .panel-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-#panel-about{grid-column:1 / -1}
-#panel-about .panel-img img{object-position:50% 25%}
+#panel-about .panel-img img{object-position:50% 30%}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
-/* A frosted bar along the bottom of each panel, like the top bar: title on the left, arrow (or Digital / 35mm Film) on the right */
-.panel-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;
-  height:60px;padding:0 24px;color:#111;font-size:17px;font-weight:500;white-space:nowrap;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-top:1px solid rgba(255,255,255,.5);transition:background .2s}
-a.panel-bar:hover{background:rgba(255,255,255,.92)}
-.bar-links{display:flex;align-items:center;gap:22px}
-.bar-links a{display:inline-flex;align-items:center;gap:6px;color:#555;transition:color .15s}
-.bar-links a:hover,a.panel-bar:hover .bar-go{color:#111}
-.bar-go{display:inline-flex;color:#555}
-.panel-bar .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);transition:transform .2s}
-.bar-links a:hover .chev,a.panel-bar:hover .chev{transform:rotate(-90deg) translateY(3px)}
-/* Narrower screens: tighten the bars so Photography's links fit */
-@media (max-width:1000px) and (min-width:801px){
-  .panel-bar{padding:0 16px;font-size:15px;gap:10px}
-  .bar-links{gap:12px}
-  .bar-links a{font-size:14px}
-  .bar-links a .chev{display:none}
-}
+/* The info card */
+.panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;
+  padding:clamp(18px,1.8vw,26px) clamp(20px,2vw,30px);border-radius:12px;color:#111;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 32px rgba(0,0,0,.12)}
+.panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
+.panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px)}
+.panel-text h2{margin:0;font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
+.panel-text p{margin:4px 0 16px;font-size:15px;color:#555}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:#111;color:#fff;font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
+.pill:hover{background:#333}
+.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.pill:hover .arrow{transform:translateX(3px)}
+/* Photography: Digital and 35mm Film slide out to the right of Explore on hover (or tap) */
+.pill-dd{display:flex;align-items:center}
+/* The row widens smoothly (grid 0fr -> 1fr), then each button glides and fades in, one after the other */
+.pill-dd{--ease:cubic-bezier(.22,1,.36,1)}
+.pill-menu{display:grid;grid-template-columns:0fr;margin-left:0;transition:grid-template-columns .5s var(--ease),margin-left .5s var(--ease)}
+.pill-menu-in{min-width:0;overflow:hidden;display:flex;gap:8px}
+.pill-menu a{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:6px;color:#111;font-size:15px;white-space:nowrap;
+  background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+  opacity:0;transform:translateX(-14px);transition:opacity .25s ease,transform .4s var(--ease),background .15s}
+.pill-menu a:hover{background:#fff}
+.pill-dd:hover .pill-menu,.pill-dd:focus-within .pill-menu,.pill-dd.open .pill-menu{grid-template-columns:1fr;margin-left:8px}
+.pill-dd:hover .pill-menu a,.pill-dd:focus-within .pill-menu a,.pill-dd.open .pill-menu a{opacity:1;transform:none;transition:opacity .35s ease .12s,transform .5s var(--ease) .12s,background .15s}
+.pill-dd:hover .pill-menu a + a,.pill-dd:focus-within .pill-menu a + a,.pill-dd.open .pill-menu a + a{transition-delay:.2s,.2s,0s}
+@media (prefers-reduced-motion:reduce){.pill-menu,.pill-menu a{transition:none !important}}
 @media (max-width:800px){
-  .panels{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}   /* phones: three rows, still one screen */
-  #panel-about{grid-column:auto}
+  .panel{aspect-ratio:4/3}
 }
 @media (max-width:560px){
-  .panel-bar{height:52px;padding:0 18px;font-size:16px}
-  .bar-links{gap:16px}
-  .bar-links a{font-size:15px}
+  .panel{aspect-ratio:4/5}
+  .panel:nth-child(n) .panel-text{left:12px;right:12px;bottom:12px}
+  .pill-menu-in{gap:6px}
+  .pill-dd:hover .pill-menu,.pill-dd:focus-within .pill-menu,.pill-dd.open .pill-menu{margin-left:6px}
+  .pill,.pill-menu a{height:40px;padding:0 14px;font-size:14px}
 }
 
 /* About */
