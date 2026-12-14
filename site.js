@@ -412,6 +412,9 @@ const youtubeId = s => {
 };
 const videoPoster = v => v.poster ? encodeURI(v.poster) : (youtubeId(v.src) ? `https://i.ytimg.com/vi/${youtubeId(v.src)}/hqdefault.jpg` : "");
 
+/* Arrow icon used on the black buttons */
+const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
 function initVideos(){
   $("#videoGrid").innerHTML = VIDEOS.map((v,i) => `
     <article class="vitem">
@@ -424,8 +427,10 @@ function initVideos(){
         <h2 class="vtitle">${esc(v.title)}</h2>
         ${v.meta ? `<p class="vmeta">${esc(v.meta)}</p>` : ""}
         ${v.desc ? `<p class="vdesc">${esc(v.desc)}</p>` : ""}
+        ${youtubeId(v.src) ? `<a class="pill" href="https://www.youtube.com/watch?v=${youtubeId(v.src)}" target="_blank" rel="noopener">Watch on YouTube ${arrow}</a>` : ""}
       </div>
-    </article>`).join("");
+    </article>`).join("") +
+    (SITE.youtube ? `<p class="vmore"><a class="pill" href="${esc(SITE.youtube)}" target="_blank" rel="noopener">More on my YouTube channel ${arrow}</a></p>` : "");
   /* Only one video plays at a time */
   $("#videoGrid").addEventListener("play", e => {
     document.querySelectorAll("#videoGrid video").forEach(v => { if(v !== e.target) v.pause(); });
@@ -441,7 +446,6 @@ function initAbout(){
 
 /* ---------- Home page: three panels ---------- */
 function initHome(){
-  const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const panel = (key, title, line, href, button, img) => `
     <section class="panel" id="panel-${key}">
       <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
