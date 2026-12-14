@@ -135,11 +135,10 @@ body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
 
 /* Single-photo viewer */
-/* Opens over the page on slightly see-through white (no blur), with the top bar showing faintly underneath; the buttons stay frosted */
+/* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay frosted */
 .viewer{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);overflow:hidden;overflow:clip;
   background:rgba(255,255,255,.9)}
 html:has(body.viewing){overflow:hidden}
-body.viewing #siteHeader{transform:none}   /* the top bar shows through the white, underneath it */
 .viewer[hidden]{display:none}
 /* While a photo is open, the whole page can be dragged or swiped sideways */
 /* overscroll-behavior stops a swipe from triggering the browser's pull-to-refresh */
