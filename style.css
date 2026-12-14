@@ -81,6 +81,9 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 /* Home: three full-width panels. Each photo fades to white on one side (alternating),
    with the title and black button on the white side: left, right, left. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}
+/* No white above or below: the panels start under the floating top bar and run to the bottom of the page */
+body[data-page="home"] main{padding-bottom:0}
+body[data-page="home"] .panels{margin-top:-90px}   /* the bar's 12px gap + 50px height + 28px space below it */
 .panel{position:relative;aspect-ratio:21/9;overflow:hidden;background:var(--bg);isolation:isolate}
 .panel-hit{position:absolute;inset:0;z-index:2}
 .panel-img{position:absolute;inset:0;z-index:0;

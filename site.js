@@ -388,7 +388,7 @@ function initHome(){
     </section>`;
   const photoBtn = `
         <div class="pill-dd">
-          <a class="pill" href="/digital/" aria-haspopup="true">Photography ${arrow}</a>
+          <a class="pill" href="/digital/" aria-haspopup="true">Explore ${arrow}</a>
           <div class="pill-menu">
             <a href="/digital/">Digital</a>
             <a href="/film/">35mm Film</a>
@@ -404,9 +404,9 @@ function initHome(){
     panel("photography", "Photography", "Digital and 35mm film.", "/digital/", photoBtn,
           HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
     panel("videography", "Videography", "Short films and video projects.", "/videography/",
-          `<a class="pill" href="/videography/">Watch</a>`, videoImg) +
+          `<a class="pill" href="/videography/">Explore</a>`, videoImg) +
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
-          `<a class="pill" href="/about/">About me</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+          `<a class="pill" href="/about/">Explore</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
   /* Photography panel: a slideshow of the photos on the Digital and 35mm Film pages, newest first,
      unless one fixed picture is set above */
