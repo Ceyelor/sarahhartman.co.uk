@@ -84,6 +84,12 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 body.viewing{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 body.viewing.grabbing{cursor:grabbing}
 body.viewing #siteHeader{cursor:auto}
+body.viewing #vStage img{cursor:zoom-in}
+/* Zoomed in: dragging looks around the photo instead of scrolling the page */
+body.zoomed{touch-action:none}
+body.zoomed #vStage img{cursor:zoom-out}
+body.zoomed #vStage{overflow:hidden}   /* zoom stays inside the photo's own space */
+body.zoomed.grabbing #vStage img{cursor:grabbing}
 .stage{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}
 .stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
 .vnav,.vclose{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
