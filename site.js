@@ -23,6 +23,10 @@ const ABOUT_PHOTO = "Photos/About/About Pic.jpg";
    YouTube thumbnail (Videography) or your About photo (About). */
 const HOME_PANELS = {photography:"", videography:"", about:""};
 
+/* A short silent clip that loops on the home page Videography panel (instead of a picture).
+   mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
+const HOME_VIDEO = {mp4:"Videos/Home/vinyl-loop.mp4", webm:"Videos/Home/vinyl-loop.webm", poster:"Videos/Home/vinyl-loop.jpg"};
+
 /* ============ END EDIT SECTION ============ */
 
 const $ = s => document.querySelector(s);
@@ -463,6 +467,10 @@ function initAbout(){
   $("#aboutPhoto").innerHTML = ABOUT_PHOTO
     ? `<img src="${esc(url(encodeURI(ABOUT_PHOTO)))}" alt="Portrait of ${esc(SITE.name)}">`
     : "Your photo here";
+  /* The same social links as the top bar, a bit bigger, under the name in the tile */
+  /* Each icon is cropped to its own outline so all three come out the same height (Instagram is square, the others wide) */
+  const tight = socials.replace(/viewBox="0 0 16 16"><rect x="1.5" y="(\d\.5)"/g, (m, y) => m.replace('0 0 16 16', y === "1.5" ? "1 1 14 14" : "1 3 14 10"));
+  $(".about-intro").insertAdjacentHTML("beforeend", `<div class="about-social" aria-label="Social links">${tight}</div>`);
 }
 
 /* ---------- Home page: three panels ---------- */
@@ -478,6 +486,7 @@ function initHome(){
     </section>`;
   const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
   const videoImg = HOME_PANELS.videography ? url(encodeURI(HOME_PANELS.videography))
+    : HOME_VIDEO.mp4 && HOME_VIDEO.poster ? url(encodeURI(HOME_VIDEO.poster))
     : vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
     : VIDEOS[0] && VIDEOS[0].poster ? url(encodeURI(VIDEOS[0].poster)) : "";
   const aboutImg = HOME_PANELS.about || ABOUT_PHOTO;
@@ -532,6 +541,23 @@ function initHome(){
         load(slides[(n + 1) % slides.length]);   /* fetch the one after while this one shows */
       }, 10000);   /* each photo shows for about 10 seconds */
     }).catch(() => {});
+  }
+  /* Videography panel: a silent looping clip. People who ask for less motion get its still poster instead. */
+  if(HOME_VIDEO.mp4 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const box = $("#panel-videography .panel-img");
+    const poster = HOME_VIDEO.poster ? url(encodeURI(HOME_VIDEO.poster)) : "";
+    const v = document.createElement("video");
+    v.muted = v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+    v.preload = "auto"; if(poster) v.poster = poster;
+    v.innerHTML = (HOME_VIDEO.webm ? `<source src="${esc(url(encodeURI(HOME_VIDEO.webm)))}" type="video/webm">` : "") +
+                  `<source src="${esc(url(encodeURI(HOME_VIDEO.mp4)))}" type="video/mp4">`;
+    /* Keep the picture underneath until the clip is actually playing, so a blocked or failed video still shows something */
+    v.addEventListener("playing", () => v.classList.add("on"), {once:true});
+    box.style.background = "";
+    box.appendChild(v);
+    /* Only play while the panel is on screen */
+    new IntersectionObserver(([e]) => { if(e.isIntersecting) v.play().catch(() => {}); else v.pause(); }).observe(box);
   }
   /* YouTube has no large thumbnail for some videos: fall back to the standard one */
   const vimg = $("#panel-videography img");
