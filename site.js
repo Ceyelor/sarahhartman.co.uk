@@ -25,7 +25,7 @@ const HOME_PANELS = {photography:"", videography:"", about:""};
 
 /* A short silent clip that loops on the home page Videography panel (instead of a picture).
    mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
-const HOME_VIDEO = {mp4:"Videos/Home/setup-loop.mp4", webm:"Videos/Home/setup-loop.webm", poster:"Videos/Home/setup-loop.jpg"};
+const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", poster:"Videos/Home/montage-loop.jpg"};
 
 /* ============ END EDIT SECTION ============ */
 
