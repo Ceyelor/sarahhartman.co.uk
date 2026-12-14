@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Photography – Sarah Hartman</title>
+<meta name="description" content="Digital and 35mm film photography by Sarah Hartman.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="photography">
+
+<header id="siteHeader"></header>
+<script>/* start the top bar at the width it had on the last page (see site.js) */try{if(sessionStorage.getItem("barWide")==="1")document.getElementById("siteHeader").className="wide"}catch(e){}</script>
+
+<main>
+  <h2 class="page-title">Digital Photography</h2>
+  <nav class="switch" aria-label="Photography">
+    <a href="/photography/" data-set="digital" class="on" aria-current="page">Digital</a>
+    <a href="/photography/#film" data-set="film">35mm Film</a>
+  </nav>
+  <div class="photos" id="photoGrid"></div>
+  <div class="viewer" id="viewer" hidden>
+    <button type="button" class="vclose" id="vClose"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Close</button>
+    <button type="button" class="vnav" id="vPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="stage" id="vStage"></div>
+    <button type="button" class="vnav" id="vNext" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<script src="/site.js"></script>
+</body>
+</html>
