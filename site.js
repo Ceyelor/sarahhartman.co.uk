@@ -412,8 +412,10 @@ function initHome(){
     <section class="panel" id="panel-${key}">
       <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
       <div class="panel-text">
-        <h2>${title}</h2>
-        <p>${line}</p>
+        <div class="panel-label">
+          <h2>${title}</h2>
+          <p>${line}</p>
+        </div>
         ${button}
       </div>
     </section>`;
@@ -439,12 +441,14 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">Explore</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
-  /* Photography panel: a slideshow of the photos on the Digital and 35mm Film pages, newest first,
+  /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
   if(!HOME_PANELS.photography){
     fetch("/photos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(d => {
       /* Landscape photos only: portrait and square ones crop badly in the wide panel */
-      const list = [...(d.digital || []), ...(d.film || [])].filter(p => (p.ratio || 0) >= 1.2).sort((x,y) => (y.date || "").localeCompare(x.date || ""));
+      const list = [...(d.digital || []), ...(d.film || [])].filter(p => (p.ratio || 0) >= 1.2);
+      /* Shuffle into a new random order on every visit */
+      for(let i = list.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
       if(!list.length) return;
       const box = $("#panel-photography .panel-img");
       box.style.background = "";
