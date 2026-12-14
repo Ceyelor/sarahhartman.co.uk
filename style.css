@@ -38,8 +38,6 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 /* Photography: two photos to a row, newest first (sizes set in site.js) */
 .photos{--gap:clamp(12px,2.4vw,32px);display:flex;flex-direction:column;gap:var(--gap);padding-top:8px}
 .prow{display:flex;gap:var(--gap)}
-.prow.lone{justify-content:center}
-.prow.lone .photo{flex:0 0 calc((100% - var(--gap)) * var(--r) / (var(--r) + 1.5));flex-grow:0 !important}
 .photos[hidden]{display:none}
 /* Page title, centred above the photos */
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}

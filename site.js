@@ -135,25 +135,21 @@ function initGallery(){
       ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="50vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`;
-    /* Panoramas (2:1 or wider) get a whole row to themselves. If one turns up while a photo is
-       waiting for its partner, the panorama waits until that pair is complete (it moves down a
-       place or so), so no photo is left on its own. Only a photo left over at the very end sits
-       alone, centred at the size it would have beside a normal landscape photo. */
+    /* Panoramas (2:1 or wider) get a whole row to themselves. A photo left without a partner
+       (just before a panorama, or at the end) is stretched to the full width too; anything
+       narrower than 3:2 is cropped to 3:2 there so a tall photo doesn't fill several screens. */
     const pano = p => (p.ratio || 1.5) >= 2;
-    const groups = [], held = [];
+    const groups = [];
     let pair = [];
     PHOTOS.forEach(p => {
-      if(pano(p)){ if(pair.length) held.push(p); else groups.push([p]); return; }
+      if(pano(p)){ if(pair.length) groups.push(pair); pair = []; groups.push([p]); return; }
       pair.push(p);
-      if(pair.length === 2){ groups.push(pair); pair = []; held.splice(0).forEach(h => groups.push([h])); }
+      if(pair.length === 2){ groups.push(pair); pair = []; }
     });
     if(pair.length) groups.push(pair);
-    held.forEach(h => groups.push([h]));
-    /* The viewer steps through photos in the same order as the page shows them */
-    PHOTOS = groups.flat();
     let n = 0;
-    const rows = groups.map(g => g.length === 1 && !pano(g[0])
-      ? `<div class="prow lone" style="--r:${g[0].ratio || 1.5}">${tile(g[0], n++)}</div>`
+    const rows = groups.map(g => g.length === 1
+      ? `<div class="prow">${tile(g[0], n++).replace(/aspect-ratio:[^;]+;flex-grow:[^"]+/, `aspect-ratio:${Math.max(g[0].ratio || 1.5, 1.5)};flex-grow:1`)}</div>`
       : `<div class="prow">${g.map(p => tile(p, n++)).join("")}</div>`);
     $("#photoGrid").innerHTML = rows.join("");
   }
