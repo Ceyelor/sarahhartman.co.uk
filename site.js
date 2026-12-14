@@ -451,17 +451,21 @@ function initHome(){
       const box = $("#panel-photography .panel-img");
       box.style.background = "";
       const src = p => esc(url(p.large || p.src));
-      box.innerHTML = list.map((p,i) => `<img class="slide${i ? "" : " on"}" ${i ? "data-src" : "src"}="${src(p)}" alt="" decoding="async">`).join("");
+      box.innerHTML = list.map((p,i) => `<img class="slide" ${i ? "data-src" : "src"}="${src(p)}" alt="" decoding="async">`).join("");
       const slides = [...box.querySelectorAll(".slide")];
       const load = img => { if(img && img.dataset.src){ img.src = img.dataset.src; delete img.dataset.src; } };
       load(slides[1]);
+      /* Show the first photo a moment after it's added, so its slow zoom starts from the beginning */
+      requestAnimationFrame(() => requestAnimationFrame(() => slides[0].classList.add("on")));
       if(slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       let n = 0;
       setInterval(() => {
         if(document.hidden) return;
         const next = slides[(n + 1) % slides.length];
         if(!next.complete || !next.naturalWidth) return;   /* wait until the next photo has loaded */
-        slides[n].classList.remove("on");
+        /* The outgoing photo keeps its zoom while it fades out */
+        slides.forEach(x => x.classList.remove("was"));
+        slides[n].classList.replace("on", "was");
         n = (n + 1) % slides.length;
         next.classList.add("on");
         load(slides[(n + 1) % slides.length]);   /* fetch the one after while this one shows */
