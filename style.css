@@ -86,40 +86,35 @@ body.viewing .page-title{display:none}
 .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.2vw,16px)}
 .panel{position:relative;aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
+.panel-img{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.panel:hover .panel-img{transform:scale(1.04)}   /* hovering a panel zooms the photo in slightly */
+@media (prefers-reduced-motion:reduce){.panel:hover .panel-img{transform:none}}
 .panel-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #panel-about{grid-column:1 / -1;aspect-ratio:7/2}
 #panel-about .panel-img img{object-position:50% 25%}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
-.panel-text{position:absolute;top:50%;transform:translateY(-50%);z-index:3;padding:clamp(16px,1.8vw,28px);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35);pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;max-width:100%}
-.panel-text{left:0;right:0;align-items:center !important;text-align:center}   /* buttons centred in the panel */
-.panel-text h2{margin:0;font-size:clamp(24px,2.6vw,38px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
-.panel-text p{margin:6px 0 18px;font-size:15px;color:rgba(255,255,255,.9)}
-.pill,.pill-dd{pointer-events:auto;text-shadow:none}
-.pill{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 26px;border-radius:6px;color:#111;font-size:17px;font-weight:500;white-space:nowrap;transition:background .2s;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08)}
-.pill:hover{background:rgba(255,255,255,.92)}
-.pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
-/* Photography button: Digital and 35mm Film appear just above it on hover (or tap) */
-.pill-dd{position:relative;display:flex;justify-content:center}
-.pill-menu{position:absolute;left:50%;bottom:calc(100% + 8px);display:flex;gap:8px;opacity:0;visibility:hidden;transform:translate(-50%,6px);transition:opacity .2s ease,transform .25s ease,visibility .2s}
-.pill-menu::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px}   /* bridge so it stays open */
-.pill-menu a{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:6px;color:#111;font-size:16px;white-space:nowrap;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08);transition:background .15s}
-.pill-menu a:hover{background:rgba(255,255,255,.92)}
-.pill-dd:hover .pill-menu,.pill-dd:focus-within .pill-menu,.pill-dd.open .pill-menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.pill .chev{transform:rotate(-90deg)}
-.pill-dd .pill .chev{transform:rotate(180deg)}   /* points up, to where the menu opens */
-.pill-dd:hover .pill .chev,.pill-dd:focus-within .pill .chev,.pill-dd.open .pill .chev{transform:none}
+/* A frosted bar along the bottom of each panel, like the top bar: title on the left, arrow (or Digital / 35mm Film) on the right */
+.panel-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  height:60px;padding:0 24px;color:#111;font-size:17px;font-weight:500;white-space:nowrap;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-top:1px solid rgba(255,255,255,.5);transition:background .2s}
+a.panel-bar:hover{background:rgba(255,255,255,.92)}
+.bar-links{display:flex;align-items:center;gap:22px}
+.bar-links a{display:inline-flex;align-items:center;gap:6px;color:#555;transition:color .15s}
+.bar-links a:hover,a.panel-bar:hover .bar-go{color:#111}
+.bar-go{display:inline-flex;color:#555}
+.panel-bar .chev{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-90deg);transition:transform .2s}
+.bar-links a:hover .chev,a.panel-bar:hover .chev{transform:rotate(-90deg) translateY(3px)}
 @media (max-width:800px){
   .panels{grid-template-columns:1fr}
   .panel{width:100%}
   #panel-about{aspect-ratio:1/1}
 }
 @media (max-width:560px){
-  .pill-dd,.pill-menu{gap:6px}
-  .pill,.pill-menu a{height:46px;padding:0 20px;font-size:16px}
+  .panel-bar{height:52px;padding:0 18px;font-size:16px}
+  .bar-links{gap:16px}
+  .bar-links a{font-size:15px}
 }
 
 /* About */
