@@ -185,3 +185,18 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
   .photos{--gap:6px}
 }
+
+/* Decorations scattered in the empty white space (placed by site.js, kept clear of photos, text and cards) */
+.decor{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none;overflow:hidden;color:#000}
+.decor i{position:absolute;display:block;font-style:normal}
+/* "marks": viewfinder-style dot clusters, + signs and exposure numbers */
+.dm-dots{display:block;background:radial-gradient(circle,rgba(0,0,0,.16) 1px,transparent 1.4px) 0 0/8px 8px}
+.dm-plus{display:block;width:13px;height:13px;background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) 6px 0/1px 13px no-repeat,linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) 0 6px/13px 1px no-repeat}
+.dm-label{display:block;font-family:"Geist Mono",ui-monospace,monospace;font-size:10px;line-height:12px;letter-spacing:.08em;color:rgba(0,0,0,.28);white-space:nowrap}
+/* "glyphs": faint outline icons drifting gently up and down */
+.dg{display:block;color:rgba(0,0,0,.18);transform:rotate(var(--r));animation:drift var(--t) ease-in-out var(--d) infinite alternate}
+.dg svg{display:block;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.dg.spin svg{animation:spin 40s linear infinite}
+@keyframes drift{from{transform:translateY(-5px) rotate(var(--r))}to{transform:translateY(5px) rotate(var(--r))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dg,.dg.spin svg{animation:none}}

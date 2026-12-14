@@ -27,6 +27,11 @@ const HOME_PANELS = {photography:"", videography:"", about:""};
    mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", poster:"Videos/Home/montage-loop.jpg"};
 
+/* Little decorations scattered in the empty white space around the pages.
+   "marks": tiny viewfinder-style marks (dot clusters, + signs, exposure numbers). "glyphs": faint outline camera/film/vinyl icons that drift slowly.
+   "" turns them off. */
+const DECOR = "marks";
+
 /* ============ END EDIT SECTION ============ */
 
 const $ = s => document.querySelector(s);
@@ -506,7 +511,79 @@ function initHome(){
   if(vimg && vid) vimg.addEventListener("error", () => { vimg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; }, {once:true});
 }
 
+/* ---------- Decorations in the empty space ---------- */
+function initDecor(style){
+  if(!style) return;
+  const layer = document.createElement("div");
+  layer.className = "decor decor-" + style;
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Thin outline icons on a 24px grid */
+  const G = {
+    camera:'<rect x="3.5" y="7.5" width="17" height="11" rx="2"/><path d="M8.5 7.5l1.5-2.5h4l1.5 2.5"/><circle cx="12" cy="13" r="3.25"/><circle cx="17.25" cy="10" r=".4" fill="currentColor"/>',
+    aperture:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5l3 7M20.1 9.4l-7.4.9M17.3 18.6l-4.4-6M6.7 18.6l2.9-6.8M3.9 9.4l6.6 3.6"/>',
+    vinyl:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r=".5" fill="currentColor"/>',
+    film:'<rect x="6.5" y="2.5" width="11" height="19"/><path d="M9.5 6.5h5v11h-5z"/><path d="M8 4.5v0M8 8.5v0M8 12.5v0M8 16.5v0M8 20v0M16 4.5v0M16 8.5v0M16 12.5v0M16 16.5v0M16 20v0" stroke-linecap="round" stroke-width="1.4"/>',
+    canister:'<rect x="6.5" y="6.5" width="10" height="13" rx="1.5"/><path d="M9.5 6.5v-2h4v2M16.5 10.5h4v5h-4"/>',
+    play:'<circle cx="12" cy="12" r="8.5"/><path d="M10.25 8.75v6.5l5-3.25z"/>',
+    spark:'<path d="M12 4v16M4 12h16M7 7l10 10M17 7L7 17" stroke-width=".8"/>'
+  };
+  const LABELS = ["f/1.8","1/250","ISO 400","35MM","24×36","f/8","1/60","ISO 100","No. 12","24A →","f/2.8","1/1000","200","1/125"];
+  /* A random number generator that gives the same scatter every visit to the same page */
+  let seed = [...(PAGE + style)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+
+  function makeItem(){
+    if(style === "glyphs"){
+      const k = pick(Object.keys(G)), size = Math.round(26 + rnd() * 12);
+      const spin = !still && (k === "vinyl" || k === "aperture") ? ` spin` : "";
+      return {w:size, h:size, html:`<span class="dg${spin}" style="--d:${(-rnd()*12).toFixed(1)}s;--t:${(9+rnd()*7).toFixed(1)}s;--r:${Math.round(rnd()*30-15)}deg"><svg viewBox="0 0 24 24" width="${size}" height="${size}">${G[k]}</svg></span>`};
+    }
+    const r = rnd();
+    if(r < .35){ const c = 3 + Math.floor(rnd()*4), rows = 2 + Math.floor(rnd()*3);
+      return {w:c*8, h:rows*8, html:`<span class="dm-dots" style="width:${c*8}px;height:${rows*8}px"></span>`}; }
+    if(r < .65) return {w:13, h:13, html:`<span class="dm-plus"></span>`};
+    const t = pick(LABELS); return {w:t.length*7+4, h:12, html:`<span class="dm-label">${t}</span>`};
+  }
+
+  function layout(){
+    const W = document.documentElement.clientWidth, H = document.documentElement.scrollHeight;
+    const phone = W <= 560, pad = phone ? 14 : 28;
+    /* Keep clear of everything on the page */
+    const avoid = [...document.querySelectorAll(".page-title,.switch,.photos,.about-head,.about-text p,.about-links,.vmedia,.vinfo,.panel,.site-footer")]
+      .map(el => el.getBoundingClientRect()).filter(r => r.width && r.height)
+      .map(r => ({l:r.left - pad, t:r.top + scrollY - pad, r:r.right + pad, b:r.bottom + scrollY + pad}));
+    avoid.push({l:0, t:0, r:W, b:84});   /* the top bar */
+    const foot = document.querySelector(".site-footer");
+    const bottom = foot ? foot.getBoundingClientRect().bottom + scrollY : H;   /* nothing below the footer */
+    const placed = [], spacing = phone ? 70 : 130, out = [];
+    const want = Math.min(phone ? 14 : 40, Math.round(W * bottom / (phone ? 30000 : 60000)));
+    for(let tries = 0; tries < 900 && out.length < want; tries++){
+      const it = makeItem();
+      const x = 8 + rnd() * (W - it.w - 16), y = 90 + rnd() * (bottom - it.h - 100);
+      const box = {l:x, t:y, r:x + it.w, b:y + it.h};
+      if(avoid.some(a => box.l < a.r && box.r > a.l && box.t < a.b && box.b > a.t)) continue;
+      if(placed.some(p => Math.hypot(p.x - x, p.y - y) < spacing)) continue;
+      placed.push({x, y});
+      out.push(`<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px">${it.html}</i>`);
+    }
+    layer.style.height = H + "px";
+    layer.innerHTML = out.join("");
+  }
+  let timer, lastKey = "";
+  const relayout = () => { clearTimeout(timer); timer = setTimeout(() => {
+    const key = document.documentElement.clientWidth + "x" + document.documentElement.scrollHeight;
+    if(key !== lastKey){ lastKey = key; seed = [...(PAGE + style)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7); layer.style.height = "0"; layout(); lastKey = document.documentElement.clientWidth + "x" + document.documentElement.scrollHeight; }
+  }, 200); };
+  new ResizeObserver(relayout).observe(document.body);
+  addEventListener("load", relayout);
+  relayout();
+}
+
 if(PAGE === "home") initHome();
 else if(isPhoto) initGallery();
 else if(PAGE === "videography") initVideos();
 else if(PAGE === "about") initAbout();
+initDecor(new URLSearchParams(location.search).get("decor") ?? DECOR);
