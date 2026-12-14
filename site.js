@@ -375,7 +375,7 @@ function initAbout(){
 
 /* ---------- Home page: three panels ---------- */
 function initHome(){
-  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const arrow = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const panel = (key, title, line, href, button, img) => `
     <section class="panel" id="panel-${key}">
       <a class="panel-hit" href="${href}" tabindex="-1" aria-hidden="true"></a>
