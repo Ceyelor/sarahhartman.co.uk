@@ -167,31 +167,53 @@ function initGallery(){
     else if(e.key === "Escape"){ if(zoomed()) resetZoom(); else closeViewer(); }
   });
 
-  /* Lay photos out in even rows (at most 3 per row), newest first, left to right */
+  /* Scatter the photos down the page: varied sizes, loose positions and staggered heights,
+     still newest first (top to bottom). The "random" layout is the same every visit, so it doesn't jump around. */
   function layoutPhotos(){
     const grid = $("#photoGrid");
     const W = grid.clientWidth;
     if(grid.hidden || !W) return;
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    const target = W < 600 ? 130 : Math.min(320, Math.max(180, window.innerWidth * 0.22));
-    let row = [], sum = 0;
-    const flush = last => {
-      let h = (W - gap * (row.length - 1)) / sum;
-      if(last && h > target) h = target;
-      row.forEach(el => {
-        const r = +el.dataset.r;
-        el.style.height = h + "px";
-        el.style.width = Math.floor(r * h) + "px";
-        const img = el.querySelector("img[srcset]");
-        if(img) img.sizes = Math.ceil(r * h) + "px";   /* lets the browser pick the right-sized copy */
+    const phone = W < 600;
+    let seed = 20261214;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    const between = (a, b) => a + rnd() * (b - a);
+    const minH = phone ? W * 0.42 : Math.min(240, innerHeight * 0.3), maxH = phone ? W * 0.7 : Math.min(460, innerHeight * 0.55);
+    const gap = phone ? 12 : Math.max(32, W * 0.04);
+    const els = [...grid.children];
+    let y = 0, i = 0, lastSide = 0;
+    while(i < els.length){
+      /* One or two photos on each line, sometimes three on wide screens */
+      const pick = rnd();
+      const n = Math.min(els.length - i, phone ? (pick < .45 ? 1 : 2) : (pick < .3 ? 1 : pick < .85 ? 2 : 3));
+      const row = els.slice(i, i + n); i += n;
+      let sizes = row.map(el => {
+        const r = +el.dataset.r || 1.5;
+        /* Each photo gets its own size limit, so some are big and some small */
+        const maxW = (n === 1 ? between(phone ? .6 : .3, phone ? .9 : .55) : n === 2 ? between(phone ? .38 : .22, phone ? .55 : .46) : between(.2, .3)) * W;
+        let h = between(minH, maxH), w = r * h;
+        if(w > maxW){ w = maxW; h = w / r; }
+        return {el, w, h};
       });
-      row = []; sum = 0;
-    };
-    [...grid.children].forEach(el => {
-      row.push(el); sum += +el.dataset.r;
-      if(row.length === 3 || (W - gap * (row.length - 1)) / sum <= target) flush(false);
-    });
-    if(row.length) flush(true);
+      /* Shrink the line if it would be wider than the page */
+      const total = sizes.reduce((t, s) => t + s.w, 0) + gap * (n - 1);
+      if(total > W){ const k = (W - gap * (n - 1)) / (total - gap * (n - 1)); sizes.forEach(s => { s.w *= k; s.h *= k; }); }
+      /* Spread the leftover width randomly around the photos */
+      let free = W - sizes.reduce((t, s) => t + s.w, 0) - gap * (n - 1);
+      const cuts = Array.from({length:n + 1}, rnd);
+      if(n === 1){ cuts[0] = lastSide ? between(.6, 1) : between(0, .4); cuts[1] = 1 - cuts[0]; lastSide = 1 - lastSide; }
+      const sum = cuts.reduce((t, c) => t + c, 0);
+      let x = free * cuts[0] / sum, bottom = 0;
+      sizes.forEach((s, k) => {
+        const top = y + (k ? between(0, phone ? 40 : 90) : between(0, phone ? 16 : 40));
+        Object.assign(s.el.style, {left: Math.round(x) + "px", top: Math.round(top) + "px", width: Math.round(s.w) + "px", height: Math.round(s.h) + "px"});
+        const img = s.el.querySelector("img[srcset]");
+        if(img) img.sizes = Math.ceil(s.w) + "px";   /* lets the browser pick the right-sized copy */
+        x += s.w + gap + free * cuts[k + 1] / sum;
+        bottom = Math.max(bottom, top + s.h);
+      });
+      y = bottom + (phone ? between(16, 36) : between(30, 80));
+    }
+    grid.style.height = Math.round(y) + "px";
   }
   new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
 
