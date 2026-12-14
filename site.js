@@ -443,7 +443,8 @@ function initHome(){
      unless one fixed picture is set above */
   if(!HOME_PANELS.photography){
     fetch("/photos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(d => {
-      const list = [...(d.digital || []), ...(d.film || [])].sort((x,y) => (y.date || "").localeCompare(x.date || ""));
+      /* Landscape photos only: portrait and square ones crop badly in the wide panel */
+      const list = [...(d.digital || []), ...(d.film || [])].filter(p => (p.ratio || 0) >= 1.2).sort((x,y) => (y.date || "").localeCompare(x.date || ""));
       if(!list.length) return;
       const box = $("#panel-photography .panel-img");
       box.style.background = "";
