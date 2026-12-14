@@ -77,6 +77,18 @@ def git_date(path):
         return None
 
 
+def dims(path):
+    """Width and height in pixels as the photo is shown (after any rotation)."""
+    try:
+        with Image.open(path) as im:
+            w, h = im.size
+            if im.getexif().get(0x0112) in (5, 6, 7, 8):
+                w, h = h, w
+            return w, h
+    except Exception:
+        return None, None
+
+
 def ratio(path):
     try:
         with Image.open(path) as im:
@@ -124,6 +136,9 @@ for name, folder in GALLERIES.items():
                  or datetime.fromtimestamp(os.path.getmtime(path)))
             alt = re.sub(r"^\d{4}-\d{2}-\d{2}[-_ ]*", "", stem).replace("-", " ").replace("_", " ").strip()
             item = {"src": quote(path), "alt": alt or stem, "date": d.isoformat(), "ratio": ratio(path)}
+            w, h = dims(path)
+            if w and h:
+                item["w"], item["h"] = w, h   # full size, so the home slideshow can skip photos too small to look sharp
             for size, (u, w) in make_copies(path, folder, stem).items():
                 item[size] = u
                 item[size + "W"] = w

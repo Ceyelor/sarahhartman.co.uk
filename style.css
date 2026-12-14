@@ -44,7 +44,7 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 .photos{position:relative;padding-top:8px}
 .photos[hidden]{display:none}
 /* Page title, centred above the photos */
-.page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:clamp(32px,4vw,54px);font-weight:500;letter-spacing:-.02em;line-height:1}
+.page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
 body.viewing .page-title{display:none}
 .photo{position:absolute;display:block;width:200px;height:140px;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
