@@ -420,10 +420,10 @@ function initHome(){
   const photoBtn = `
         <div class="pill-dd">
           <a class="pill" href="/digital/" aria-haspopup="true">Explore ${arrow}</a>
-          <div class="pill-menu">
+          <div class="pill-menu"><div class="pill-menu-in">
             <a href="/digital/">Digital</a>
             <a href="/film/">35mm Film</a>
-          </div>
+          </div></div>
         </div>`;
   const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
   const videoImg = HOME_PANELS.videography ? url(encodeURI(HOME_PANELS.videography))
