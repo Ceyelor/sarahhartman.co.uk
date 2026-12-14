@@ -412,10 +412,8 @@ function initHome(){
     <section class="panel" id="panel-${key}">
       <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
       <div class="panel-text">
-        <div class="panel-label">
-          <h2>${title}</h2>
-          <p>${line}</p>
-        </div>
+        <h2>${title}</h2>
+        <p>${line}</p>
         ${button}
       </div>
     </section>`;
@@ -437,9 +435,9 @@ function initHome(){
     panel("photography", "Photography", "Digital and 35mm film.", "/digital/", photoBtn,
           HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
     panel("videography", "Videography", "Short films and video projects.", "/videography/",
-          `<a class="pill" href="/videography/">Explore</a>`, videoImg) +
+          `<a class="pill" href="/videography/">Explore ${arrow}</a>`, videoImg) +
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
-          `<a class="pill" href="/about/">Explore</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+          `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
