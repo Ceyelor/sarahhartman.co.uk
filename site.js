@@ -197,7 +197,7 @@ function initGallery(){
      - A click or tap that isn't on the photo (or a button or link) closes the viewer. */
   const stage = $("#vStage");
   stage.addEventListener("dragstart", e => e.preventDefault());
-  let sx = 0, sy = 0, dx = 0, moved = false, dragging = false, pid = null, startOn = null;
+  let sx = 0, sy = 0, st = 0, dx = 0, moved = false, dragging = false, pid = null, startOn = null;
   const slide = (x, op, ms) => {
     stage.style.transition = ms ? `transform ${ms}ms ease, opacity ${ms}ms ease` : "none";
     stage.style.transform = x ? `translateX(${x}px)` : "";
@@ -261,7 +261,7 @@ function initGallery(){
       return;
     }
     if(pts.size > 1) return;
-    dragging = true; moved = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; startOn = e.target;
+    dragging = true; moved = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY; dx = 0; st = performance.now(); startOn = e.target;
     panFrom = zoomed() ? {tx, ty} : null;
     document.body.classList.add("grabbing");
     if(!panFrom) slide(0, 1, 0);
@@ -296,7 +296,9 @@ function initGallery(){
     document.body.classList.remove("grabbing");
     if(panFrom){ panFrom = null; return; }
     if(!moved){ slide(0, 1, 0); return; }   /* a plain click: handled below */
-    const far = Math.abs(dx) > Math.min(100, stage.clientWidth * 0.15);
+    /* A short drag, or a quick flick, is enough to change photo */
+    const fast = Math.abs(dx) > 20 && Math.abs(dx) / Math.max(1, performance.now() - st) > 0.3;
+    const far = fast || Math.abs(dx) > Math.min(60, stage.clientWidth * 0.1);
     if(e.type !== "pointerup" || !far || PHOTOS.length < 2){ slide(0, 1, 180); return; }
     const dir = dx < 0 ? 1 : -1;   /* drag left = next photo, drag right = previous */
     slide(-dir * stage.clientWidth * 0.6, 0, 160);

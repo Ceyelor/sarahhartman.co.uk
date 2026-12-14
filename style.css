@@ -81,7 +81,9 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 .viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);min-height:calc(100vh - 170px);padding-top:36px;overflow:hidden;overflow:clip}
 .viewer[hidden]{display:none}
 /* While a photo is open, the whole page can be dragged or swiped sideways */
-body.viewing{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+/* overscroll-behavior stops a swipe from triggering the browser's pull-to-refresh */
+html:has(body.viewing){overscroll-behavior:none}
+body.viewing{overscroll-behavior:none;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 body.viewing.grabbing{cursor:grabbing}
 body.viewing #siteHeader{cursor:auto}
 body.viewing #vStage img{cursor:zoom-in}
@@ -94,7 +96,8 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 .stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
 .vnav,.vclose{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
 .vnav:hover,.vclose:hover{color:var(--fg)}
-.vnav{flex:none;width:clamp(32px,5vw,48px);height:48px;display:grid;place-items:center}
+/* The arrows' clickable area runs the full height of the viewer, so they're easy to hit */
+.vnav{flex:none;align-self:stretch;width:clamp(44px,8vw,96px);min-height:48px;display:grid;place-items:center;padding:0}
 .vnav svg{width:28px;height:28px}
 .vclose{position:absolute;top:0;right:0;font-size:15px;letter-spacing:.05em;padding:4px 0}
 
