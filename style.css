@@ -28,14 +28,10 @@ header.hide{transform:translateY(calc(-100% - 24px))}
 nav.tabs{display:flex;align-items:center;gap:0}
 nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
-.social{display:flex;justify-content:flex-start;gap:10px;margin-top:0}
-.social a{display:inline-flex;align-items:center;height:16px;transition:color .2s}
-/* Top bar links and social icons are all black; hovering one keeps it black and greys out the rest.
-   The whole Photography dropdown (and the gaps between icons) counts as hovered, so crossing a gap doesn't flash everything black */
-.social a,nav.tabs a{color:var(--fg)}
-header:has(.social:hover,nav.tabs a:hover) :is(.social a,nav.tabs a){color:#b4b4b4}
-header:has(.social:hover,nav.tabs a:hover) :is(.social a,nav.tabs a):hover{color:var(--fg)}
-.social svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+/* Top bar links are all black; hovering one keeps it black and greys out the rest */
+nav.tabs a{color:var(--fg)}
+header:has(nav.tabs a:hover) nav.tabs a{color:#b4b4b4}
+header:has(nav.tabs a:hover) nav.tabs a:hover{color:var(--fg)}
 
 main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 
@@ -127,15 +123,10 @@ body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
   transform:translate(3%,20%) scale(2.6);transform-origin:47% 21%}   /* zoom in on the face; adjust these two if the photo changes */
 .about-name{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .about-role{margin:4px 0 0;font-size:16px;color:var(--muted)}
-/* Social links in the About tile: the top bar icons, bigger; hovering one greys the others */
+/* Social links in the About tile: 22px icons, always black */
 .about-social{display:flex;gap:16px;margin-top:14px}
-.about-social a{display:inline-flex;color:var(--fg);transition:color .2s}
-.about-social:hover a{color:#b4b4b4}
-.about-social a:hover{color:var(--fg)}
-/* All three icons 20px tall with the same 1.4px lines */
-.about-social svg{height:20px;width:28px;fill:none;stroke:currentColor;stroke-width:1.4px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
-.about-social svg *{vector-effect:non-scaling-stroke}
-.about-social a[aria-label=Instagram] svg{width:20px}
+.about-social a{display:inline-flex;color:var(--fg)}
+.about-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
 
@@ -180,6 +171,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
     background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px}
-  .social{justify-content:flex-start}
   .photos{--h:130px;gap:8px}
 }
