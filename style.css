@@ -142,6 +142,7 @@ body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
 .about-name{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .about-role{margin:4px 0 0;font-size:16px;color:var(--muted)}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
+.about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
 
 /* Single-photo viewer */
 .viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);min-height:calc(100vh - 170px);padding-top:36px;overflow:hidden;overflow:clip}
