@@ -55,6 +55,9 @@ const socials = [
 
 const isPhoto = PAGE === "photography";
 const cls = on => on ? ' on" aria-current="page' : '';
+/* Footer on every page */
+$("main").insertAdjacentHTML("afterend", `<footer class="site-footer">©2026 — All rights reserved. Sarah Hartman</footer>`);
+
 $("#siteHeader").innerHTML = `
   <div class="brand">
     <div class="namerow">
@@ -135,9 +138,8 @@ function initGallery(){
       ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="34vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`;
-    /* Panoramas (2:1 or wider) get a whole row to themselves. A row left short (just before a
-       panorama, or at the end) keeps the size its photos would have in a full row, with empty
-       space after them, rather than being stretched. */
+    /* Panoramas (2:1 or wider) get a whole row to themselves. A row left short just before a
+       panorama is stretched to fill the width; a short last row keeps its photos' usual size. */
     const PER_ROW = 3;
     const pano = p => (p.ratio || 1.5) >= 2;
     const groups = [];
@@ -150,8 +152,15 @@ function initGallery(){
     if(row.length) groups.push(row);
     let n = 0;
     const gap = `<span class="pgap" aria-hidden="true"></span>`;
-    const rows = groups.map(g => `<div class="prow">${g.map(p => tile(p, n++)).join("")}${
-      g.length === 1 && pano(g[0]) ? "" : gap.repeat(PER_ROW - g.length)}</div>`);
+    const rows = groups.map((g, k) => {
+      /* A short row with a panorama below it is stretched to the full width instead; a single
+         photo narrower than 3:2 is cropped to 3:2 there so it doesn't fill several screens */
+      const before = !pano(g[0]) && g.length < PER_ROW && groups[k + 1] && pano(groups[k + 1][0]);
+      if(before && g.length === 1)
+        return `<div class="prow">${tile(g[0], n++).replace(/aspect-ratio:[^;]+;flex-grow:[^"]+/, `aspect-ratio:${Math.max(g[0].ratio || 1.5, 1.5)};flex-grow:1`)}</div>`;
+      return `<div class="prow">${g.map(p => tile(p, n++)).join("")}${
+        before || pano(g[0]) ? "" : gap.repeat(PER_ROW - g.length)}</div>`;
+    });
     $("#photoGrid").innerHTML = rows.join("");
   }
   function showPhoto(i){

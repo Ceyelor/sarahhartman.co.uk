@@ -56,6 +56,10 @@ body.viewing .page-title,body.viewing .switch{display:none}
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
 .photo .ph{display:block;width:100%;height:100%}
 
+/* Footer on every page */
+.site-footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 32px}
+body.viewing .site-footer{display:none}
+
 /* Videography: list of panels */
 .videos{display:flex;flex-direction:column;gap:64px;max-width:1300px;margin:0 auto;padding-top:8px}
 .vitem{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
