@@ -135,11 +135,9 @@ body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
 
 /* Single-photo viewer */
-/* Opens over the page: the photo sits on frosted glass that blurs everything behind it, and the top bar steps aside */
+/* Opens over the page on a plain white background, and the top bar steps aside; the buttons stay frosted */
 .viewer{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);overflow:hidden;overflow:clip;
-  background:rgba(255,255,255,.55)}
-/* The frost itself: the page behind is blurred directly (more reliable than backdrop-filter over a whole screen of photos) */
-body.viewing main > :not(.viewer),body.viewing .site-footer{filter:saturate(1.8) blur(28px)}
+  background:var(--bg)}
 html:has(body.viewing){overflow:hidden}
 body.viewing #siteHeader{opacity:0;visibility:hidden;pointer-events:none}
 .viewer[hidden]{display:none}
