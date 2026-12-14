@@ -15,8 +15,13 @@ const VIDEOS = [
   {title:"Hartlepool Headland - Short Film", meta:"", desc:"Short film I made of the Hartlepool headland to test out my new camera (Sony A7 IV)", src:"https://youtu.be/9yWJjDO4HnI", poster:""}
 ];
 
-/* Your portrait for the About page (the home page) (path or URL; "" shows a placeholder). */
+/* Your portrait for the About page (path or URL; "" shows a placeholder). */
 const ABOUT_PHOTO = "Photos/About/About Pic.jpg";
+
+/* Pictures for the three panels on the home page (path or URL).
+   Leave one as "" to use: your newest digital photo (Photography), your newest video's
+   YouTube thumbnail (Videography) or your About photo (About). */
+const HOME_PANELS = {photography:"", videography:"", about:""};
 
 /* ============ END EDIT SECTION ============ */
 
@@ -24,10 +29,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* Turns "Photos/x.jpg" into "/Photos/x.jpg" so it works from any page */
 const url = s => /^(https?:)?\//.test(s) ? s : "/" + s;
-const PAGE = document.body.dataset.page;   /* about (the home page) | digital | film | videography */
+const PAGE = document.body.dataset.page;   /* home | about | digital | film | videography */
 
 /* Old #hash links (e.g. /#film) now go to the clean pages */
-const OLD = {digital:"/digital/", film:"/film/", videography:"/videography/", about:"/"};
+const OLD = {digital:"/digital/", film:"/film/", videography:"/videography/", about:"/about/"};
 const oldHash = location.hash.slice(1);
 if(OLD[oldHash] && OLD[oldHash] !== location.pathname) location.replace(OLD[oldHash]);
 
@@ -55,7 +60,7 @@ $("#siteHeader").innerHTML = `
   <div class="right">
     <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><span></span><span></span><span></span></button>
     <nav class="tabs" id="siteNav" aria-label="Portfolio sections">
-      <a class="tab${cls(PAGE === "about")}" href="/">About</a>
+      <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
       <div class="dd${isPhoto ? " open" : ""}">
         <a class="tab${cls(isPhoto)}" href="/digital/">Photography</a>
         <div class="menu">
@@ -107,7 +112,7 @@ function initGallery(){
 
   function renderPhotos(){
     $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
-    <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
+    <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" data-k="${esc(p.src || i)}" aria-label="Open ${esc(p.alt)}">
       ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="(max-width:600px) 50vw, 33vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
     </button>`).join("");
@@ -162,31 +167,63 @@ function initGallery(){
     else if(e.key === "Escape"){ if(zoomed()) resetZoom(); else closeViewer(); }
   });
 
-  /* Lay photos out in even rows (at most 3 per row), newest first, left to right */
+  /* Scatter the photos down the page: varied sizes, loose positions and staggered heights,
+     still newest first (top to bottom). Each photo's size and position come from its own
+     file name, so a photo keeps its look when new ones are uploaded. */
   function layoutPhotos(){
     const grid = $("#photoGrid");
     const W = grid.clientWidth;
     if(grid.hidden || !W) return;
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    const target = W < 600 ? 130 : Math.min(320, Math.max(180, window.innerWidth * 0.22));
-    let row = [], sum = 0;
-    const flush = last => {
-      let h = (W - gap * (row.length - 1)) / sum;
-      if(last && h > target) h = target;
-      row.forEach(el => {
-        const r = +el.dataset.r;
-        el.style.height = h + "px";
-        el.style.width = Math.floor(r * h) + "px";
-        const img = el.querySelector("img[srcset]");
-        if(img) img.sizes = Math.ceil(r * h) + "px";   /* lets the browser pick the right-sized copy */
-      });
-      row = []; sum = 0;
+    const phone = W < 600;
+    /* A repeatable "random" number generator for each photo, seeded from its file name */
+    const rngFor = key => {
+      let h = 2166136261;
+      for(const c of String(key)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+      let seed = h >>> 0;
+      return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     };
+    const minH = phone ? W * 0.42 : Math.min(320, innerHeight * 0.38), maxH = phone ? W * 0.7 : Math.min(600, innerHeight * 0.7);
+    const gap = phone ? 12 : Math.max(32, W * 0.04);
+
+    /* Two photos to a line */
+    const lines = [];
     [...grid.children].forEach(el => {
-      row.push(el); sum += +el.dataset.r;
-      if(row.length === 3 || (W - gap * (row.length - 1)) / sum <= target) flush(false);
+      const rnd = rngFor(el.dataset.k);
+      const p = {el, rnd, r: +el.dataset.r || 1.5};
+      const last = lines[lines.length - 1];
+      if(last && last.length < 2) last.push(p);
+      else lines.push([p]);
     });
-    if(row.length) flush(true);
+
+    let y = 0;
+    lines.forEach(row => {
+      const n = row.length;
+      row.forEach(p => {
+        const b = (lo, hi) => lo + p.rnd() * (hi - lo);
+        const maxW = (n === 1 ? b(phone ? .6 : .4, phone ? .9 : .6) : b(phone ? .42 : .34, phone ? .5 : .5)) * W;
+        p.h = b(minH, maxH); p.w = p.r * p.h;
+        if(p.w > maxW){ p.w = maxW; p.h = p.w / p.r; }
+        p.cut = p.rnd(); p.drop = p.rnd(); p.after = p.rnd();
+      });
+      /* Shrink the line if it would be wider than the page */
+      const total = row.reduce((t, p) => t + p.w, 0) + gap * (n - 1);
+      if(total > W){ const k = (W - gap * (n - 1)) / (total - gap * (n - 1)); row.forEach(p => { p.w *= k; p.h *= k; }); }
+      /* Spread the leftover width around the photos, by each photo's own numbers */
+      const free = W - row.reduce((t, p) => t + p.w, 0) - gap * (n - 1);
+      const cuts = [...row.map(p => p.cut), row[n - 1].after];
+      const sum = cuts.reduce((t, c) => t + c, 0) || 1;
+      let x = free * cuts[0] / sum, bottom = 0;
+      row.forEach((p, k) => {
+        const top = y + p.drop * (k ? (phone ? 40 : 90) : (phone ? 16 : 40));
+        Object.assign(p.el.style, {left: Math.round(x) + "px", top: Math.round(top) + "px", width: Math.round(p.w) + "px", height: Math.round(p.h) + "px"});
+        const img = p.el.querySelector("img[srcset]");
+        if(img) img.sizes = Math.ceil(p.w) + "px";   /* lets the browser pick the right-sized copy */
+        x += p.w + gap + free * cuts[k + 1] / sum;
+        bottom = Math.max(bottom, top + p.h);
+      });
+      y = bottom + (phone ? 16 : 30) + row[0].after * (phone ? 20 : 50);
+    });
+    grid.style.height = Math.round(y) + "px";
   }
   new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
 
@@ -368,6 +405,83 @@ function initAbout(){
     : "Your photo here";
 }
 
-if(isPhoto) initGallery();
+/* ---------- Home page: three panels ---------- */
+function initHome(){
+  const arrow = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const panel = (key, title, line, href, button, img) => `
+    <section class="panel" id="panel-${key}">
+      <a class="panel-hit" href="${href}" tabindex="-1" aria-hidden="true"></a>
+      <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
+      <div class="panel-text">
+        <h2>${title}</h2>
+        <p>${line}</p>
+        ${button}
+      </div>
+    </section>`;
+  const photoBtn = `
+        <div class="pill-dd">
+          <a class="pill" href="/digital/" aria-haspopup="true">Explore ${arrow}</a>
+          <div class="pill-menu">
+            <a href="/digital/">Digital</a>
+            <a href="/film/">35mm Film</a>
+          </div>
+        </div>`;
+  const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
+  const videoImg = HOME_PANELS.videography ? url(encodeURI(HOME_PANELS.videography))
+    : vid ? `https://i.ytimg.com/vi/${vid}/maxresdefault.jpg`
+    : VIDEOS[0] && VIDEOS[0].poster ? url(encodeURI(VIDEOS[0].poster)) : "";
+  const aboutImg = HOME_PANELS.about || ABOUT_PHOTO;
+
+  $("#homePanels").innerHTML =
+    panel("photography", "Photography", "Digital and 35mm film.", "/digital/", photoBtn,
+          HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
+    panel("videography", "Videography", "Short films and video projects.", "/videography/",
+          `<a class="pill" href="/videography/">Explore</a>`, videoImg) +
+    panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
+          `<a class="pill" href="/about/">Explore</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+
+  /* Photography panel: a slideshow of the photos on the Digital and 35mm Film pages, newest first,
+     unless one fixed picture is set above */
+  if(!HOME_PANELS.photography){
+    fetch("/photos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(d => {
+      const list = [...(d.digital || []), ...(d.film || [])].sort((x,y) => (y.date || "").localeCompare(x.date || ""));
+      if(!list.length) return;
+      const box = $("#panel-photography .panel-img");
+      box.style.background = "";
+      const src = p => esc(url(p.large || p.src));
+      box.innerHTML = list.map((p,i) => `<img class="slide${i ? "" : " on"}" ${i ? "data-src" : "src"}="${src(p)}" alt="" decoding="async">`).join("");
+      const slides = [...box.querySelectorAll(".slide")];
+      const load = img => { if(img && img.dataset.src){ img.src = img.dataset.src; delete img.dataset.src; } };
+      load(slides[1]);
+      if(slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      let n = 0;
+      setInterval(() => {
+        if(document.hidden) return;
+        const next = slides[(n + 1) % slides.length];
+        if(!next.complete || !next.naturalWidth) return;   /* wait until the next photo has loaded */
+        slides[n].classList.remove("on");
+        n = (n + 1) % slides.length;
+        next.classList.add("on");
+        load(slides[(n + 1) % slides.length]);   /* fetch the one after while this one shows */
+      }, 4000);
+    }).catch(() => {});
+  }
+  /* YouTube has no large thumbnail for some videos: fall back to the standard one */
+  const vimg = $("#panel-videography img");
+  if(vimg && vid) vimg.addEventListener("error", () => { vimg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`; }, {once:true});
+
+  /* Touch screens can't hover: the first tap on Photography opens Digital / 35mm Film */
+  const dd = $("#homePanels .pill-dd");
+  dd.querySelector(".pill").addEventListener("click", e => {
+    if(matchMedia("(hover:none)").matches && !dd.classList.contains("open")){
+      e.preventDefault();
+      dd.classList.add("open");
+    }
+  });
+  document.addEventListener("click", e => { if(!dd.contains(e.target)) dd.classList.remove("open"); });
+}
+
+if(PAGE === "home") initHome();
+else if(isPhoto) initGallery();
 else if(PAGE === "videography") initVideos();
 else if(PAGE === "about") initAbout();
