@@ -35,8 +35,10 @@ header:has(nav.tabs a:hover) nav.tabs a:hover{color:var(--fg)}
 
 main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 
-/* Photography: photos scattered down the page, newest first (positions set in site.js) */
-.photos{position:relative;padding-top:8px}
+/* Photography: two photos to a row, newest first (sizes set in site.js) */
+.photos{--gap:clamp(12px,2.4vw,32px);display:flex;flex-direction:column;gap:var(--gap);padding-top:8px}
+.prow{display:flex;gap:var(--gap)}
+.prow.lone .photo{flex:0 0 calc(50% - var(--gap) / 2)}
 .photos[hidden]{display:none}
 /* Page title, centred above the photos */
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
@@ -49,7 +51,7 @@ body.viewing .page-title,body.viewing .switch{display:none}
 .switch a.on{background:#111;color:#fff}
 .photos{transition:opacity .25s ease}
 .photos.fading{opacity:0}
-.photo{position:absolute;display:block;width:200px;height:140px;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
+.photo{display:block;flex:1 1 0;min-width:0;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
 .photo .ph{display:block;width:100%;height:100%}
 
@@ -172,5 +174,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
     background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px}
-  .photos{--h:130px;gap:8px}
+  .photos{--gap:8px}
 }

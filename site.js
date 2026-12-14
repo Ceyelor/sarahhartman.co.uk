@@ -128,12 +128,17 @@ function initGallery(){
     .map(k => `${url(p[k])} ${p[k + "W"]}w`).join(", ");
 
   function renderPhotos(){
-    $("#photoGrid").innerHTML = PHOTOS.map((p,i) => `
-    <button class="photo" type="button" data-i="${i}" data-r="${p.ratio || 1.5}" data-k="${esc(p.src || i)}" aria-label="Open ${esc(p.alt)}">
-      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="(max-width:600px) 50vw, 33vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
+    /* Two photos to a row, newest first. Each pair shares one height and together fills the
+       page width, so every photo shows whole (no cropping). A lone last photo takes half a row. */
+    const tile = (p,i) => `
+    <button class="photo" type="button" data-i="${i}" style="aspect-ratio:${p.ratio || 1.5};flex-grow:${p.ratio || 1.5}" aria-label="Open ${esc(p.alt)}">
+      ${p.src ? `<img src="${esc(url(p.medium || p.src))}"${srcset(p) ? ` srcset="${esc(srcset(p))}" sizes="50vw"` : ""} alt="${esc(p.alt)}" loading="${i < 6 ? "eager" : "lazy"}" decoding="async">`
               : `<span class="ph" style="aspect-ratio:${p.ratio};background:${tint(i)}"></span>`}
-    </button>`).join("");
-    layoutPhotos();
+    </button>`;
+    const rows = [];
+    for(let i = 0; i < PHOTOS.length; i += 2)
+      rows.push(`<div class="prow${i + 1 < PHOTOS.length ? "" : " lone"}">${tile(PHOTOS[i], i)}${PHOTOS[i + 1] ? tile(PHOTOS[i + 1], i + 1) : ""}</div>`);
+    $("#photoGrid").innerHTML = rows.join("");
   }
   function showPhoto(i){
     const opening = cur < 0;
@@ -184,65 +189,6 @@ function initGallery(){
     else if(e.key === "Escape"){ if(zoomed()) resetZoom(); else closeViewer(); }
   });
 
-  /* Scatter the photos down the page: varied sizes, loose positions and staggered heights,
-     still newest first (top to bottom). Each photo's size and position come from its own
-     file name, so a photo keeps its look when new ones are uploaded. */
-  function layoutPhotos(){
-    const grid = $("#photoGrid");
-    const W = grid.clientWidth;
-    if(grid.hidden || !W) return;
-    const phone = W < 600;
-    /* A repeatable "random" number generator for each photo, seeded from its file name */
-    const rngFor = key => {
-      let h = 2166136261;
-      for(const c of String(key)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
-      let seed = h >>> 0;
-      return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    };
-    const minH = phone ? W * 0.42 : Math.min(320, innerHeight * 0.38), maxH = phone ? W * 0.7 : Math.min(600, innerHeight * 0.7);
-    const gap = phone ? 12 : Math.max(32, W * 0.04);
-
-    /* Two photos to a line */
-    const lines = [];
-    [...grid.children].forEach(el => {
-      const rnd = rngFor(el.dataset.k);
-      const p = {el, rnd, r: +el.dataset.r || 1.5};
-      const last = lines[lines.length - 1];
-      if(last && last.length < 2) last.push(p);
-      else lines.push([p]);
-    });
-
-    let y = 0;
-    lines.forEach(row => {
-      const n = row.length;
-      row.forEach(p => {
-        const b = (lo, hi) => lo + p.rnd() * (hi - lo);
-        const maxW = (n === 1 ? b(phone ? .6 : .4, phone ? .9 : .6) : b(phone ? .42 : .34, phone ? .5 : .5)) * W;
-        p.h = b(minH, maxH); p.w = p.r * p.h;
-        if(p.w > maxW){ p.w = maxW; p.h = p.w / p.r; }
-        p.cut = p.rnd(); p.drop = p.rnd(); p.after = p.rnd();
-      });
-      /* Shrink the line if it would be wider than the page */
-      const total = row.reduce((t, p) => t + p.w, 0) + gap * (n - 1);
-      if(total > W){ const k = (W - gap * (n - 1)) / (total - gap * (n - 1)); row.forEach(p => { p.w *= k; p.h *= k; }); }
-      /* Spread the leftover width around the photos, by each photo's own numbers */
-      const free = W - row.reduce((t, p) => t + p.w, 0) - gap * (n - 1);
-      const cuts = [...row.map(p => p.cut), row[n - 1].after];
-      const sum = cuts.reduce((t, c) => t + c, 0) || 1;
-      let x = free * cuts[0] / sum, bottom = 0;
-      row.forEach((p, k) => {
-        const top = y + p.drop * (k ? (phone ? 40 : 90) : (phone ? 16 : 40));
-        Object.assign(p.el.style, {left: Math.round(x) + "px", top: Math.round(top) + "px", width: Math.round(p.w) + "px", height: Math.round(p.h) + "px"});
-        const img = p.el.querySelector("img[srcset]");
-        if(img) img.sizes = Math.ceil(p.w) + "px";   /* lets the browser pick the right-sized copy */
-        x += p.w + gap + free * cuts[k + 1] / sum;
-        bottom = Math.max(bottom, top + p.h);
-      });
-      y = bottom + (phone ? 16 : 30) + row[0].after * (phone ? 20 : 50);
-    });
-    grid.style.height = Math.round(y) + "px";
-  }
-  new ResizeObserver(layoutPhotos).observe($("#photoGrid"));
 
   /* Moving between photos, zooming and closing:
      - Drag (mouse) or swipe (touch) sideways anywhere on the page to move between photos.
