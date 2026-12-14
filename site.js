@@ -468,7 +468,9 @@ function initAbout(){
     ? `<img src="${esc(url(encodeURI(ABOUT_PHOTO)))}" alt="Portrait of ${esc(SITE.name)}">`
     : "Your photo here";
   /* The same social links as the top bar, a bit bigger, under the name in the tile */
-  $(".about-intro").insertAdjacentHTML("beforeend", `<div class="about-social" aria-label="Social links">${socials}</div>`);
+  /* Each icon is cropped to its own outline so all three come out the same height (Instagram is square, the others wide) */
+  const tight = socials.replace(/viewBox="0 0 16 16"><rect x="1.5" y="(\d\.5)"/g, (m, y) => m.replace('0 0 16 16', y === "1.5" ? "1 1 14 14" : "1 3 14 10"));
+  $(".about-intro").insertAdjacentHTML("beforeend", `<div class="about-social" aria-label="Social links">${tight}</div>`);
 }
 
 /* ---------- Home page: three panels ---------- */
