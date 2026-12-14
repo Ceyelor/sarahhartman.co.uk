@@ -94,10 +94,6 @@ body.viewing .page-title{display:none}
 .panel-img .slide.on{opacity:1}
 .panel-text{position:absolute;top:50%;transform:translateY(-50%);z-index:3;padding:clamp(16px,1.8vw,28px);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35);pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;max-width:100%}
 .panel-text{left:0;right:0;align-items:center !important;text-align:center}   /* buttons centred in the panel */
-/* Hovering a panel frosts the photo, like the buttons and top bar */
-.panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(255,255,255,.28);
-  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);opacity:0;transition:opacity .35s ease}
-.panel:hover::after,.panel:focus-within::after{opacity:1}
 .panel-text h2{margin:0;font-size:clamp(24px,2.6vw,38px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .panel-text p{margin:6px 0 18px;font-size:15px;color:rgba(255,255,255,.9)}
 .pill,.pill-dd{pointer-events:auto;text-shadow:none}
