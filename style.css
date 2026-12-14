@@ -69,8 +69,6 @@ body.viewing .page-title,body.viewing .switch{display:none}
 .vtitle{font-weight:500;font-size:clamp(22px,2vw,30px);letter-spacing:-.01em;line-height:1.15;margin:0}
 .vmeta{color:#555;margin:6px 0 0;font-size:15px}
 .vdesc{margin:10px 0 0;font-size:15px;line-height:1.6;color:#555}
-.vinfo .pill{margin-top:18px}
-.vmore{display:flex;justify-content:center;margin:0}
 .vitem:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
 .vitem:nth-child(even) .vmedia{order:2}
 @media (max-width:800px){.vitem,.vitem:nth-child(even){grid-template-columns:1fr}.vitem:nth-child(even) .vmedia{order:0}.videos{gap:48px}}
@@ -143,7 +141,7 @@ body.zoomed #vStage img{cursor:zoom-out}
 body.zoomed #vStage{overflow:hidden}   /* zoom stays inside the photo's own space */
 body.zoomed.grabbing #vStage img{cursor:grabbing}
 .stage{flex:1;min-width:0;display:flex;justify-content:center;align-items:center}
-.stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto;border-radius:12px}
+.stage img{display:block;max-width:100%;max-height:calc(100vh - 220px);width:auto;height:auto}
 .vnav,.vclose{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
 .vnav:hover,.vclose:hover{color:var(--fg)}
 /* The arrows' clickable area runs the full height of the viewer, so they're easy to hit */
