@@ -115,7 +115,7 @@ body.viewing .page-title{display:none}
 @media (max-width:800px){
   .panels{grid-template-columns:1fr}
   .panel{width:100%}
-  #panel-about{aspect-ratio:4/5;max-height:72svh}
+  #panel-about{aspect-ratio:1/1}
 }
 @media (max-width:560px){
   .pill-dd,.pill-menu{gap:6px}
