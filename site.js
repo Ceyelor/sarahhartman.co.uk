@@ -467,6 +467,8 @@ function initAbout(){
   $("#aboutPhoto").innerHTML = ABOUT_PHOTO
     ? `<img src="${esc(url(encodeURI(ABOUT_PHOTO)))}" alt="Portrait of ${esc(SITE.name)}">`
     : "Your photo here";
+  /* The same social links as the top bar, a bit bigger, under the name in the tile */
+  $(".about-intro").insertAdjacentHTML("beforeend", `<div class="about-social" aria-label="Social links">${socials}</div>`);
 }
 
 /* ---------- Home page: three panels ---------- */
