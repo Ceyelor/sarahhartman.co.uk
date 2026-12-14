@@ -478,13 +478,26 @@ function initHome(){
   if(!HOME_PANELS.photography){
     fetch("/photos.json?v=" + Date.now(), {cache:"no-store"}).then(r => r.json()).then(d => {
       /* Landscape photos only: portrait and square ones crop badly in the wide panel */
-      const list = [...(d.digital || []), ...(d.film || [])].filter(p => (p.ratio || 0) >= 1.2);
+      const box = $("#panel-photography .panel-img");
+      const panel = box.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      /* How many of the photo's own pixels land on each pixel of the panel once it fills it */
+      const sharpness = p => {
+        const w = p.w || p.largeW || 2000, h = p.h || w / (p.ratio || 1.5);
+        return Math.min(w / panel.width, h / panel.height);
+      };
+      /* Landscape photos only (portrait and square ones crop badly), no panoramas (most of them would be cut off),
+         and only photos with enough pixels to fill the panel without looking soft or pixelated */
+      const landscape = [...(d.digital || []), ...(d.film || [])].filter(p => (p.ratio || 0) >= 1.2 && p.ratio <= 2.4);
+      let list = landscape.filter(p => sharpness(p) >= dpr * .75);
+      if(list.length < 3) list = landscape.sort((a, b) => sharpness(b) - sharpness(a)).slice(0, 5);   /* very big screen: use the sharpest few */
       /* Shuffle into a new random order on every visit */
       for(let i = list.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
       if(!list.length) return;
-      const box = $("#panel-photography .panel-img");
       box.style.background = "";
-      const src = p => esc(url(p.large || p.src));
+      /* The 2000px copy when it's enough for this screen, otherwise the full-size original */
+      const bigEnough = p => p.large && Math.min((p.largeW || 0) / panel.width, (p.largeW || 0) / (p.ratio || 1.5) / panel.height) >= dpr;
+      const src = p => esc(url(bigEnough(p) ? p.large : p.src));
       box.innerHTML = list.map((p,i) => `<img class="slide" ${i ? "data-src" : "src"}="${src(p)}" alt="" decoding="async">`).join("");
       const slides = [...box.querySelectorAll(".slide")];
       const load = img => { if(img && img.dataset.src){ img.src = img.dataset.src; delete img.dataset.src; } };
