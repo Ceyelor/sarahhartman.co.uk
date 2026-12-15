@@ -417,6 +417,16 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
+  /* Cards fade and slide in each time their panel scrolls into view (and reset once it has left the screen) */
+  if("IntersectionObserver" in window){
+    $("#homePanels").classList.add("anim");
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if(e.isIntersecting && e.intersectionRatio >= .35) e.target.classList.add("in");
+      else if(!e.isIntersecting) e.target.classList.remove("in");
+    }), {threshold:[0, .35]});
+    document.querySelectorAll(".panel").forEach(el => io.observe(el));
+  }
+
   /* Phones: tapping anywhere on a panel opens it, not just the arrow */
   document.querySelectorAll(".panel").forEach(el => el.addEventListener("click", e => {
     const a = el.querySelector(".pill");
