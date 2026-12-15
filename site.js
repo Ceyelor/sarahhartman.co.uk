@@ -556,7 +556,7 @@ function initHome(){
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
     p.classList.add("stack");
     p.innerHTML = `<div class="stack-sticky"><div class="stack-imgs">${ABOUT_STACK.map((s, i) =>
-      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="min(64vh, 78vw)" alt="${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("")}</div></div>`;
+      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 220vw, min(64vh, 78vw)" alt="${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("")}</div></div>`;
     /* Desktop: the card overlaps the bottom-right corner of the stack. Phones: it sits along the bottom of the screen like the other panels */
     const phone = matchMedia("(max-width:560px)");
     const place = () => p.querySelector(phone.matches ? ".stack-sticky" : ".stack-imgs").appendChild(card);
