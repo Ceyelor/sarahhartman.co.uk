@@ -27,7 +27,7 @@ const HOME_PANELS = {photography:"", videography:"", about:""};
    mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", poster:"Videos/Home/montage-loop.jpg"};
 
-/* Your Tidal playlist, played from the music button in the top right corner (the address from Tidal's embed code; "" hides the button). */
+/* Your Tidal playlist, played from the music button in the top left corner (the address from Tidal's embed code; "" hides the button). */
 const TIDAL_PLAYLIST = "https://embed.tidal.com/playlists/2f291b97-1e67-47ef-9314-73d0214b318a";
 
 /* ============ END EDIT SECTION ============ */
@@ -81,7 +81,7 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
-/* Frosted rounded-square buttons floating in the corners, level with the top bar (they hide and return with it):
+/* Frosted rounded-square buttons floating in the corners, at the top of the page, level with the top bar:
    top left = Tidal playlist and social links (each opens a small frosted box underneath), top right = light/dark */
 $("#siteHeader").insertAdjacentHTML("afterend", `
   <div class="corner corner-l">
@@ -155,7 +155,7 @@ $("#siteHeader .burger").addEventListener("click", e => {
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
-      document.querySelectorAll(".corner").forEach(c => c.classList.toggle("hide", header.classList.contains("hide") && !c.querySelector(".pop:not([hidden])")));   /* the corner buttons hide and returns with the bar */
+      header.classList.toggle("full", y > 74);   /* phones: wide bar once the corner buttons are out of view (CSS only acts on it at phone sizes) */
       ticking = false;
     });
   }, {passive:true});
