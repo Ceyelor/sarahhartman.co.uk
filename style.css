@@ -66,6 +66,8 @@ header:has(nav.tabs a:hover) nav.tabs a{color:var(--dim)}
 header:has(nav.tabs a:hover) nav.tabs a:hover{color:var(--fg)}
 
 main{padding:0 clamp(12px,3vw,40px);max-width:1600px;margin:0 auto;width:100%;flex:1 0 auto}
+/* Photography and Videography use nearly the full width: a slim 12px margin at the sides */
+body[data-page="photography"] main,body[data-page="videography"] main{padding:0 12px;max-width:none}
 /* Short pages: the footer sits at the bottom of the screen */
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 
@@ -95,7 +97,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
 
 /* Videography: list of panels */
-.videos{display:flex;flex-direction:column;gap:64px;max-width:1300px;margin:0 auto;padding-top:8px}
+.videos{display:flex;flex-direction:column;gap:64px;max-width:none;margin:0 auto;padding-top:8px}
 .vitem{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .vmedia{aspect-ratio:16/9;background:#000;overflow:hidden}
 .vmedia video,.vmedia iframe{display:block;border:0;width:100%;height:100%;object-fit:contain;background:#000}
