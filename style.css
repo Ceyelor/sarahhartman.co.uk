@@ -132,8 +132,6 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
 #panel-about .panel-img img{object-position:50% 30%}
-#panel-about{height:50vh;height:50svh;min-height:280px}   /* the About panel is half a screen tall */
-#panel-about .panel-img img{object-position:50% 12%}   /* keep the face in view in the shorter panel */
 /* A very subtle shadow fading out from the corner the info card sits in */
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
