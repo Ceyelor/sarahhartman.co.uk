@@ -13,9 +13,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 /* Top bar: a compact frosted-glass bar, 720 x 50, floating at the top centre */
 :root{--glass:rgba(255,255,255,.72);--blur:saturate(180%) blur(20px)}
 header{position:sticky;top:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
-  width:min(720px,calc(100% - 24px));height:50px;margin:12px auto 28px;padding:0 8px 0 20px;transition:transform .3s ease,width .5s cubic-bezier(.22,1,.36,1)}
-/* Home page, scrolled to the top: the bar spans the width of the panels, then shrinks back to 720px as you scroll */
-header.wide{width:max(min(720px,calc(100% - 24px)),calc(min(100%,1600px) - 2*clamp(12px,3vw,40px)))}
+  width:min(720px,calc(100% - 24px));height:50px;margin:12px auto 28px;padding:0 8px 0 20px;transition:transform .3s ease}
 /* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
 header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--glass);
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
