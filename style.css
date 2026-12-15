@@ -180,10 +180,11 @@ body[data-page="home"] .panels{margin-top:-90px}
 
 /* About */
 /* About: round avatar with name and role beside it, the text beneath */
-.about{max-width:720px;margin:0 auto}
-.about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px);margin-bottom:clamp(28px,4vw,44px);
-  padding:clamp(16px,2.4vw,24px);border-radius:12px;   /* a rounded frosted tile, like the home page cards */
+.about{max-width:720px;margin:0 auto;padding:clamp(18px,2.6vw,28px);border-radius:12px;   /* one rounded frosted card holding everything, like the home page cards */
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
+.about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px)}
+/* A thin divider between the profile and the text: a line across on phones, a line down the middle on wider screens */
+.about-text{margin-top:clamp(20px,3vw,28px);padding-top:clamp(20px,3vw,28px);border-top:1px solid var(--line)}
 .about-photo{flex:none;width:clamp(96px,14vw,136px);aspect-ratio:1/1;border-radius:50%;background:var(--tile);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center}
 .about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
   transform:translate(3%,20%) scale(2.6);transform-origin:47% 21%}   /* zoom in on the face; adjust these two if the photo changes */
@@ -196,13 +197,14 @@ body[data-page="home"] .panels{margin-top:-90px}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
 .about-text > :last-child{margin-bottom:0}
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
-/* Wider screens: the tile sits beside the text (photo above name), level with its middle; it stays in view if the text gets long */
+/* Wider screens: profile on the left (photo above name), text and buttons on the right, divided by a vertical line */
 @media (min-width:861px){
-  .about{max-width:1080px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:clamp(40px,5vw,72px);align-items:center}
-  .about-head{flex-direction:column;align-items:flex-start;margin:0;position:sticky;top:90px}
+  .about{max-width:1000px;display:grid;grid-template-columns:300px minmax(0,1fr);align-items:center;padding:clamp(28px,3vw,40px)}
+  .about-head{flex-direction:column;align-items:flex-start;padding-right:clamp(28px,3.4vw,48px)}
   .about-photo{width:136px}
-  .about-text{max-width:680px}
+  .about-text{margin:0;padding:6px 0 6px clamp(28px,3.4vw,48px);border-top:0;border-left:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 }
+
 
 /* Single-photo viewer */
 /* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay frosted */
