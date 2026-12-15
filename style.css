@@ -18,20 +18,33 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
   --glass:rgba(30,30,30,.66);--glass-hover:rgba(45,45,45,.92);--ring:rgba(255,255,255,.09);
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
-/* Light/dark button: its own small round frosted button floating in the top right corner, level with the top bar (and hiding with it on scroll).
-   Sun in light mode, moon in dark mode. */
-.theme{position:fixed;top:12px;right:12px;z-index:31;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;color:var(--fg);cursor:pointer;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06);transition:transform .3s ease,background .2s}
-.theme:hover{background:var(--glass-hover)}
-.theme.hide{transform:translateY(calc(-100% - 24px))}
-.theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+/* Corner buttons: frosted rounded-square buttons floating level with the top bar (hiding with it on scroll).
+   Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
+.corner{position:fixed;top:12px;z-index:31;display:flex;gap:8px;transition:transform .3s ease}
+.corner-l{left:12px}
+.corner-r{right:12px}
+.corner.hide{transform:translateY(calc(-100% - 24px))}
+.cbtn{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06);transition:background .2s}
+.cbtn:hover,.cbtn.on{background:var(--glass-hover)}
+.cbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 .theme .moon{display:none}
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
+.pop{position:absolute;top:calc(100% + 8px);left:0;padding:8px;border-radius:10px;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
+.pop[hidden]{display:none}
+.playlist{width:min(500px,calc(100vw - 24px))}
+.playlist iframe{display:block;width:100%;height:275px;border:0;border-radius:6px;color-scheme:light dark}
+.links{display:flex;flex-direction:column;min-width:170px;padding:6px}
+.links a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:var(--fg);transition:background .2s}
+.links a:hover{background:var(--hover)}
+.links svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 /* Smooth colour change when switching (only added for a moment by site.js) */
 html.theming *,html.theming *::before{transition:background-color .3s,color .3s,box-shadow .3s !important}
 header{position:sticky;top:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
-  width:min(720px,calc(100% - 24px));height:50px;margin:12px auto 28px;padding:0 8px 0 20px;transition:transform .3s ease}
+  width:min(720px,calc(100% - 256px));height:50px;margin:12px auto 28px;   /* narrower on small screens to leave room for the corner buttons */
+  padding:0 8px 0 20px;transition:transform .3s ease}
 /* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
 header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--glass);
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
@@ -203,7 +216,11 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   header{padding:0 6px 0 18px}
   .burger{display:block;padding:10px 8px}
   /* the bar makes room for the round button on its right */
-  header{width:calc(100% - 86px);margin-left:12px;margin-right:auto}
+  /* the bar sits between the corner buttons (slightly narrower buttons on phones) */
+  .cbtn{width:44px}
+  .corner{gap:6px}
+  header{width:calc(100% - 212px);margin-left:112px;margin-right:auto;padding:0 4px 0 14px}
+  .name{font-size:16px}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
