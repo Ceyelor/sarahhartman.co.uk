@@ -20,13 +20,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
 /* Corner buttons: frosted rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
-.corner{position:absolute;top:12px;z-index:31;display:flex;gap:8px}   /* fixed to the top of the page: they scroll away and don't come back down with the bar */
+.corner{position:fixed;top:12px;z-index:31;display:flex;gap:8px;transition:transform .3s ease}   /* they float with the bar: hide on scroll down, come back with it */
+.corner.hide{transform:translateY(calc(-100% - 24px))}
 .corner-l{left:12px}
 .corner-r{right:12px}
 .cbtn{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06);transition:background .2s}
 .cbtn:hover,.cbtn.on{background:var(--glass-hover)}
 .cbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+/* Snow: flakes fall over the page on a see-through layer that ignores clicks; the button stays highlighted while it's on */
+.snow{position:fixed;inset:0;z-index:40;pointer-events:none;width:100%;height:100%}
+.menu-tools{display:none}
 .theme .moon{display:none}
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
@@ -218,16 +222,16 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 @media (max-width:560px){
   header{padding:0 6px 0 18px}
   .burger{display:block;padding:10px 8px}
-  /* the bar makes room for the round button on its right */
-  /* the bar sits between the corner buttons (slightly narrower buttons on phones) */
-  .cbtn{width:44px}
-  .corner{gap:6px}
-  .links{left:50px}
-  header{width:calc(100% - 174px);margin-left:112px;margin-right:auto;padding:0 4px 0 14px}
-  /* once the corner buttons have scrolled off the top, the bar widens to the full width */
-  header{transition:transform .3s ease,width .35s ease,margin-left .35s ease}
-  header.full{width:calc(100% - 24px);margin-left:12px}
-  .name{font-size:16px}
+  header{width:calc(100% - 24px)}   /* full width: nothing beside it on phones */
+  /* Phones: the corner buttons move into the menu (a row of icons under the links); their boxes open under the bar */
+  .corner .cbtn{display:none}
+  .corner-l{right:12px;height:50px;pointer-events:none}
+  .corner-l .pop{pointer-events:auto;left:0}
+  .playlist{width:100%}
+  .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
+  .menu-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg);cursor:pointer}
+  .menu-tools button.on{background:var(--hover)}
+  .menu-tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
