@@ -134,15 +134,16 @@ body[data-page="home"] .panels{margin-top:-90px}
 /* Videography clip: fades in over its poster picture once it starts playing */
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
-#panel-about .panel-img img{object-position:50% 30%}
-/* About panel photo stack: the photos fill the panel; the first time the panel comes into view, each one slides up
-   from the bottom and lands on the last (like a little flipbook), then it stays on the last photo until the page is reloaded */
-.panel.stack .panel-img img{transition:transform .65s cubic-bezier(.3,.7,.2,1)}
-.panel.stack .panel-img img+img{transform:translateY(100%)}
-.panel.stack.played .panel-img img+img{transform:none}
-.panel.stack.played .panel-img img:nth-child(2){transition-delay:.2s}
-.panel.stack.played .panel-img img:nth-child(3){transition-delay:.85s}
-@media (prefers-reduced-motion:reduce){.panel.stack .panel-img img+img{transform:none;transition:none}}
+#panel-about .panel-img img{object-position:50% 78%} /* square photos: 78% puts Sarah and the dog in the middle of the panel */
+/* About panel photo stack: the photos fill the panel; the first time the panel comes into view, the next two
+   pop in one after another like frames of a little flipbook, then it stays on the last photo until the page is reloaded */
+.panel.stack .panel-img img{transition:opacity .12s linear}
+.panel.stack .panel-img img+img{opacity:0}
+.panel.stack.played .panel-img img+img{opacity:1}
+.panel.stack.played .panel-img img:nth-child(2){transition-delay:.35s}
+.panel.stack.played .panel-img img:nth-child(3){transition-delay:.75s}
+@media (prefers-reduced-motion:reduce){.panel.stack .panel-img img+img{opacity:1;transition:none}}
+
 /* A very subtle shadow fading out from the corner the info card sits in */
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
