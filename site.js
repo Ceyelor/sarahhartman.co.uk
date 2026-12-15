@@ -65,7 +65,7 @@ const socialLinks = [
 const isPhoto = PAGE === "photography";
 const cls = on => on ? ' on" aria-current="page' : '';
 /* Footer on every page */
-$("main").insertAdjacentHTML("afterend", `<footer class="site-footer">©2026 — All rights reserved. Sarah Hartman</footer>`);
+$("main").insertAdjacentHTML("afterend", `<footer class="site-footer"><div class="footer-social" aria-label="Social links">${socials}</div>©2026 — All rights reserved. Sarah Hartman</footer>`);
 
 $("#siteHeader").innerHTML = `
   <div class="brand">
