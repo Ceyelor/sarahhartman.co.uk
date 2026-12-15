@@ -120,7 +120,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
   document.addEventListener("keydown", e => { if(e.key === "Escape") shut(); });
 }
 
-/* Winter snow: the snowflake button turns gently falling snow on or off (remembered between visits) */
+/* Winter snow: the snowflake button turns gently falling snow on or off (on by default; remembered between visits) */
 {
   const btn = $(".snowbtn");
   let canvas = null, flakes = [], raf = 0, last = 0;
@@ -153,7 +153,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
     }
   };
   let saved = null; try { saved = localStorage.getItem("snow"); } catch(e){}
-  set(saved === "on");
+  set(saved !== "off");   /* on by default; a visitor who turns it off stays off */
   btn.addEventListener("click", () => { const on = !canvas; set(on); try { localStorage.setItem("snow", on ? "on" : "off"); } catch(e){} });
 }
 
