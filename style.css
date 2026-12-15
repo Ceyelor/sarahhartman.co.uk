@@ -80,11 +80,11 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
 .navopen .burger span:nth-child(2){opacity:0}
 .navopen .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 
-/* Home: three rounded panels stacked with space between, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded frosted card with its title, a line of info and an Explore button,
+/* Home: three full-width panels (edge to edge, square corners) stacked with space between, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded frosted card with its title, a line of info and an Explore button,
    in alternating bottom corners: left, right, left. Only the buttons are links. */
-.panels{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,20px)}
+.panels{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,20px);margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
 body[data-page="home"] main{padding-bottom:clamp(12px,1.6vw,20px)}
-.panel{position:relative;height:calc(100vh - 90px - clamp(12px,1.6vw,20px));height:calc(100svh - 90px - clamp(12px,1.6vw,20px));min-height:420px;border-radius:20px;overflow:hidden;background:var(--tile);isolation:isolate}
+.panel{position:relative;height:calc(100vh - 90px - clamp(12px,1.6vw,20px));height:calc(100svh - 90px - clamp(12px,1.6vw,20px));min-height:420px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
 .panel-img img,.panel-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* Videography clip: fades in over its poster picture once it starts playing */
