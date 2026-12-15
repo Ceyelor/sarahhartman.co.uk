@@ -135,13 +135,14 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
 #panel-about .panel-img img{object-position:50% 30%}
-/* About panel as a photo stack: white, three screens tall, with its inside pinned while you scroll through it.
-   The photos float in the middle with a soft shadow; each new one slides up from below and lands on the last. */
-.panel.stack{height:300vh;height:300svh;min-height:0;overflow:visible;background:var(--bg)}
-.panel.stack::after{display:none}
-.stack-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
-.stack-imgs{position:relative;width:min(64vh,78vw);width:min(64svh,78vw);aspect-ratio:1/1}
-.stack-imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;box-shadow:0 18px 50px rgba(0,0,0,.18);will-change:transform}
+/* About panel photo stack: the photos fill the panel; the first time the panel comes into view, each one slides up
+   from the bottom and lands on the last (like a little flipbook), then it stays on the last photo until the page is reloaded */
+.panel.stack .panel-img img{transition:transform .65s cubic-bezier(.3,.7,.2,1)}
+.panel.stack .panel-img img+img{transform:translateY(100%)}
+.panel.stack.played .panel-img img+img{transform:none}
+.panel.stack.played .panel-img img:nth-child(2){transition-delay:.2s}
+.panel.stack.played .panel-img img:nth-child(3){transition-delay:.85s}
+@media (prefers-reduced-motion:reduce){.panel.stack .panel-img img+img{transform:none;transition:none}}
 /* A very subtle shadow fading out from the corner the info card sits in */
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
@@ -163,18 +164,6 @@ body[data-page="home"] .panels{margin-top:-90px}
 .anim .panel.in .panel-text{opacity:1;transform:none;transition-delay:.15s}
 @media (max-width:560px){.anim .panel:nth-child(n) .panel-text{transform:translateY(32px)}.anim .panel.in .panel-text{transform:none}}
 @media (prefers-reduced-motion:reduce){.anim .panel:nth-child(n) .panel-text{opacity:1;transform:none;transition:none}}
-/* About photo stack: the card sits inside the stack, overlapping its bottom-right corner, and fades and slides in from the right once the panel is pinned */
-.panel.stack:nth-child(n) .panel-text{left:auto;right:calc(-1 * clamp(24px,4vw,72px));bottom:calc(-1 * clamp(20px,3vw,44px))}
-.anim .panel.stack:nth-child(n) .panel-text{transform:translateX(48px)}
-.anim .panel.stack.in:nth-child(n) .panel-text{transform:none}
-@media (max-width:560px){
-  .panel.stack:nth-child(n) .panel-text{left:10px;right:10px;bottom:10px}   /* phones: the same slim card along the bottom as the other panels */
-  .stack-imgs{width:100%;height:100%;aspect-ratio:auto}   /* phones: the photos fill the whole panel, edge to edge like the others */
-  .stack-imgs img{box-shadow:none}
-  .anim .panel.stack:nth-child(n) .panel-text{transform:translateY(32px)}
-  .anim .panel.stack.in:nth-child(n) .panel-text{transform:none}
-}
-@media (prefers-reduced-motion:reduce){.anim .panel.stack:nth-child(n) .panel-text{opacity:1;transform:none;transition:none}}
 .panel-text h2{margin:0;font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .panel-text p{margin:4px 0 16px;font-size:15px;color:var(--soft)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:var(--btn);color:var(--btn-fg);font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
