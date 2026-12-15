@@ -220,7 +220,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .cbtn{width:44px}
   .corner{gap:6px}
   .links{left:50px}
-  header{width:calc(100% - 212px);margin-left:112px;margin-right:auto;padding:0 4px 0 14px}
+  header{width:calc(100% - 174px);margin-left:112px;margin-right:auto;padding:0 4px 0 14px}
   .name{font-size:16px}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}
