@@ -71,7 +71,30 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
+    <button class="theme" type="button" aria-label="Switch dark mode on or off">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
   </div>`;
+
+/* Light / dark mode: the button flips it and remembers the choice; until then the site follows the system setting */
+(() => {
+  const root = document.documentElement, btn = $("#siteHeader .theme");
+  const sys = matchMedia("(prefers-color-scheme: dark)");
+  const set = (t, smooth) => {
+    if(smooth){ root.classList.add("theming"); setTimeout(() => root.classList.remove("theming"), 350); }
+    root.dataset.theme = t;
+    btn.setAttribute("aria-pressed", t === "dark");
+  };
+  let saved = null; try { saved = localStorage.getItem("theme"); } catch(e){}
+  set(saved || (sys.matches ? "dark" : "light"));
+  btn.addEventListener("click", () => {
+    const t = root.dataset.theme === "dark" ? "light" : "dark";
+    set(t, true);
+    try { localStorage.setItem("theme", t); } catch(e){}
+  });
+  sys.addEventListener("change", e => { let s = null; try { s = localStorage.getItem("theme"); } catch(_){} if(!s) set(e.matches ? "dark" : "light", true); });
+})();
 
 /* Mobile: the three-line button opens and closes the menu */
 $("#siteHeader .burger").addEventListener("click", e => {

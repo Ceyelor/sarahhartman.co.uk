@@ -11,12 +11,27 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
 /* Top bar: a compact frosted-glass bar, 720 x 50, floating at the top centre */
-:root{--glass:rgba(255,255,255,.72);--blur:saturate(180%) blur(20px)}
+:root{--glass:rgba(255,255,255,.72);--glass-hover:rgba(255,255,255,.95);--blur:saturate(180%) blur(20px);--ring:rgba(0,0,0,.06);
+  --soft:#555;--dim:#b4b4b4;--hover:rgba(0,0,0,.04);--btn:#111;--btn-fg:#fff;--btn-hover:#333;--veil:rgba(255,255,255,.9)}
+/* Dark mode: chosen with the button in the top bar (remembered), otherwise follows the visitor's system setting.
+   The inline script in each page's <head> sets data-theme on <html> before the page draws, so there's no white flash. */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
+  --glass:rgba(30,30,30,.66);--glass-hover:rgba(45,45,45,.92);--ring:rgba(255,255,255,.09);
+  --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
+/* Light/dark button: a small round icon at the right end of the top bar */
+.theme{display:grid;place-items:center;width:36px;height:36px;margin-left:4px;padding:0;border:0;border-radius:50%;background:none;color:var(--fg);cursor:pointer;transition:background .2s}
+.theme:hover{background:var(--hover)}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun{display:none}
+:root[data-theme="dark"] .theme .sun{display:block}
+:root[data-theme="dark"] .theme .moon{display:none}
+/* Smooth colour change when switching (only added for a moment by site.js) */
+html.theming *,html.theming *::before{transition:background-color .3s,color .3s,box-shadow .3s !important}
 header{position:sticky;top:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:min(720px,calc(100% - 24px));height:50px;margin:12px auto 28px;padding:0 8px 0 20px;transition:transform .3s ease}
 /* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
 header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--glass);
-  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
 /* Browsers without blur get solid white */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header::before{background:var(--bg)}}
 html,body{overflow-x:clip}
@@ -28,7 +43,7 @@ nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02e
 .namerow{display:flex;align-items:center;gap:16px}
 /* Top bar links are all black; hovering one keeps it black and greys out the rest */
 nav.tabs a{color:var(--fg)}
-header:has(nav.tabs a:hover) nav.tabs a{color:#b4b4b4}
+header:has(nav.tabs a:hover) nav.tabs a{color:var(--dim)}
 header:has(nav.tabs a:hover) nav.tabs a:hover{color:var(--fg)}
 
 main{padding:0 clamp(12px,3vw,40px);max-width:1600px;margin:0 auto;width:100%;flex:1 0 auto}
@@ -43,10 +58,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
 /* Digital / 35mm Film switcher under the title: frosted like the top bar, the current page in black like the Explore buttons */
 .switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:10px;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
-.switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:6px;font-size:15px;color:#555;transition:background .2s,color .2s}
-.switch a:hover{color:var(--fg);background:rgba(0,0,0,.04)}
-.switch a.on{background:#111;color:#fff}
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
+.switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:6px;font-size:15px;color:var(--soft);transition:background .2s,color .2s}
+.switch a:hover{color:var(--fg);background:var(--hover)}
+.switch a.on{background:var(--btn);color:var(--btn-fg)}
 .photos{transition:opacity .25s ease}
 .photos.fading{opacity:0}
 .photo{display:block;width:100%;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
@@ -64,10 +79,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .vmedia.empty{display:grid;place-items:center;color:var(--muted);font-size:15px}
 /* Frosted info card, like the home page panels */
 .vinfo{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(18px,1.8vw,26px) clamp(20px,2vw,30px);border-radius:12px;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 32px rgba(0,0,0,.08)}
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
 .vtitle{font-weight:500;font-size:clamp(22px,2vw,30px);letter-spacing:-.01em;line-height:1.15;margin:0}
-.vmeta{color:#555;margin:6px 0 0;font-size:15px}
-.vdesc{margin:10px 0 0;font-size:15px;line-height:1.6;color:#555}
+.vmeta{color:var(--soft);margin:6px 0 0;font-size:15px}
+.vdesc{margin:10px 0 0;font-size:15px;line-height:1.6;color:var(--soft)}
 .vitem:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
 .vitem:nth-child(even) .vmedia{order:2}
 @media (max-width:800px){.vitem,.vitem:nth-child(even){grid-template-columns:1fr}.vitem:nth-child(even) .vmedia{order:0}.videos{gap:48px}}
@@ -101,8 +116,8 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel-img .slide.on{opacity:1}
 /* The info card */
 .panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;
-  padding:clamp(18px,1.8vw,26px) clamp(20px,2vw,30px);border-radius:12px;color:#111;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 32px rgba(0,0,0,.12)}
+  padding:clamp(18px,1.8vw,26px) clamp(20px,2vw,30px);border-radius:12px;color:var(--fg);
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
 .panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px)}
 /* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
@@ -114,9 +129,9 @@ body[data-page="home"] .panels{margin-top:-90px}
 @media (max-width:560px){.anim .panel:nth-child(n) .panel-text{transform:translateY(32px)}.anim .panel.in .panel-text{transform:none}}
 @media (prefers-reduced-motion:reduce){.anim .panel:nth-child(n) .panel-text{opacity:1;transform:none;transition:none}}
 .panel-text h2{margin:0;font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
-.panel-text p{margin:4px 0 16px;font-size:15px;color:#555}
-.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:#111;color:#fff;font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
-.pill:hover{background:#333}
+.panel-text p{margin:4px 0 16px;font-size:15px;color:var(--soft)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:var(--btn);color:var(--btn-fg);font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
+.pill:hover{background:var(--btn-hover)}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
 @media (max-width:560px){
@@ -135,7 +150,7 @@ body[data-page="home"] .panels{margin-top:-90px}
 .about{max-width:720px;margin:0 auto}
 .about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px);margin-bottom:clamp(28px,4vw,44px);
   padding:clamp(16px,2.4vw,24px);border-radius:12px;   /* a rounded frosted tile, like the home page cards */
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 32px rgba(0,0,0,.08)}
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
 .about-photo{flex:none;width:clamp(96px,14vw,136px);aspect-ratio:1/1;border-radius:50%;background:var(--tile);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center}
 .about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
   transform:translate(3%,20%) scale(2.6);transform-origin:47% 21%}   /* zoom in on the face; adjust these two if the photo changes */
@@ -152,7 +167,7 @@ body[data-page="home"] .panels{margin-top:-90px}
 /* Single-photo viewer */
 /* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay frosted */
 .viewer{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);overflow:hidden;overflow:clip;
-  background:rgba(255,255,255,.9)}
+  background:var(--veil)}
 html:has(body.viewing){overflow:hidden}
 .viewer[hidden]{display:none}
 /* While a photo is open, the whole page can be dragged or swiped sideways */
@@ -174,23 +189,24 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 /* The arrows' clickable area runs the full height of the viewer, so they're easy to hit */
 .vnav{flex:none;align-self:stretch;width:clamp(44px,8vw,96px);min-height:48px;display:grid;place-items:center;padding:0}
 .vnav svg{width:22px;height:22px;box-sizing:content-box;padding:11px;border-radius:50%;color:var(--fg);
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08);transition:background .2s}
-.vnav:hover svg{background:rgba(255,255,255,.95)}   /* round frosted arrow buttons, like the top bar */
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08);transition:background .2s}
+.vnav:hover svg{background:var(--glass-hover)}   /* round frosted arrow buttons, like the top bar */
 @media (max-width:560px){.vnav svg{width:18px;height:18px;padding:9px}}
 .vclose{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;font-size:14px;color:var(--fg);
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.08)}
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08)}
 .vclose svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 
 @media (max-width:560px){
   header{padding:0 6px 0 18px}
-  .burger{display:block;padding:10px 8px}
+  .burger{display:block;padding:10px 8px;order:2}
+  .theme{margin-left:0}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
   nav.tabs{display:none;position:absolute;top:calc(100% + 8px);left:auto;right:0;min-width:160px;flex-direction:column;align-items:flex-end;padding:8px 6px;border-radius:6px;
-    background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.06)}
+    background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
   .photos{--gap:6px}
