@@ -84,7 +84,9 @@ main{padding:0 clamp(12px,3vw,40px) 64px;max-width:1600px;margin:0 auto}
    in alternating bottom corners: left, right, left. Only the buttons are links. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
 body[data-page="home"] main{padding-bottom:0}
-.panel{position:relative;height:calc(100vh - 90px);height:calc(100svh - 90px);min-height:420px;overflow:hidden;background:var(--tile);isolation:isolate}
+/* Each panel is exactly one screen tall; the first starts at the very top, behind the floating bar (12px gap + 50px bar + 28px space below it) */
+body[data-page="home"] .panels{margin-top:-90px}
+.panel{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
 .panel-img img,.panel-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* Videography clip: fades in over its poster picture once it starts playing */
@@ -111,8 +113,8 @@ body[data-page="home"] main{padding-bottom:0}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
 @media (max-width:560px){
-  /* phones: taller 4:5 panels with a slim one-row card (title and line, round arrow button), and the whole panel is tappable */
-  .panel{height:auto;min-height:0;aspect-ratio:4/5;cursor:pointer}
+  /* phones: screen-tall panels with a slim one-row card (title and line, round arrow button), and the whole panel is tappable */
+  .panel{min-height:0;cursor:pointer}
   .panel:nth-child(n) .panel-text{left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 12px 12px 16px}
   .panel-text h2{font-size:20px;grid-column:1;grid-row:1}
   .panel-text p{grid-column:1;grid-row:2;margin:2px 0 0;font-size:13px}
