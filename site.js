@@ -155,6 +155,7 @@ $("#siteHeader .burger").addEventListener("click", e => {
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
+      header.classList.toggle("full", y > 74);   /* phones: wide bar once the corner buttons are out of view (CSS only acts on it at phone sizes) */
       ticking = false;
     });
   }, {passive:true});

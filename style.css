@@ -220,6 +220,9 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .corner{gap:6px}
   .links{left:50px}
   header{width:calc(100% - 174px);margin-left:112px;margin-right:auto;padding:0 4px 0 14px}
+  /* once the corner buttons have scrolled off the top, the bar widens to the full width */
+  header{transition:transform .3s ease,width .35s ease,margin-left .35s ease}
+  header.full{width:calc(100% - 24px);margin-left:12px}
   .name{font-size:16px}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}
