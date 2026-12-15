@@ -18,12 +18,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
   --glass:rgba(30,30,30,.66);--glass-hover:rgba(45,45,45,.92);--ring:rgba(255,255,255,.09);
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
-/* Corner buttons: frosted rounded-square buttons floating level with the top bar (hiding with it on scroll).
+/* Corner buttons: frosted rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
-.corner{position:fixed;top:12px;z-index:31;display:flex;gap:8px;transition:transform .3s ease}
+.corner{position:absolute;top:12px;z-index:31;display:flex;gap:8px}   /* fixed to the top of the page: they scroll away and don't come back down with the bar */
 .corner-l{left:12px}
 .corner-r{right:12px}
-.corner.hide{transform:translateY(calc(-100% - 24px))}
 .cbtn{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06);transition:background .2s}
 .cbtn:hover,.cbtn.on{background:var(--glass-hover)}
