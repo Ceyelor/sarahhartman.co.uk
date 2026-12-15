@@ -27,6 +27,9 @@ const HOME_PANELS = {photography:"", videography:"", about:""};
    mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", poster:"Videos/Home/montage-loop.jpg"};
 
+/* Your Tidal playlist, played from the music button in the top right corner (the address from Tidal's embed code; "" hides the button). */
+const TIDAL_PLAYLIST = "https://embed.tidal.com/playlists/2f291b97-1e67-47ef-9314-73d0214b318a";
+
 /* ============ END EDIT SECTION ============ */
 
 const $ = s => document.querySelector(s);
@@ -52,6 +55,12 @@ const socials = [
   ["Instagram", SITE.instagram, icons.instagram, true],
   ["YouTube", SITE.youtube, icons.youtube, true]
 ].map(([l,h,i,ext]) => `<a href="${esc(h)}" aria-label="${l}" title="${l}"${ext?' target="_blank" rel="noopener"':''}>${i}</a>`).join("");
+/* The same links with their names, for the social links box in the top left corner */
+const socialLinks = [
+  ["Email", "mailto:" + SITE.email, icons.email, false],
+  ["Instagram", SITE.instagram, icons.instagram, true],
+  ["YouTube", SITE.youtube, icons.youtube, true]
+].map(([l,h,i,ext]) => `<a href="${esc(h)}"${ext?' target="_blank" rel="noopener"':''}>${i}<span>${l}</span></a>`).join("");
 
 const isPhoto = PAGE === "photography";
 const cls = on => on ? ' on" aria-current="page' : '';
@@ -72,6 +81,60 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
+/* Frosted rounded-square buttons floating in the corners, level with the top bar (they hide and return with it):
+   top left = Tidal playlist and social links (each opens a small frosted box underneath), top right = light/dark */
+$("#siteHeader").insertAdjacentHTML("afterend", `
+  <div class="corner corner-l">
+    ${TIDAL_PLAYLIST ? `<button class="cbtn" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="playlist">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+    </button>` : ""}
+    <button class="cbtn" type="button" aria-label="Social links" aria-expanded="false" aria-controls="sociallinks">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>
+    </button>
+    ${TIDAL_PLAYLIST ? `<div class="pop playlist" id="playlist" hidden></div>` : ""}
+    <div class="pop links" id="sociallinks" hidden>${socialLinks}</div>
+  </div>
+  <div class="corner corner-r">
+    <button class="cbtn theme" type="button" aria-label="Switch dark mode on or off">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
+  </div>`);
+
+/* Top-left buttons: each opens its box (one at a time); a click elsewhere or Esc closes it.
+   The Tidal player loads the first time it's opened and keeps playing when its box is closed. */
+{
+  const btns = [...document.querySelectorAll(".corner-l .cbtn")];
+  const shut = except => btns.forEach(b => { if(b === except) return; $("#" + b.getAttribute("aria-controls")).hidden = true; b.setAttribute("aria-expanded", false); b.classList.remove("on"); });
+  btns.forEach(b => b.addEventListener("click", () => {
+    const box = $("#" + b.getAttribute("aria-controls"));
+    if(box.id === "playlist" && !box.innerHTML) box.innerHTML = `<iframe src="${esc(TIDAL_PLAYLIST)}" allow="encrypted-media; fullscreen; clipboard-write https://embed.tidal.com; web-share" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title="Tidal playlist"></iframe>`;
+    shut(b);
+    const open = box.hidden;
+    box.hidden = !open; b.setAttribute("aria-expanded", open); b.classList.toggle("on", open);
+  }));
+  document.addEventListener("click", e => { if(!e.target.closest(".corner-l")) shut(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape") shut(); });
+}
+
+/* Light / dark mode: the button flips it and remembers the choice; until then the site follows the system setting */
+(() => {
+  const root = document.documentElement, btn = $(".corner .theme");
+  const sys = matchMedia("(prefers-color-scheme: dark)");
+  const set = (t, smooth) => {
+    if(smooth){ root.classList.add("theming"); setTimeout(() => root.classList.remove("theming"), 350); }
+    root.dataset.theme = t;
+    btn.setAttribute("aria-pressed", t === "dark");
+  };
+  let saved = null; try { saved = localStorage.getItem("theme"); } catch(e){}
+  set(saved || (sys.matches ? "dark" : "light"));
+  btn.addEventListener("click", () => {
+    const t = root.dataset.theme === "dark" ? "light" : "dark";
+    set(t, true);
+    try { localStorage.setItem("theme", t); } catch(e){}
+  });
+  sys.addEventListener("change", e => { let s = null; try { s = localStorage.getItem("theme"); } catch(_){} if(!s) set(e.matches ? "dark" : "light", true); });
+})();
 
 /* Mobile: the three-line button opens and closes the menu */
 $("#siteHeader .burger").addEventListener("click", e => {
@@ -92,6 +155,7 @@ $("#siteHeader .burger").addEventListener("click", e => {
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
+      document.querySelectorAll(".corner").forEach(c => c.classList.toggle("hide", header.classList.contains("hide") && !c.querySelector(".pop:not([hidden])")));   /* the corner buttons hide and returns with the bar */
       ticking = false;
     });
   }, {passive:true});
