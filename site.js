@@ -557,7 +557,10 @@ function initHome(){
     p.classList.add("stack");
     p.innerHTML = `<div class="stack-sticky"><div class="stack-imgs">${ABOUT_STACK.map((s, i) =>
       `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="min(64vh, 78vw)" alt="${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("")}</div></div>`;
-    p.querySelector(".stack-imgs").appendChild(card);   /* the card overlaps the bottom-right corner of the stack */
+    /* Desktop: the card overlaps the bottom-right corner of the stack. Phones: it sits along the bottom of the screen like the other panels */
+    const phone = matchMedia("(max-width:560px)");
+    const place = () => p.querySelector(phone.matches ? ".stack-sticky" : ".stack-imgs").appendChild(card);
+    place(); phone.addEventListener("change", place);
     const imgs = [...p.querySelectorAll(".stack-imgs img")].slice(1);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => 1 - Math.pow(1 - t, 3);
