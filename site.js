@@ -557,7 +557,7 @@ function initHome(){
     p.classList.add("stack");
     p.innerHTML = `<div class="stack-sticky"><div class="stack-imgs">${ABOUT_STACK.map((s, i) =>
       `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="min(64vh, 78vw)" alt="${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("")}</div></div>`;
-    p.querySelector(".stack-sticky").appendChild(card);
+    p.querySelector(".stack-imgs").appendChild(card);   /* the card overlaps the bottom-right corner of the stack */
     const imgs = [...p.querySelectorAll(".stack-imgs img")].slice(1);
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ease = t => 1 - Math.pow(1 - t, 3);
@@ -568,8 +568,32 @@ function initHome(){
         const t = Math.min(1, Math.max(0, prog * imgs.length * 1.15 - i));   /* each photo gets its own stretch of the scroll */
         im.style.transform = `translateY(${(1 - ease(t)) * innerHeight}px)`;   /* starts just below the screen */
       });
+      /* The card fades and slides in once the last photo has landed, and slides back out if you scroll back up through the stack */
+      if(prog >= .9) p.classList.add("in");
+      else if(prog < .75) p.classList.remove("in");
     };
     update(); addEventListener("scroll", update, {passive:true}); addEventListener("resize", update);
+  }
+
+  /* Cards fade and slide in once the spot where the card sits (not just the top of its panel) has scrolled into view,
+     and reset once it has left the screen so it plays again next time. An invisible marker covers the card's area,
+     because the card itself is moved aside while hidden. */
+  if("IntersectionObserver" in window){
+    $("#homePanels").classList.add("anim");
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const panel = e.target.parentNode;
+      if(e.isIntersecting && e.intersectionRatio >= .75) panel.classList.add("in");
+      else if(!e.isIntersecting) panel.classList.remove("in");
+    }), {threshold:[0, .75]});
+    const marks = [...document.querySelectorAll(".panel:not(.stack)")].map(el => {
+      const m = document.createElement("div");
+      m.className = "card-mark"; m.setAttribute("aria-hidden", "true");
+      el.appendChild(m); io.observe(m);
+      return m;
+    });
+    /* Size each marker to run from the top of its card to the bottom of the panel (offsetTop ignores the slide) */
+    const fit = () => marks.forEach(m => { const c = m.parentNode.querySelector(".panel-text"); m.style.height = (m.parentNode.clientHeight - c.offsetTop) + "px"; });
+    fit(); addEventListener("resize", fit);
   }
 
   /* Phones: tapping anywhere on a panel opens it, not just the arrow */
