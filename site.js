@@ -417,14 +417,25 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
-  /* Cards fade and slide in each time their panel scrolls into view (and reset once it has left the screen) */
+  /* Cards fade and slide in once the spot where the card sits (not just the top of its panel) has scrolled into view,
+     and reset once it has left the screen so it plays again next time. An invisible marker covers the card's area,
+     because the card itself is moved aside while hidden. */
   if("IntersectionObserver" in window){
     $("#homePanels").classList.add("anim");
     const io = new IntersectionObserver(es => es.forEach(e => {
-      if(e.isIntersecting && e.intersectionRatio >= .35) e.target.classList.add("in");
-      else if(!e.isIntersecting) e.target.classList.remove("in");
-    }), {threshold:[0, .35]});
-    document.querySelectorAll(".panel").forEach(el => io.observe(el));
+      const panel = e.target.parentNode;
+      if(e.isIntersecting && e.intersectionRatio >= .75) panel.classList.add("in");
+      else if(!e.isIntersecting) panel.classList.remove("in");
+    }), {threshold:[0, .75]});
+    const marks = [...document.querySelectorAll(".panel")].map(el => {
+      const m = document.createElement("div");
+      m.className = "card-mark"; m.setAttribute("aria-hidden", "true");
+      el.appendChild(m); io.observe(m);
+      return m;
+    });
+    /* Size each marker to run from the top of its card to the bottom of the panel (offsetTop ignores the slide) */
+    const fit = () => marks.forEach(m => { const c = m.parentNode.querySelector(".panel-text"); m.style.height = (m.parentNode.clientHeight - c.offsetTop) + "px"; });
+    fit(); addEventListener("resize", fit);
   }
 
   /* Phones: tapping anywhere on a panel opens it, not just the arrow */
