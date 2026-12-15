@@ -134,7 +134,7 @@ body[data-page="home"] .panels{margin-top:-90px}
 /* Videography clip: fades in over its poster picture once it starts playing */
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
-#panel-about .panel-img img{object-position:50% 78%} /* square photos: 78% puts Sarah and the dog in the middle of the panel */
+#panel-about .panel-img img{object-position:50% 72%} /* site.js fine-tunes this so Sarah and the dog sit in the middle */
 /* About panel photo stack: the photos fill the panel; the first time the panel comes into view, the next two
    pop in one after another like frames of a little flipbook, then it stays on the last photo until the page is reloaded */
 .panel.stack .panel-img img{transition:opacity .12s linear}
