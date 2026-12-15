@@ -57,9 +57,9 @@ const socials = [
 ].map(([l,h,i,ext]) => `<a href="${esc(h)}" aria-label="${l}" title="${l}"${ext?' target="_blank" rel="noopener"':''}>${i}</a>`).join("");
 /* The same links with their names, for the social links box in the top left corner */
 const socialLinks = [
+  ["Email", "mailto:" + SITE.email, icons.email, false],
   ["Instagram", SITE.instagram, icons.instagram, true],
-  ["YouTube", SITE.youtube, icons.youtube, true],
-  ["Email", "mailto:" + SITE.email, icons.email, false]
+  ["YouTube", SITE.youtube, icons.youtube, true]
 ].map(([l,h,i,ext]) => `<a href="${esc(h)}"${ext?' target="_blank" rel="noopener"':''}>${i}<span>${l}</span></a>`).join("");
 
 const isPhoto = PAGE === "photography";
@@ -89,7 +89,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
     </button>` : ""}
     <button class="cbtn" type="button" aria-label="Social links" aria-expanded="false" aria-controls="sociallinks">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.7 10.7l6.6-3.9M8.7 13.3l6.6 3.9"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>
     </button>
     ${TIDAL_PLAYLIST ? `<div class="pop playlist" id="playlist" hidden></div>` : ""}
     <div class="pop links" id="sociallinks" hidden>${socialLinks}</div>
