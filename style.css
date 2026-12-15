@@ -18,13 +18,16 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
   --glass:rgba(30,30,30,.66);--glass-hover:rgba(45,45,45,.92);--ring:rgba(255,255,255,.09);
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
-/* Light/dark button: a small round icon at the right end of the top bar */
-.theme{display:grid;place-items:center;width:36px;height:36px;margin-left:4px;padding:0;border:0;border-radius:50%;background:none;color:var(--fg);cursor:pointer;transition:background .2s}
-.theme:hover{background:var(--hover)}
-.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
-.theme .sun{display:none}
-:root[data-theme="dark"] .theme .sun{display:block}
-:root[data-theme="dark"] .theme .moon{display:none}
+/* Light/dark button: its own small round frosted button floating in the top right corner, level with the top bar (and hiding with it on scroll).
+   Sun in light mode, moon in dark mode. */
+.theme{position:fixed;top:12px;right:12px;z-index:31;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;color:var(--fg);cursor:pointer;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06);transition:transform .3s ease,background .2s}
+.theme:hover{background:var(--glass-hover)}
+.theme.hide{transform:translateY(calc(-100% - 24px))}
+.theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.theme .moon{display:none}
+:root[data-theme="dark"] .theme .moon{display:block}
+:root[data-theme="dark"] .theme .sun{display:none}
 /* Smooth colour change when switching (only added for a moment by site.js) */
 html.theming *,html.theming *::before{transition:background-color .3s,color .3s,box-shadow .3s !important}
 header{position:sticky;top:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
@@ -198,8 +201,9 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 
 @media (max-width:560px){
   header{padding:0 6px 0 18px}
-  .burger{display:block;padding:10px 8px;order:2}
-  .theme{margin-left:0}
+  .burger{display:block;padding:10px 8px}
+  /* the bar makes room for the round button on its right */
+  header{width:calc(100% - 86px);margin-left:12px;margin-right:auto}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
