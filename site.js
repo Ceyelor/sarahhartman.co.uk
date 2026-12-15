@@ -81,7 +81,7 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
-/* Frosted rounded-square buttons floating in the corners, at the top of the page, level with the top bar:
+/* Frosted rounded-square buttons floating in the corners, level with the top bar (they hide and return with it):
    top left = Tidal playlist and social links (each opens a small frosted box underneath), top right = light/dark */
 $("#siteHeader").insertAdjacentHTML("afterend", `
   <div class="corner corner-l">
@@ -176,6 +176,30 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
   sys.addEventListener("change", e => { let s = null; try { s = localStorage.getItem("theme"); } catch(_){} if(!s) set(e.matches ? "dark" : "light", true); });
 })();
 
+/* Phones: the corner buttons are hidden and the same four appear as a row of icons at the bottom of the menu.
+   Each one just presses its corner button; the playlist and links boxes then open under the bar. */
+{
+  const tools = document.createElement("div");
+  tools.className = "menu-tools";
+  document.querySelectorAll(".corner .cbtn").forEach(real => {
+    const b = document.createElement("button");
+    b.type = "button"; b.innerHTML = real.innerHTML; b.setAttribute("aria-label", real.getAttribute("aria-label"));
+    if(real.classList.contains("theme")) b.classList.add("theme");
+    const sync = () => b.classList.toggle("on", real.classList.contains("on"));
+    b.addEventListener("click", e => {
+      e.stopPropagation();
+      real.click(); sync();
+      if(real.hasAttribute("aria-controls")){   /* playlist or links: close the menu so the box shows */
+        $("#siteHeader").classList.remove("navopen"); $("#siteHeader .burger").setAttribute("aria-expanded", false);
+      }
+    });
+    new MutationObserver(sync).observe(real, {attributes:true, attributeFilter:["class"]});
+    sync();
+    tools.appendChild(b);
+  });
+  $("#siteNav").appendChild(tools);
+}
+
 /* Mobile: the three-line button opens and closes the menu */
 $("#siteHeader .burger").addEventListener("click", e => {
   const open = $("#siteHeader").classList.toggle("navopen");
@@ -195,8 +219,7 @@ $("#siteHeader .burger").addEventListener("click", e => {
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
-      header.classList.toggle("full", y > 74);   /* phones: bar reaches the right edge once the light/dark button is out of view (CSS only acts on it at phone sizes) */
-      $(".corner-l").classList.toggle("hide", header.classList.contains("hide") && !$(".corner-l .pop:not([hidden])"));   /* music and links buttons hide and return with the bar */
+      document.querySelectorAll(".corner").forEach(c => c.classList.toggle("hide", header.classList.contains("hide") && !c.querySelector(".pop:not([hidden])")));   /* the corner buttons hide and return with the bar */
       ticking = false;
     });
   }, {passive:true});
