@@ -95,6 +95,9 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
     <div class="pop links" id="sociallinks" hidden>${socialLinks}</div>
   </div>
   <div class="corner corner-r">
+    <button class="cbtn snowbtn" type="button" aria-label="Falling snow" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5M4.1 10.6l3.4-.9-.9-3.4M19.9 13.4l-3.4.9.9 3.4M4.1 13.4l3.4.9-.9 3.4M19.9 10.6l-3.4-.9.9-3.4"/></svg>
+    </button>
     <button class="cbtn theme" type="button" aria-label="Switch dark mode on or off">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
@@ -115,6 +118,43 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
   }));
   document.addEventListener("click", e => { if(!e.target.closest(".corner-l")) shut(); });
   document.addEventListener("keydown", e => { if(e.key === "Escape") shut(); });
+}
+
+/* Winter snow: the snowflake button turns gently falling snow on or off (remembered between visits) */
+{
+  const btn = $(".snowbtn");
+  let canvas = null, flakes = [], raf = 0, last = 0;
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; canvas.getContext("2d").setTransform(d, 0, 0, d, 0, 0); };
+  const flake = top => ({x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight, r: 1 + Math.random() * 2.4,
+    vy: 25 + Math.random() * 45, sway: Math.random() * Math.PI * 2, swaySpeed: .5 + Math.random(), a: .55 + Math.random() * .45});
+  const draw = t => {
+    const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
+    const ctx = canvas.getContext("2d"), dark = document.documentElement.dataset.theme === "dark";
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    /* white flakes in dark mode; on the white page they're a soft blue-grey with a faint edge so they show */
+    ctx.fillStyle = dark ? "#fff" : "#c9d6e3";
+    for(const f of flakes){
+      f.y += f.vy * dt; f.sway += f.swaySpeed * dt; f.x += Math.sin(f.sway) * 12 * dt;
+      if(f.y > innerHeight + 10){ Object.assign(f, flake(true)); }
+      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  };
+  const set = on => {
+    btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on);
+    if(on && !canvas){
+      canvas = document.createElement("canvas"); canvas.className = "snow"; canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas); size(); addEventListener("resize", size);
+      const n = Math.round(Math.min(160, innerWidth * innerHeight / 9000));
+      flakes = Array.from({length: n}, () => flake(false));
+      last = performance.now(); raf = requestAnimationFrame(draw);
+    } else if(!on && canvas){
+      cancelAnimationFrame(raf); removeEventListener("resize", size); canvas.remove(); canvas = null;
+    }
+  };
+  let saved = null; try { saved = localStorage.getItem("snow"); } catch(e){}
+  set(saved === "on");
+  btn.addEventListener("click", () => { const on = !canvas; set(on); try { localStorage.setItem("snow", on ? "on" : "off"); } catch(e){} });
 }
 
 /* Light / dark mode: the button flips it and remembers the choice; until then the site follows the system setting */
