@@ -20,7 +20,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
 /* Corner buttons: frosted rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
-.corner{position:absolute;top:12px;z-index:31;display:flex;gap:8px}   /* fixed to the top of the page: they scroll away and don't come back down with the bar */
+.corner{position:absolute;top:12px;z-index:31;display:flex;gap:8px}   /* light/dark stays at the top of the page and scrolls away */
+.corner-l{position:fixed;transition:transform .3s ease}   /* music and links float with the bar: hide on scroll down, come back with it */
+.corner-l.hide{transform:translateY(calc(-100% - 24px))}
 .corner-l{left:12px}
 .corner-r{right:12px}
 .cbtn{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
@@ -224,9 +226,9 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .corner{gap:6px}
   .links{left:50px}
   header{width:calc(100% - 174px);margin-left:112px;margin-right:auto;padding:0 4px 0 14px}
-  /* once the corner buttons have scrolled off the top, the bar widens to the full width */
+  /* once the light/dark button has scrolled off the top, the bar widens to the right edge */
   header{transition:transform .3s ease,width .35s ease,margin-left .35s ease}
-  header.full{width:calc(100% - 24px);margin-left:12px}
+  header.full{width:calc(100% - 124px)}   /* the left buttons stay beside it */
   .name{font-size:16px}
   .burger span{width:20px}
   .burger span+span{margin-top:5px}

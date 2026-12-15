@@ -155,7 +155,8 @@ $("#siteHeader .burger").addEventListener("click", e => {
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
-      header.classList.toggle("full", y > 74);   /* phones: wide bar once the corner buttons are out of view (CSS only acts on it at phone sizes) */
+      header.classList.toggle("full", y > 74);   /* phones: bar reaches the right edge once the light/dark button is out of view (CSS only acts on it at phone sizes) */
+      $(".corner-l").classList.toggle("hide", header.classList.contains("hide") && !$(".corner-l .pop:not([hidden])"));   /* music and links buttons hide and return with the bar */
       ticking = false;
     });
   }, {passive:true});
