@@ -563,6 +563,14 @@ function initHome(){
       }), {threshold:.5});
       io.observe(p);
     } else p.classList.add("played");
+    /* Keep Sarah and the dog in the middle of the panel whatever the screen shape: the photos are square and
+       lined up with each other, and the pair sit about 60% of the way down them. */
+    const centre = () => {
+      const w = p.clientWidth, h = p.clientHeight;
+      const y = w > h ? Math.min(100, Math.max(0, (.6 * w - h / 2) / (w - h) * 100)) : 50;
+      p.querySelectorAll(".panel-img img").forEach(i => i.style.objectPosition = `50% ${y.toFixed(1)}%`);
+    };
+    centre(); addEventListener("resize", centre);
   }
 
   /* Cards fade and slide in once the spot where the card sits (not just the top of its panel) has scrolled into view,
