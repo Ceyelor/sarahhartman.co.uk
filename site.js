@@ -23,6 +23,10 @@ const ABOUT_PHOTO = "Photos/About/About Pic.jpg";
    YouTube thumbnail (Videography) or your About photo (About). */
 const HOME_PANELS = {photography:"", videography:"", about:""};
 
+/* The home page About panel: a white panel where these photos (2400px; a 1200px copy named "-1200" sits beside each)
+   stack onto each other as you scroll down, like a little flipbook. Leave the list empty to use the About photo instead. */
+const ABOUT_STACK = ["Photos/About/Stack/DSC02681.jpg", "Photos/About/Stack/DSC02685.jpg", "Photos/About/Stack/DSC02686.jpg"];
+
 /* A short silent clip that loops on the home page Videography panel (instead of a picture).
    mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", poster:"Videos/Home/montage-loop.jpg"};
@@ -545,6 +549,35 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
+  /* About panel as a scrolling photo stack: the panel is three screens tall and its inside stays pinned while you scroll
+     through it; each photo slides up from the bottom and lands exactly on the one before. */
+  if(ABOUT_STACK.length){
+    const p = $("#panel-about"), card = p.querySelector(".panel-text");
+    const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
+    p.classList.add("stack");
+    p.innerHTML = `<div class="stack-sticky"><div class="stack-imgs">${ABOUT_STACK.map((s, i) =>
+      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 220vw, min(64vh, 78vw)" alt="${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("")}</div></div>`;
+    /* Desktop: the card overlaps the bottom-right corner of the stack. Phones: it sits along the bottom of the screen like the other panels */
+    const phone = matchMedia("(max-width:560px)");
+    const place = () => p.querySelector(phone.matches ? ".stack-sticky" : ".stack-imgs").appendChild(card);
+    place(); phone.addEventListener("change", place);
+    const imgs = [...p.querySelectorAll(".stack-imgs img")].slice(1);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const update = () => {
+      const r = p.getBoundingClientRect(), span = r.height - innerHeight;
+      const prog = still ? 1 : Math.min(1, Math.max(0, -r.top / span));
+      imgs.forEach((im, i) => {
+        const t = Math.min(1, Math.max(0, prog * imgs.length * 1.15 - i));   /* each photo gets its own stretch of the scroll */
+        im.style.transform = `translateY(${(1 - ease(t)) * innerHeight}px)`;   /* starts just below the screen */
+      });
+      /* The card fades and slides in once the last photo has landed, and slides back out if you scroll back up through the stack */
+      if(prog >= .9) p.classList.add("in");
+      else if(prog < .75) p.classList.remove("in");
+    };
+    update(); addEventListener("scroll", update, {passive:true}); addEventListener("resize", update);
+  }
+
   /* Cards fade and slide in once the spot where the card sits (not just the top of its panel) has scrolled into view,
      and reset once it has left the screen so it plays again next time. An invisible marker covers the card's area,
      because the card itself is moved aside while hidden. */
@@ -555,7 +588,7 @@ function initHome(){
       if(e.isIntersecting && e.intersectionRatio >= .75) panel.classList.add("in");
       else if(!e.isIntersecting) panel.classList.remove("in");
     }), {threshold:[0, .75]});
-    const marks = [...document.querySelectorAll(".panel")].map(el => {
+    const marks = [...document.querySelectorAll(".panel:not(.stack)")].map(el => {
       const m = document.createElement("div");
       m.className = "card-mark"; m.setAttribute("aria-hidden", "true");
       el.appendChild(m); io.observe(m);

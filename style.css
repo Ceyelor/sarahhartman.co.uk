@@ -66,6 +66,8 @@ header:has(nav.tabs a:hover) nav.tabs a{color:var(--dim)}
 header:has(nav.tabs a:hover) nav.tabs a:hover{color:var(--fg)}
 
 main{padding:0 clamp(12px,3vw,40px);max-width:1600px;margin:0 auto;width:100%;flex:1 0 auto}
+/* Photography and Videography use nearly the full width: a slim 12px margin at the sides */
+body[data-page="photography"] main,body[data-page="videography"] main{padding:0 12px;max-width:none}
 /* Short pages: the footer sits at the bottom of the screen */
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 
@@ -95,7 +97,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
 
 /* Videography: list of panels */
-.videos{display:flex;flex-direction:column;gap:64px;max-width:1300px;margin:0 auto;padding-top:8px}
+.videos{display:flex;flex-direction:column;gap:64px;max-width:none;margin:0 auto;padding-top:8px}
 .vitem{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .vmedia{aspect-ratio:16/9;background:#000;overflow:hidden}
 .vmedia video,.vmedia iframe{display:block;border:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -130,6 +132,13 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
 #panel-about .panel-img img{object-position:50% 30%}
+/* About panel as a photo stack: white, three screens tall, with its inside pinned while you scroll through it.
+   The photos float in the middle with a soft shadow; each new one slides up from below and lands on the last. */
+.panel.stack{height:300vh;height:300svh;min-height:0;overflow:visible;background:var(--bg)}
+.panel.stack::after{display:none}
+.stack-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.stack-imgs{position:relative;width:min(64vh,78vw);width:min(64svh,78vw);aspect-ratio:1/1}
+.stack-imgs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;box-shadow:0 18px 50px rgba(0,0,0,.18);will-change:transform}
 /* A very subtle shadow fading out from the corner the info card sits in */
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
@@ -143,8 +152,26 @@ body[data-page="home"] .panels{margin-top:-90px}
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
 .panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px)}
-/* The cards simply sit in their corners: no fade or slide (her choice, Dec 15) */
+/* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
 .card-mark{position:absolute;left:0;right:0;bottom:0;pointer-events:none;visibility:hidden}
+.anim .panel-text{opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.anim .panel:nth-child(odd) .panel-text{transform:translateX(-48px)}
+.anim .panel:nth-child(even) .panel-text{transform:translateX(48px)}
+.anim .panel.in .panel-text{opacity:1;transform:none;transition-delay:.15s}
+@media (max-width:560px){.anim .panel:nth-child(n) .panel-text{transform:translateY(32px)}.anim .panel.in .panel-text{transform:none}}
+@media (prefers-reduced-motion:reduce){.anim .panel:nth-child(n) .panel-text{opacity:1;transform:none;transition:none}}
+/* About photo stack: the card sits inside the stack, overlapping its bottom-right corner, and fades and slides in from the right once the panel is pinned */
+.panel.stack:nth-child(n) .panel-text{left:auto;right:calc(-1 * clamp(24px,4vw,72px));bottom:calc(-1 * clamp(20px,3vw,44px))}
+.anim .panel.stack:nth-child(n) .panel-text{transform:translateX(48px)}
+.anim .panel.stack.in:nth-child(n) .panel-text{transform:none}
+@media (max-width:560px){
+  .panel.stack:nth-child(n) .panel-text{left:10px;right:10px;bottom:10px}   /* phones: the same slim card along the bottom as the other panels */
+  .stack-imgs{width:100%;height:100%;aspect-ratio:auto}   /* phones: the photos fill the whole panel, edge to edge like the others */
+  .stack-imgs img{box-shadow:none}
+  .anim .panel.stack:nth-child(n) .panel-text{transform:translateY(32px)}
+  .anim .panel.stack.in:nth-child(n) .panel-text{transform:none}
+}
+@media (prefers-reduced-motion:reduce){.anim .panel.stack:nth-child(n) .panel-text{opacity:1;transform:none;transition:none}}
 .panel-text h2{margin:0;font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .panel-text p{margin:4px 0 16px;font-size:15px;color:var(--soft)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:var(--btn);color:var(--btn-fg);font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
