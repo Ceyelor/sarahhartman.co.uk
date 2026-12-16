@@ -622,48 +622,83 @@ function initHome(){
     fit(); addEventListener("resize", fit);
   }
 
-  /* The panels sit side by side and you swipe between them. Little dots show which one you're on. */
+  /* The panels sit side by side and you swipe between them, round and round: after About comes Photography again
+     (and before Photography, About). To make that seamless the current panel is always kept in the middle of the row:
+     once the panels settle, the one at the far end is quietly moved round to the other side, out of sight.
+     Little dots show which one you're on. */
   {
-    const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];
-    row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map((p, i) =>
+    const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];   /* panels: in their proper order */
+    panels.forEach((p, i) => p.classList.toggle("right", i % 2 === 1));   /* cards alternate left, right, left whatever the order on screen */
+    const dom = () => [...row.children].filter(el => el.classList.contains("panel"));   /* panels: in their current order on screen */
+    const W = () => row.clientWidth || 1;
+    const at = () => Math.round(row.scrollLeft / W());
+    row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map(p =>
       `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
     const dots = [...document.querySelectorAll(".panel-dots button")];
-    dots.forEach((d, i) => d.addEventListener("click", () => row.scrollTo({left: panels[i].offsetLeft, behavior: "smooth"})));
-    /* The dark bar over the current dot. Between two panels its front edge runs ahead to the next dot during the
-       first half of the swipe (the two dots merge into one long bar) and its back edge follows in the second half. */
+    /* The dark bar over the current dot. Between two neighbouring panels its front edge runs ahead to the next dot during
+       the first half of the swipe (the two dots merge into one long bar) and its back edge follows in the second half.
+       Going round from the last panel to the first, it shrinks away on the last dot and grows back on the first. */
     const bar = document.createElement("span");
     bar.className = "dot-bar"; $(".panel-dots").appendChild(bar);
     const paint = () => {
-      const f = Math.max(0, Math.min(panels.length - 1, row.scrollLeft / (row.clientWidth || 1)));
-      const i = Math.min(Math.floor(f), panels.length - 2), q = f - i;
-      const cell = dots[0].offsetWidth, x0 = dots[0].offsetLeft + 2;   /* the bar sits 2px in from each side of its dot's cell */
-      const left = x0 + cell * (i + Math.max(0, 2 * q - 1)), right = x0 + cell * (i + Math.min(1, 2 * q)) + cell - 4;
-      bar.style.left = left + "px"; bar.style.width = (right - left) + "px";
-      dots.forEach((d, n) => { if(n === Math.round(f)) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+      const order = dom(), f = Math.max(0, Math.min(order.length - 1, row.scrollLeft / W()));
+      const k = Math.min(Math.floor(f), order.length - 2), q = f - k;
+      const a = panels.indexOf(order[k]), b = panels.indexOf(order[k + 1]);
+      const cell = dots[0].offsetWidth, x0 = dots[0].offsetLeft + 2, full = cell - 4;   /* the bar sits 2px in from each side of its dot's cell */
+      let left, width;
+      if(Math.abs(a - b) === 1){
+        const lo = Math.min(a, b), t = b > a ? q : 1 - q;
+        left = x0 + cell * (lo + Math.max(0, 2 * t - 1));
+        width = x0 + cell * (lo + Math.min(1, 2 * t)) + full - left;
+      } else {
+        const i = q < .5 ? a : b, s = q < .5 ? 1 - 2 * q : 2 * q - 1, w = Math.max(8, full * s);
+        left = x0 + cell * i + (full - w) / 2; width = w;
+        bar.style.opacity = Math.min(1, s * 2 + .2);
+      }
+      if(Math.abs(a - b) === 1) bar.style.opacity = 1;
+      bar.style.left = left + "px"; bar.style.width = width + "px";
+      const cur = panels.indexOf(order[Math.round(f)]);
+      dots.forEach((d, n) => { if(n === cur) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
     };
-    paint(); addEventListener("resize", paint);
-    let tick = 0;
-    row.addEventListener("scroll", () => { if(!tick) tick = requestAnimationFrame(() => {
-      tick = 0;
+    let drag = null, dragged = false;
+    /* Keep the current panel in the middle: move panels round from one end to the other (off screen) and shift the
+       scroll by the same amount, so nothing visibly moves */
+    const recentre = () => {
+      if(drag) return;
+      const k = at(), mid = Math.floor(dom().length / 2);
+      if(k === mid || Math.abs(row.scrollLeft - k * W()) > 2) return;   /* already centred, or still moving */
+      row.classList.add("looping");
+      for(let i = k; i > mid; i--){ row.appendChild(dom()[0]); row.scrollLeft -= W(); }
+      for(let i = k; i < mid; i++){ const o = dom(); row.insertBefore(o[o.length - 1], o[0]); row.scrollLeft += W(); }
+      requestAnimationFrame(() => row.classList.remove("looping"));
       paint();
-    }); }, {passive:true});
+    };
+    /* Start on Photography, with About waiting just before it */
+    { const o = dom(); row.insertBefore(o[o.length - 1], o[0]); row.scrollLeft = W(); }
+    paint();
+    addEventListener("resize", () => { row.scrollLeft = Math.floor(dom().length / 2) * W(); paint(); });
+    let tick = 0, idle = 0;
+    row.addEventListener("scroll", () => {
+      if(!tick) tick = requestAnimationFrame(() => { tick = 0; paint(); });
+      clearTimeout(idle); idle = setTimeout(recentre, 150);   /* once the panels have stopped moving */
+    }, {passive:true});
     let held = 0;
     const hold = () => { held = Date.now(); };
-    const at = () => Math.round(row.scrollLeft / (row.clientWidth || 1));
-    const go = n => { if(panels[n]){ hold(); row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"}); } };
+    const go = el => { if(el){ hold(); row.scrollTo({left: el.offsetLeft, behavior: "smooth"}); } };
+    const step = n => go(dom()[at() + n]);
+    dots.forEach((d, i) => d.addEventListener("click", () => go(panels[i])));
     /* Left and right arrow keys move between panels too */
     addEventListener("keydown", e => {
       if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
-      go(at() + (e.key === "ArrowRight" ? 1 : -1));
+      step(e.key === "ArrowRight" ? 1 : -1);
     });
-    /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser, so even a
-       short, light swipe is enough: the panels follow your finger or mouse, and on release go to the next or previous
-       panel if you moved about a fifth of the screen or flicked quickly, otherwise spring back. Up-and-down
-       swipes are still left to the browser to scroll the page. Snapping is switched off while dragging and back on
-       once the panels have settled. */
-    let drag = null, dragged = false;
+    /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser: the panels
+       follow your finger or mouse, and on release go to the next or previous panel if you moved about a fifth of the
+       screen or flicked quickly, otherwise spring back. Up-and-down swipes are still left to the browser to scroll the
+       page. Snapping is switched off while dragging and back on once the panels have settled. */
     row.addEventListener("pointerdown", e => {
       if(e.button !== 0 || e.target.closest(e.pointerType === "mouse" ? "a,button" : "button")) return;
+      recentre();
       drag = {x: e.clientX, last: e.clientX, left: row.scrollLeft, from: at(), id: e.pointerId, pts: [[e.clientX, performance.now()]]};
       dragged = false; hold();
     });
@@ -684,9 +719,9 @@ function initHome(){
       const x = e.type === "pointercancel" ? d.last : e.clientX, dx = x - d.x;
       /* How fast it was moving just before you let go (pixels per millisecond) */
       const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
-      const far = Math.abs(dx) > row.clientWidth * .2 || (Math.abs(v) > .45 && Math.abs(dx) > 30 && Math.sign(v) === Math.sign(dx));
-      const n = Math.max(0, Math.min(panels.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
-      row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
+      const far = Math.abs(dx) > W() * .2 || (Math.abs(v) > .45 && Math.abs(dx) > 30 && Math.sign(v) === Math.sign(dx));
+      const order = dom(), n = Math.max(0, Math.min(order.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
+      row.scrollTo({left: order[n].offsetLeft, behavior: "smooth"});
       let done = false;
       const settle = () => { if(done) return; done = true; row.classList.remove("dragging"); };
       row.addEventListener("scrollend", settle, {once:true});
@@ -695,7 +730,7 @@ function initHome(){
     addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
     /* A drag isn't a click: don't open anything when the mouse is let go after dragging */
     row.addEventListener("click", e => { if(dragged){ e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
-    /* They also move on to the next panel by themselves every 6 seconds (back to the first after the last).
+    /* They also move on to the next panel by themselves every 6 seconds, round and round.
        Touching or dragging them pauses that for a while, so it never fights your swipe. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
       let seen = true;
@@ -704,16 +739,11 @@ function initHome(){
       if("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.intersectionRatio > .6; }, {threshold:[0, .6, 1]}).observe(row);
       setInterval(() => {
         if(document.hidden || !seen || drag || Date.now() - held < 10000) return;
-        go((at() + 1) % panels.length); held = 0;
+        step(1); held = 0;
       }, 6000);
     }
   }
 
-  /* Phones: tapping anywhere on a panel opens it, not just the arrow */
-  document.querySelectorAll(".panel").forEach(el => el.addEventListener("click", e => {
-    const a = el.querySelector(".pill");
-    if(a && !e.target.closest("a") && matchMedia("(max-width:560px)").matches) location.href = a.href;
-  }));
 
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
