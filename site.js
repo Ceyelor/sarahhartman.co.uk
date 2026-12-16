@@ -584,11 +584,9 @@ function initHome(){
       `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 100vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
       `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
     if("IntersectionObserver" in window){
-      /* Phones (where you swipe between panels): it plays again every time you come back to the panel,
-         resetting once the panel is fully off screen. Bigger screens: once only. */
-      const again = () => matchMedia("(max-width:560px)").matches;
+      /* It plays again every time you come back to the panel, resetting once the panel is fully off screen. */
       const io = new IntersectionObserver(es => es.forEach(e => {
-        if(e.intersectionRatio >= .5){ p.classList.add("played"); if(!again()) io.disconnect(); }
+        if(e.intersectionRatio >= .5){ p.classList.add("played"); }
         else if(!e.isIntersecting) p.classList.remove("played");
       }), {threshold:[0, .5]});
       io.observe(p);
@@ -624,7 +622,7 @@ function initHome(){
     fit(); addEventListener("resize", fit);
   }
 
-  /* Phones: the panels sit side by side and you swipe between them. Little dots show which one you're on. */
+  /* The panels sit side by side and you swipe between them. Little dots show which one you're on. */
   {
     const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];
     row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map((p, i) =>
@@ -644,9 +642,15 @@ function initHome(){
       const hold = () => { held = Date.now(); };
       ["touchstart", "pointerdown", "wheel"].forEach(t => row.addEventListener(t, hold, {passive:true}));
       dots.forEach(d => d.addEventListener("click", hold));
+      /* Left and right arrow keys move between panels too */
+      addEventListener("keydown", e => {
+        if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
+        const n = Math.round(row.scrollLeft / (row.clientWidth || 1)) + (e.key === "ArrowRight" ? 1 : -1);
+        if(panels[n]){ hold(); row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"}); }
+      });
       if("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.intersectionRatio > .6; }, {threshold:[0, .6, 1]}).observe(row);
       setInterval(() => {
-        if(!matchMedia("(max-width:560px)").matches || document.hidden || !seen || Date.now() - held < 10000) return;
+        if(document.hidden || !seen || Date.now() - held < 10000) return;
         const n = (Math.round(row.scrollLeft / (row.clientWidth || 1)) + 1) % panels.length;
         row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
       }, 6000);

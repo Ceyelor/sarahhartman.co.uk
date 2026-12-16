@@ -120,7 +120,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .navopen .burger span:nth-child(2){opacity:0}
 .navopen .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 
-/* Home: three full-width panels (edge to edge, square corners) stacked touching each other, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded frosted card with its title, a line of info and an Explore button,
+/* Home: three full-width panels (edge to edge, square corners), each filling the screen, side by side (see below). Each has a rounded frosted card with its title, a line of info and an Explore button,
    in alternating bottom corners: left, right, left. Only the buttons are links. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
 /* Each panel is exactly one screen tall; the first starts at the very top, behind the floating bar (12px gap + 50px bar + 28px space below it) */
@@ -132,7 +132,7 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
 #panel-about .panel-img img{object-position:50% 72%} /* site.js fine-tunes this so Sarah and the dog sit in the middle */
-/* About panel photo stack: the photos fill the panel; each time the panel comes into view (phones; once on bigger screens), the next two
+/* About panel photo stack: the photos fill the panel; each time the panel comes into view, the next two
    pop in one after another like frames of a little flipbook */
 .panel.stack .panel-img img{transition:opacity .12s linear}
 .panel.stack .panel-img img+img{opacity:0}
@@ -145,6 +145,19 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
 .panel:nth-child(even)::after{background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
+/* Home panels sit side by side, each filling the screen; swipe (or scroll sideways) between them and they snap into place */
+.panels{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.panels::-webkit-scrollbar{display:none}
+.panel{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+/* Dots in a small frosted pill at the bottom middle: which panel you're on (click one to jump to it); the current one is a longer bar */
+body[data-page="home"] main{position:relative}
+.panel-dots{position:absolute;left:50%;bottom:clamp(16px,3vw,48px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:0 8px;height:30px;border-radius:15px;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 20px rgba(0,0,0,.12)}
+.panel-dots button{width:22px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;transition:width .3s}
+.panel-dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--fg);opacity:.3;transition:width .3s,opacity .3s}
+.panel-dots button:hover::before{opacity:.55}
+.panel-dots button.on{width:32px}
+.panel-dots button.on::before{width:22px;opacity:1}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
@@ -164,19 +177,9 @@ body[data-page="home"] .panels{margin-top:-90px}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
 @media (max-width:560px){
-  /* phones: each panel fills the screen, side by side; swipe left and right between them (they snap into place).
-     Slim one-row card (title and line, round arrow button), and the whole panel is tappable */
-  .panels{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .panels::-webkit-scrollbar{display:none}
-  .panel{flex:0 0 100%;min-height:0;height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;cursor:pointer}
-  /* Dots under the card, in a small frosted pill: which panel you're on (tap one to jump to it); the current one is a longer bar */
-  body[data-page="home"] main{position:relative}
-  .panel-dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:0 8px;height:30px;border-radius:15px;
-    background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 20px rgba(0,0,0,.12)}
-  .panel-dots button{width:22px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;transition:width .3s}
-  .panel-dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--fg);opacity:.3;transition:width .3s,opacity .3s}
-  .panel-dots button.on{width:32px}
-  .panel-dots button.on::before{width:22px;opacity:1}
+  /* phones: slim one-row card (title and line, round arrow button) with the dots under it, and the whole panel is tappable */
+  .panel{min-height:0;cursor:pointer}
+  .panel-dots{bottom:10px}
   .panel:nth-child(n) .panel-text{left:10px;right:10px;bottom:50px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 12px 12px 16px}
   .panel-text h2{font-size:20px;grid-column:1;grid-row:1}
   .panel-text p{grid-column:1;grid-row:2;margin:2px 0 0;font-size:13px}
