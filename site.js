@@ -658,7 +658,7 @@ function initHome(){
     });
     /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser, so even a
        short, light swipe is enough: the panels follow your finger or mouse, and on release go to the next or previous
-       panel if you moved a little way (about a tenth of the screen) or flicked, otherwise spring back. Up-and-down
+       panel if you moved about a fifth of the screen or flicked quickly, otherwise spring back. Up-and-down
        swipes are still left to the browser to scroll the page. Snapping is switched off while dragging and back on
        once the panels have settled. */
     let drag = null, dragged = false;
@@ -672,7 +672,7 @@ function initHome(){
       const dx = e.clientX - drag.x;
       drag.last = e.clientX;
       drag.pts.push([e.clientX, performance.now()]); if(drag.pts.length > 6) drag.pts.shift();
-      if(!dragged && Math.abs(dx) < 5) return;
+      if(!dragged && Math.abs(dx) < 10) return;
       if(!dragged){ dragged = true; row.classList.add("dragging"); }
       row.scrollLeft = drag.left - dx;
       hold();
@@ -684,7 +684,7 @@ function initHome(){
       const x = e.type === "pointercancel" ? d.last : e.clientX, dx = x - d.x;
       /* How fast it was moving just before you let go (pixels per millisecond) */
       const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
-      const far = Math.abs(dx) > row.clientWidth * .1 || (Math.abs(v) > .25 && Math.sign(v) === Math.sign(dx));
+      const far = Math.abs(dx) > row.clientWidth * .2 || (Math.abs(v) > .45 && Math.abs(dx) > 30 && Math.sign(v) === Math.sign(dx));
       const n = Math.max(0, Math.min(panels.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
       row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
       let done = false;
