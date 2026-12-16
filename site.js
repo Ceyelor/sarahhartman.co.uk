@@ -28,7 +28,7 @@ const HOME_PANELS = {photography:"", videography:"", about:""};
 const ABOUT_STACK = ["Photos/About/Stack/DSC02681.jpg", "Photos/About/Stack/DSC02685.jpg", "Photos/About/Stack/DSC02686.jpg"];
 
 /* A short silent clip that loops on the home page Videography panel (instead of a picture).
-   mp4 is needed; webm (smaller), phone (a narrow cut for phones held upright) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
+   mp4 is needed; webm (smaller), phone (a square cut for phones) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", phone:"Videos/Home/montage-loop-phone.mp4", poster:"Videos/Home/montage-loop.jpg"};
 
 /* Your Tidal playlist, played from the music button in the top left corner (the address from Tidal's embed code; "" hides the button). */
@@ -575,11 +575,8 @@ function initHome(){
     const p = $("#panel-about");
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
     p.classList.add("stack");
-    const phoneStack = matchMedia("(max-width:560px) and (orientation:portrait)").matches;
     p.querySelector(".panel-img").innerHTML = ABOUT_STACK.map((s, i) =>
-      (phoneStack
-        ? `<img src="${esc(url(encodeURI(s.replace(/(\.[a-z]+)$/i, "-phone$1"))))}" alt=`   /* phones: a tall slice of the middle, as sharp but much lighter */
-        : `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="100vw" alt=`) +
+      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 100vw" alt=`   /* phones (square panel): the 1200px copy is sharp enough */ +
       `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
     if("IntersectionObserver" in window){
       const io = new IntersectionObserver(es => es.forEach(e => {
@@ -678,8 +675,8 @@ function initHome(){
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
     v.preload = "auto"; if(poster) v.poster = poster;
     /* mp4 first: phones decode it in hardware (Safari would otherwise pick the webm and decode it the slow way).
-       Phones held upright get a narrower cut of the clip: only the middle shows there anyway. */
-    const phoneClip = HOME_VIDEO.phone && matchMedia("(max-width:560px) and (orientation:portrait)").matches;
+       Phones get a square cut of the clip to match their square panel. */
+    const phoneClip = HOME_VIDEO.phone && matchMedia("(max-width:560px)").matches;
     v.innerHTML = `<source src="${esc(url(encodeURI(phoneClip ? HOME_VIDEO.phone : HOME_VIDEO.mp4)))}" type="video/mp4">` +
                   (HOME_VIDEO.webm && !phoneClip ? `<source src="${esc(url(encodeURI(HOME_VIDEO.webm)))}" type="video/webm">` : "");
     /* Keep the picture underneath until the clip is actually playing, so a blocked or failed video still shows something */
