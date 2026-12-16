@@ -242,10 +242,11 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 @media (max-width:560px){
   header{padding:0 6px 0 18px}
   .burger{display:block;padding:10px 8px}
-  header{width:calc(100% - 24px)}   /* full width: nothing beside it on phones */
+  header{width:calc(100% - 24px);height:64px;padding:0 10px 0 20px}   /* full width: nothing beside it on phones; 64px tall, the same as the home page cards */
+  body[data-page="home"] .panels{margin-top:-104px}   /* 12px gap + 64px bar + 28px space below it */
   /* Phones: the corner buttons move into the menu (a row of icons under the links); their boxes open under the bar */
   .corner .cbtn{display:none}
-  .corner-l{right:12px;height:50px;pointer-events:none}
+  .corner-l{right:12px;height:64px;pointer-events:none}
   .corner-l .pop{pointer-events:auto;left:0}
   .playlist{width:100%}
   .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}

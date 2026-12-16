@@ -128,9 +128,11 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
 {
   const btn = $(".snowbtn");
   let canvas = null, flakes = [], raf = 0, last = 0;
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; canvas.getContext("2d").setTransform(d, 0, 0, d, 0, 0); };
+  /* Phones draw at normal resolution (the flakes are soft dots, so sharper pixels aren't worth the extra work) */
+  const phone = matchMedia("(max-width:560px), (pointer:coarse)").matches;
+  const size = () => { const d = phone ? 1 : Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; canvas.getContext("2d").setTransform(d, 0, 0, d, 0, 0); };
   const flake = top => ({x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight, r: 1 + Math.random() * 2.4,
-    vy: 25 + Math.random() * 45, sway: Math.random() * Math.PI * 2, swaySpeed: .5 + Math.random(), a: .55 + Math.random() * .45});
+    vy: 25 + Math.random() * 45, sway: Math.random() * Math.PI * 2, swaySpeed: .5 + Math.random(), a: [.55, .75, .95][Math.floor(Math.random() * 3)]});   /* three brightness levels, so all flakes draw in three batches */
   const draw = t => {
     const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
     const ctx = canvas.getContext("2d"), dark = document.documentElement.dataset.theme === "dark";
@@ -140,7 +142,11 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
     for(const f of flakes){
       f.y += f.vy * dt; f.sway += f.swaySpeed * dt; f.x += Math.sin(f.sway) * 12 * dt;
       if(f.y > innerHeight + 10){ Object.assign(f, flake(true)); }
-      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    for(const a of [.55, .75, .95]){
+      ctx.globalAlpha = a; ctx.beginPath();
+      for(const f of flakes) if(f.a === a){ ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); }
+      ctx.fill();
     }
     raf = requestAnimationFrame(draw);
   };
