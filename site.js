@@ -629,14 +629,17 @@ function initHome(){
       `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
     const dots = [...document.querySelectorAll(".panel-dots button")];
     dots.forEach((d, i) => d.addEventListener("click", () => row.scrollTo({left: panels[i].offsetLeft, behavior: "smooth"})));
-    /* Each dot gets how far its panel is into view (0 to 1), so the long bar slides smoothly from dot to dot as you swipe */
+    /* The dark bar over the current dot. Between two panels its front edge runs ahead to the next dot during the
+       first half of the swipe (the two dots merge into one long bar) and its back edge follows in the second half. */
+    const bar = document.createElement("span");
+    bar.className = "dot-bar"; $(".panel-dots").appendChild(bar);
     const paint = () => {
-      const f = row.scrollLeft / (row.clientWidth || 1);
-      dots.forEach((d, i) => {
-        const t = Math.max(0, 1 - Math.abs(f - i));
-        d.style.setProperty("--t", t.toFixed(3));
-        if(t > .5) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
-      });
+      const f = Math.max(0, Math.min(panels.length - 1, row.scrollLeft / (row.clientWidth || 1)));
+      const i = Math.min(Math.floor(f), panels.length - 2), q = f - i;
+      const cell = dots[0].offsetWidth, x0 = dots[0].offsetLeft + 2;   /* the bar sits 2px in from each side of its dot's cell */
+      const left = x0 + cell * (i + Math.max(0, 2 * q - 1)), right = x0 + cell * (i + Math.min(1, 2 * q)) + cell - 4;
+      bar.style.left = left + "px"; bar.style.width = (right - left) + "px";
+      dots.forEach((d, n) => { if(n === Math.round(f)) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
     };
     paint(); addEventListener("resize", paint);
     let tick = 0;
