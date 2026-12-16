@@ -628,7 +628,7 @@ function initHome(){
      Little dots show which one you're on. */
   {
     const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];   /* panels: in their proper order */
-    panels.forEach((p, i) => p.classList.toggle("right", i % 2 === 1));   /* cards alternate left, right, left whatever the order on screen */
+    panels.forEach((p, i) => p.classList.toggle("card-right", i % 2 === 1));   /* cards alternate left, right, left whatever the order on screen */
     const dom = () => [...row.children].filter(el => el.classList.contains("panel"));   /* panels: in their current order on screen */
     const W = () => row.clientWidth || 1;
     const at = () => Math.round(row.scrollLeft / W());
