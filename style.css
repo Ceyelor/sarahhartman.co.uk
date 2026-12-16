@@ -153,11 +153,10 @@ body[data-page="home"] .panels{margin-top:-90px}
 body[data-page="home"] main{position:relative}
 .panel-dots{position:absolute;left:50%;bottom:clamp(16px,3vw,48px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:0 8px;height:30px;border-radius:6px;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 20px rgba(0,0,0,.12)}
-.panel-dots button{width:22px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;transition:width .3s}
-.panel-dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--fg);opacity:.3;transition:width .3s,opacity .3s}
-.panel-dots button:hover::before{opacity:.55}
-.panel-dots button.on{width:32px}
-.panel-dots button.on::before{width:22px;opacity:1}
+/* --t runs from 0 to 1 as its panel slides into place (site.js sets it while scrolling), so the bar grows and shrinks smoothly between dots with the swipe */
+.panel-dots button{--t:0;width:calc(22px + 10px * var(--t));height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.panel-dots button::before{content:"";width:calc(8px + 14px * var(--t));height:8px;border-radius:4px;background:var(--fg);opacity:calc(.3 + .7 * var(--t))}
+.panel-dots button:hover::before{opacity:calc(.55 + .45 * var(--t))}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}

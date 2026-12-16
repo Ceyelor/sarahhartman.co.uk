@@ -626,14 +626,23 @@ function initHome(){
   {
     const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];
     row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map((p, i) =>
-      `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"${i ? "" : ` class="on"`}></button>`).join("")}</div>`);
+      `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
     const dots = [...document.querySelectorAll(".panel-dots button")];
     dots.forEach((d, i) => d.addEventListener("click", () => row.scrollTo({left: panels[i].offsetLeft, behavior: "smooth"})));
+    /* Each dot gets how far its panel is into view (0 to 1), so the long bar slides smoothly from dot to dot as you swipe */
+    const paint = () => {
+      const f = row.scrollLeft / (row.clientWidth || 1);
+      dots.forEach((d, i) => {
+        const t = Math.max(0, 1 - Math.abs(f - i));
+        d.style.setProperty("--t", t.toFixed(3));
+        if(t > .5) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+      });
+    };
+    paint(); addEventListener("resize", paint);
     let tick = 0;
     row.addEventListener("scroll", () => { if(!tick) tick = requestAnimationFrame(() => {
       tick = 0;
-      const n = Math.round(row.scrollLeft / (row.clientWidth || 1));
-      dots.forEach((d, i) => d.classList.toggle("on", i === n));
+      paint();
     }); }, {passive:true});
     /* They also move on to the next panel by themselves every 6 seconds (back to the first after the last).
        Touching them pauses that for a while, so it never fights your swipe. */
