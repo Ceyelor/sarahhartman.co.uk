@@ -232,7 +232,8 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
     else { header.classList.add("navopen"); burger.setAttribute("aria-expanded", true); }
   });
   /* Tap anywhere outside the menu: close it (and whatever box was open in it) */
-  document.addEventListener("click", e => { if(header.classList.contains("navopen") && !e.target.closest("#siteHeader")) closeMenu(); });
+  /* (The snow and light/dark icons work by clicking their hidden corner button, so a click on a corner button doesn't count as outside.) */
+  document.addEventListener("click", e => { if(header.classList.contains("navopen") && !e.target.closest("#siteHeader, .corner")) closeMenu(); });
 }
 
 /* Hide the header while scrolling down, show it again as soon as you scroll up. */
