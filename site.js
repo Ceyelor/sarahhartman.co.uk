@@ -187,48 +187,53 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
 })();
 
 /* Phones: the corner buttons are hidden and the same four appear as a row of icons at the bottom of the menu.
-   Each one just presses its corner button (the playlist box then opens under the bar); the links button instead
-   shows the social links inside the menu, under the icons. */
+   Snow and light/dark just press their corner button. Music and links open their box inside the menu, under the
+   icons (one at a time), and the menu stays open. Tapping anywhere outside the menu closes it and its box. */
 {
   const tools = document.createElement("div");
   tools.className = "menu-tools";
-  const menuLinks = document.createElement("div");
-  menuLinks.className = "menu-links"; menuLinks.hidden = true; menuLinks.innerHTML = socialLinks;
+  const header = $("#siteHeader"), burger = $("#siteHeader .burger");
+  const boxes = [];   /* [button, box] pairs for music and links */
+  const closeBoxes = () => boxes.forEach(([b, box]) => { box.hidden = true; b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); });
+  const closeMenu = () => { header.classList.remove("navopen"); burger.setAttribute("aria-expanded", false); closeBoxes(); };
   document.querySelectorAll(".corner .cbtn").forEach(real => {
     const b = document.createElement("button");
     b.type = "button"; b.innerHTML = real.innerHTML; b.setAttribute("aria-label", real.getAttribute("aria-label"));
     if(real.classList.contains("theme")) b.classList.add("theme");
-    const sync = () => b.classList.toggle("on", real.classList.contains("on"));
-    if(real.getAttribute("aria-controls") === "sociallinks"){
-      /* the links button opens the social links right under the icons, inside the menu, which stays open */
+    const which = real.getAttribute("aria-controls");
+    if(which){
+      const box = document.createElement("div");
+      box.className = "menu-box menu-" + (which === "sociallinks" ? "links" : "player"); box.hidden = true;
+      if(which === "sociallinks") box.innerHTML = socialLinks;
+      boxes.push([b, box]);
       b.setAttribute("aria-expanded", "false");
       b.addEventListener("click", e => {
         e.stopPropagation();
-        const open = menuLinks.hidden;
-        menuLinks.hidden = !open; b.classList.toggle("on", open); b.setAttribute("aria-expanded", open);
+        const open = box.hidden;
+        closeBoxes();
+        if(open){
+          if(which === "playlist" && !box.innerHTML) box.innerHTML = `<iframe src="${esc(TIDAL_PLAYLIST)}" allow="encrypted-media; fullscreen; clipboard-write https://embed.tidal.com; web-share" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title="Tidal playlist"></iframe>`;
+          box.hidden = false; b.classList.add("on"); b.setAttribute("aria-expanded", "true");
+        }
       });
       tools.appendChild(b);
       return;
     }
-    b.addEventListener("click", e => {
-      e.stopPropagation();
-      real.click(); sync();
-      if(real.hasAttribute("aria-controls")){   /* playlist or links: close the menu so the box shows */
-        $("#siteHeader").classList.remove("navopen"); $("#siteHeader .burger").setAttribute("aria-expanded", false);
-      }
-    });
+    const sync = () => b.classList.toggle("on", real.classList.contains("on"));
+    b.addEventListener("click", e => { e.stopPropagation(); real.click(); sync(); });
     new MutationObserver(sync).observe(real, {attributes:true, attributeFilter:["class"]});
     sync();
     tools.appendChild(b);
   });
-  $("#siteNav").append(tools, menuLinks);
+  $("#siteNav").append(tools, ...boxes.map(([, box]) => box));
+  /* The three-line button opens and closes the menu */
+  burger.addEventListener("click", () => {
+    if(header.classList.contains("navopen")) closeMenu();
+    else { header.classList.add("navopen"); burger.setAttribute("aria-expanded", true); }
+  });
+  /* Tap anywhere outside the menu: close it (and whatever box was open in it) */
+  document.addEventListener("click", e => { if(header.classList.contains("navopen") && !e.target.closest("#siteHeader")) closeMenu(); });
 }
-
-/* Mobile: the three-line button opens and closes the menu */
-$("#siteHeader .burger").addEventListener("click", e => {
-  const open = $("#siteHeader").classList.toggle("navopen");
-  e.currentTarget.setAttribute("aria-expanded", open);
-});
 
 /* Hide the header while scrolling down, show it again as soon as you scroll up. */
 {
