@@ -574,8 +574,8 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
 
-  /* About panel photo stack: the photos fill the panel like the other panels' pictures. The first time at least
-     half the panel is on screen they slide up one after another; after that it stays on the last photo until a reload. */
+  /* About panel photo stack: the photos fill the panel like the other panels' pictures. When at least half the
+     panel is on screen the next two pop in one after another. */
   if(ABOUT_STACK.length){
     const p = $("#panel-about");
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
@@ -584,9 +584,11 @@ function initHome(){
       `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 100vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
       `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
     if("IntersectionObserver" in window){
+      /* It plays again every time you come back to the panel, resetting once the panel is fully off screen. */
       const io = new IntersectionObserver(es => es.forEach(e => {
-        if(e.isIntersecting){ p.classList.add("played"); io.disconnect(); }
-      }), {threshold:.5});
+        if(e.intersectionRatio >= .5){ p.classList.add("played"); }
+        else if(!e.isIntersecting) p.classList.remove("played");
+      }), {threshold:[0, .5]});
       io.observe(p);
     } else p.classList.add("played");
     /* Keep Sarah and the dog in the middle of the panel whatever the screen shape: the photos are square and
@@ -618,6 +620,53 @@ function initHome(){
     /* Size each marker to run from the top of its card to the bottom of the panel (offsetTop ignores the slide) */
     const fit = () => marks.forEach(m => { const c = m.parentNode.querySelector(".panel-text"); m.style.height = (m.parentNode.clientHeight - c.offsetTop) + "px"; });
     fit(); addEventListener("resize", fit);
+  }
+
+  /* The panels sit side by side and you swipe between them. Little dots show which one you're on. */
+  {
+    const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];
+    row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map((p, i) =>
+      `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
+    const dots = [...document.querySelectorAll(".panel-dots button")];
+    dots.forEach((d, i) => d.addEventListener("click", () => row.scrollTo({left: panels[i].offsetLeft, behavior: "smooth"})));
+    /* The dark bar over the current dot. Between two panels its front edge runs ahead to the next dot during the
+       first half of the swipe (the two dots merge into one long bar) and its back edge follows in the second half. */
+    const bar = document.createElement("span");
+    bar.className = "dot-bar"; $(".panel-dots").appendChild(bar);
+    const paint = () => {
+      const f = Math.max(0, Math.min(panels.length - 1, row.scrollLeft / (row.clientWidth || 1)));
+      const i = Math.min(Math.floor(f), panels.length - 2), q = f - i;
+      const cell = dots[0].offsetWidth, x0 = dots[0].offsetLeft + 2;   /* the bar sits 2px in from each side of its dot's cell */
+      const left = x0 + cell * (i + Math.max(0, 2 * q - 1)), right = x0 + cell * (i + Math.min(1, 2 * q)) + cell - 4;
+      bar.style.left = left + "px"; bar.style.width = (right - left) + "px";
+      dots.forEach((d, n) => { if(n === Math.round(f)) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+    };
+    paint(); addEventListener("resize", paint);
+    let tick = 0;
+    row.addEventListener("scroll", () => { if(!tick) tick = requestAnimationFrame(() => {
+      tick = 0;
+      paint();
+    }); }, {passive:true});
+    /* They also move on to the next panel by themselves every 6 seconds (back to the first after the last).
+       Touching them pauses that for a while, so it never fights your swipe. */
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+      let held = 0, seen = true;
+      const hold = () => { held = Date.now(); };
+      ["touchstart", "pointerdown", "wheel"].forEach(t => row.addEventListener(t, hold, {passive:true}));
+      dots.forEach(d => d.addEventListener("click", hold));
+      /* Left and right arrow keys move between panels too */
+      addEventListener("keydown", e => {
+        if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
+        const n = Math.round(row.scrollLeft / (row.clientWidth || 1)) + (e.key === "ArrowRight" ? 1 : -1);
+        if(panels[n]){ hold(); row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"}); }
+      });
+      if("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.intersectionRatio > .6; }, {threshold:[0, .6, 1]}).observe(row);
+      setInterval(() => {
+        if(document.hidden || !seen || Date.now() - held < 10000) return;
+        const n = (Math.round(row.scrollLeft / (row.clientWidth || 1)) + 1) % panels.length;
+        row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
+      }, 6000);
+    }
   }
 
   /* Phones: tapping anywhere on a panel opens it, not just the arrow */
@@ -680,7 +729,7 @@ function initHome(){
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
     v.preload = "auto"; if(poster) v.poster = poster;
     /* mp4 first: phones decode it in hardware (Safari would otherwise pick the webm and decode it the slow way).
-       Phones get a 3:4 cut of the clip to match their 3:4 panel. */
+       Phones get a portrait (3:4) cut of the clip to suit their tall panel. */
     const phoneClip = HOME_VIDEO.phone && matchMedia("(max-width:560px)").matches;
     v.innerHTML = `<source src="${esc(url(encodeURI(phoneClip ? HOME_VIDEO.phone : HOME_VIDEO.mp4)))}" type="video/mp4">` +
                   (HOME_VIDEO.webm && !phoneClip ? `<source src="${esc(url(encodeURI(HOME_VIDEO.webm)))}" type="video/webm">` : "");
