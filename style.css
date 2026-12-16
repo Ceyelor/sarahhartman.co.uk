@@ -100,7 +100,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
 
 /* Videography: one video per row in a centred column, newest first, each with a frosted title card joined underneath */
-.videos{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);max-width:960px;margin:0 auto;padding-top:8px}
+.videos{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);max-width:960px;margin:0 auto;padding:8px 0 clamp(40px,6vw,72px)}   /* extra room between the last video and the footer */
 .vitem{display:flex;flex-direction:column;gap:0;border-radius:0 0 12px 12px;   /* the title card is joined to the bottom of the video, */
   box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}   /* and one shadow wraps both */
 .vmedia{aspect-ratio:16/9;background:#000;overflow:hidden}
