@@ -630,10 +630,6 @@ function initHome(){
     row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map((p, i) =>
       `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"${i ? "" : ` class="on"`}></button>`).join("")}</div>`);
     const dots = [...document.querySelectorAll(".panel-dots button")];
-    /* Keep the dots just above the tallest card (the About line wraps onto two lines on narrow phones) */
-    const box = $(".panel-dots");
-    const lift = () => { const h = Math.max(...panels.map(p => p.querySelector(".panel-text").offsetHeight)); box.style.bottom = (h + 18) + "px"; };
-    lift(); addEventListener("resize", lift); document.fonts && document.fonts.ready.then(lift);
     dots.forEach((d, i) => d.addEventListener("click", () => row.scrollTo({left: panels[i].offsetLeft, behavior: "smooth"})));
     let tick = 0;
     row.addEventListener("scroll", () => { if(!tick) tick = requestAnimationFrame(() => {
