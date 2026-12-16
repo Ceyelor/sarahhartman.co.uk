@@ -86,8 +86,13 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:6px;font-size:15px;color:var(--soft);transition:background .2s,color .2s}
 .switch a:hover{color:var(--fg);background:var(--hover)}
 .switch a.on{background:var(--btn);color:var(--btn-fg)}
-.photos{transition:opacity .25s ease}
+.photos{transition:opacity .25s ease,transform .25s ease}
 .photos.fading{opacity:0}
+/* After a swipe the photos also slide a little the way your finger went, then the other set slides in from the other side */
+.photos.fading.go-left{transform:translateX(-40px)}
+.photos.fading.go-right{transform:translateX(40px)}
+.photos.enter-left{transform:translateX(40px);transition:none}
+.photos.enter-right{transform:translateX(-40px);transition:none}
 .photo{display:block;width:100%;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
 .photo img{display:block;width:100%;height:100%;object-fit:cover}
 .photo .ph{display:block;width:100%;height:100%}

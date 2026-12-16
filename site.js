@@ -492,16 +492,39 @@ function initGallery(){
       if(on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const grid = $("#photoGrid");
-    const swap = () => { PHOTOS = DATA[set] || []; renderPhotos(); grid.classList.remove("fading"); };
-    if(animate && grid.innerHTML){ grid.classList.add("fading"); setTimeout(swap, 250); }
+    const dir = animate === "left" || animate === "right" ? animate : "";
+    const swap = () => {
+      PHOTOS = DATA[set] || []; renderPhotos();
+      grid.classList.remove("go-left", "go-right");
+      if(dir){ grid.classList.add("enter-" + dir); grid.offsetWidth; grid.classList.remove("enter-" + dir); }   /* start the new set off to the other side, then slide it in */
+      grid.classList.remove("fading");
+    };
+    if(animate && grid.innerHTML){ grid.classList.add("fading"); if(dir) grid.classList.add("go-" + dir); setTimeout(swap, 250); }
     else swap();
   }
-  document.querySelectorAll(".switch a").forEach(a => a.addEventListener("click", e => {
-    e.preventDefault();
-    const set = a.dataset.set;
+  function pickSet(set, animate){
     if(set === setFromHash() && $("#photoGrid").innerHTML) return;
     history.replaceState(null, "", set === "film" ? "#film" : location.pathname);
-    showSet(set, true);
+    showSet(set, animate);
+  }
+  /* Phones only: swipe sideways on the page to switch: swipe left for 35mm Film, right for Digital.
+     Only a clear sideways swipe counts, so scrolling up and down through the photos never switches by accident. */
+  let tx0 = 0, ty0 = 0, tt0 = 0, sideSwipe = false;
+  $("main").addEventListener("touchstart", e => {
+    sideSwipe = e.touches.length === 1 && cur < 0 && matchMedia("(max-width:560px)").matches && !e.target.closest(".viewer");
+    if(sideSwipe){ tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; tt0 = Date.now(); }
+  }, {passive:true});
+  $("main").addEventListener("touchend", e => {
+    if(!sideSwipe) return;
+    sideSwipe = false;
+    const t = e.changedTouches[0], dx = t.clientX - tx0, dy = t.clientY - ty0;
+    if(Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - tt0 > 800) return;
+    const set = dx < 0 ? "film" : "digital";
+    if(set !== setFromHash()) pickSet(set, dx < 0 ? "left" : "right");
+  }, {passive:true});
+  document.querySelectorAll(".switch a").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    pickSet(a.dataset.set, true);
   }));
   /* Back/forward or a #film link while already on this page */
   addEventListener("hashchange", () => showSet(setFromHash(), true));
