@@ -149,6 +149,10 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panels{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .panels::-webkit-scrollbar{display:none}
 .panel{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+/* Mouse: drag the panels sideways (site.js); a grab hand shows you can, and pictures can't be picked up while dragging */
+@media (pointer:fine){.panels{cursor:grab}.panels .panel-text{cursor:auto}}
+.panels.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
+.panels img,.panels video{-webkit-user-drag:none;user-select:none}
 /* Dots in a small frosted rounded-square box (6px corners, like the other buttons) at the bottom middle: which panel you're on (click one to jump to it); the current one is a longer bar */
 body[data-page="home"] main{position:relative}
 .panel-dots{position:absolute;left:50%;bottom:clamp(16px,3vw,48px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:0 8px;height:30px;border-radius:6px;
