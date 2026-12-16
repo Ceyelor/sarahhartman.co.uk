@@ -28,8 +28,8 @@ const HOME_PANELS = {photography:"", videography:"", about:""};
 const ABOUT_STACK = ["Photos/About/Stack/DSC02681.jpg", "Photos/About/Stack/DSC02685.jpg", "Photos/About/Stack/DSC02686.jpg"];
 
 /* A short silent clip that loops on the home page Videography panel (instead of a picture).
-   mp4 is needed; webm (smaller) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
-const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", poster:"Videos/Home/montage-loop.jpg"};
+   mp4 is needed; webm (smaller), phone (a narrow cut for phones held upright) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
+const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", phone:"Videos/Home/montage-loop-phone.mp4", poster:"Videos/Home/montage-loop.jpg"};
 
 /* Your Tidal playlist, played from the music button in the top left corner (the address from Tidal's embed code; "" hides the button). */
 const TIDAL_PLAYLIST = "https://embed.tidal.com/playlists/2f291b97-1e67-47ef-9314-73d0214b318a";
@@ -561,8 +561,12 @@ function initHome(){
     const p = $("#panel-about");
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
     p.classList.add("stack");
+    const phoneStack = matchMedia("(max-width:560px) and (orientation:portrait)").matches;
     p.querySelector(".panel-img").innerHTML = ABOUT_STACK.map((s, i) =>
-      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 220vw, 100vw" alt="${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
+      (phoneStack
+        ? `<img src="${esc(url(encodeURI(s.replace(/(\.[a-z]+)$/i, "-phone$1"))))}" alt=`   /* phones: a tall slice of the middle, as sharp but much lighter */
+        : `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="100vw" alt=`) +
+      `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
     if("IntersectionObserver" in window){
       const io = new IntersectionObserver(es => es.forEach(e => {
         if(e.isIntersecting){ p.classList.add("played"); io.disconnect(); }
@@ -613,7 +617,7 @@ function initHome(){
       /* Landscape photos only: portrait and square ones crop badly in the wide panel */
       const box = $("#panel-photography .panel-img");
       const panel = box.getBoundingClientRect();
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, matchMedia("(max-width:560px)").matches ? 1.5 : 2);   /* phones: the lighter 2000px copies are plenty */
       /* How many of the photo's own pixels land on each pixel of the panel once it fills it */
       const sharpness = p => {
         const w = p.w || p.largeW || 2000, h = p.h || w / (p.ratio || 1.5);
@@ -637,9 +641,11 @@ function initHome(){
       load(slides[1]);
       slides[0].classList.add("on");
       if(slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      let n = 0;
+      let n = 0, seen = true;
+      /* Only change photo while the panel is on screen (no decoding big photos while you're looking elsewhere) */
+      if("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(box);
       setInterval(() => {
-        if(document.hidden) return;
+        if(document.hidden || !seen) return;
         const next = slides[(n + 1) % slides.length];
         if(!next.complete || !next.naturalWidth) return;   /* wait until the next photo has loaded */
         slides[n].classList.remove("on");
@@ -657,8 +663,11 @@ function initHome(){
     v.muted = v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
     v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
     v.preload = "auto"; if(poster) v.poster = poster;
-    v.innerHTML = (HOME_VIDEO.webm ? `<source src="${esc(url(encodeURI(HOME_VIDEO.webm)))}" type="video/webm">` : "") +
-                  `<source src="${esc(url(encodeURI(HOME_VIDEO.mp4)))}" type="video/mp4">`;
+    /* mp4 first: phones decode it in hardware (Safari would otherwise pick the webm and decode it the slow way).
+       Phones held upright get a narrower cut of the clip: only the middle shows there anyway. */
+    const phoneClip = HOME_VIDEO.phone && matchMedia("(max-width:560px) and (orientation:portrait)").matches;
+    v.innerHTML = `<source src="${esc(url(encodeURI(phoneClip ? HOME_VIDEO.phone : HOME_VIDEO.mp4)))}" type="video/mp4">` +
+                  (HOME_VIDEO.webm && !phoneClip ? `<source src="${esc(url(encodeURI(HOME_VIDEO.webm)))}" type="video/webm">` : "");
     /* Keep the picture underneath until the clip is actually playing, so a blocked or failed video still shows something */
     v.addEventListener("playing", () => v.classList.add("on"), {once:true});
     box.style.background = "";
