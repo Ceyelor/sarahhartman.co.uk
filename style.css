@@ -149,6 +149,8 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panels{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .panels::-webkit-scrollbar{display:none}
 .panel{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+/* Home page: no pull-to-refresh (Android Chrome), so a slightly downward swipe between panels at the top of the page doesn't reload it */
+html:has(body[data-page="home"]){overscroll-behavior-y:none}
 /* Mouse: drag the panels sideways (site.js); a grab hand shows you can, and pictures can't be picked up while dragging */
 @media (pointer:fine){.panels{cursor:grab}.panels .panel-text{cursor:auto}}
 .panels.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}
