@@ -647,24 +647,58 @@ function initHome(){
       tick = 0;
       paint();
     }); }, {passive:true});
+    let held = 0;
+    const hold = () => { held = Date.now(); };
+    const at = () => Math.round(row.scrollLeft / (row.clientWidth || 1));
+    const go = n => { if(panels[n]){ hold(); row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"}); } };
+    /* Left and right arrow keys move between panels too */
+    addEventListener("keydown", e => {
+      if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
+      go(at() + (e.key === "ArrowRight" ? 1 : -1));
+    });
+    /* With a mouse you can drag the panels sideways like a swipe: they follow the mouse, and on release go to the
+       next or previous panel if you dragged far enough (or flicked), otherwise spring back. Snapping is switched off
+       while dragging so the panels can move freely, and back on once they have settled. */
+    let drag = null, dragged = false;
+    row.addEventListener("pointerdown", e => {
+      if(e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("a,button")) return;
+      drag = {x: e.clientX, left: row.scrollLeft, from: at(), t: performance.now(), id: e.pointerId};
+      dragged = false; hold();
+    });
+    addEventListener("pointermove", e => {
+      if(!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if(!dragged && Math.abs(dx) < 5) return;
+      if(!dragged){ dragged = true; row.classList.add("dragging"); }
+      row.scrollLeft = drag.left - dx;
+      hold();
+    });
+    const drop = e => {
+      if(!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, v = dx / Math.max(1, performance.now() - drag.t), d = drag;
+      drag = null;
+      if(!dragged) return;
+      const far = Math.abs(dx) > row.clientWidth * .15 || Math.abs(v) > .5;
+      const n = Math.max(0, Math.min(panels.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
+      row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
+      let done = false;
+      const settle = () => { if(done) return; done = true; row.classList.remove("dragging"); };
+      row.addEventListener("scrollend", settle, {once:true});
+      setTimeout(settle, 800);
+    };
+    addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+    /* A drag isn't a click: don't open anything when the mouse is let go after dragging */
+    row.addEventListener("click", e => { if(dragged){ e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     /* They also move on to the next panel by themselves every 6 seconds (back to the first after the last).
-       Touching them pauses that for a while, so it never fights your swipe. */
+       Touching or dragging them pauses that for a while, so it never fights your swipe. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      let held = 0, seen = true;
-      const hold = () => { held = Date.now(); };
-      ["touchstart", "pointerdown", "wheel"].forEach(t => row.addEventListener(t, hold, {passive:true}));
+      let seen = true;
+      ["touchstart", "wheel"].forEach(t => row.addEventListener(t, hold, {passive:true}));
       dots.forEach(d => d.addEventListener("click", hold));
-      /* Left and right arrow keys move between panels too */
-      addEventListener("keydown", e => {
-        if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
-        const n = Math.round(row.scrollLeft / (row.clientWidth || 1)) + (e.key === "ArrowRight" ? 1 : -1);
-        if(panels[n]){ hold(); row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"}); }
-      });
       if("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.intersectionRatio > .6; }, {threshold:[0, .6, 1]}).observe(row);
       setInterval(() => {
-        if(document.hidden || !seen || Date.now() - held < 10000) return;
-        const n = (Math.round(row.scrollLeft / (row.clientWidth || 1)) + 1) % panels.length;
-        row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
+        if(document.hidden || !seen || drag || Date.now() - held < 10000) return;
+        go((at() + 1) % panels.length); held = 0;
       }, 6000);
     }
   }
