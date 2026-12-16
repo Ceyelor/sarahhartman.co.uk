@@ -694,29 +694,25 @@ function initHome(){
     });
     /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser: the panels
        follow your finger or mouse, and on release go to the next or previous panel if you moved about a fifth of the
-       screen or flicked quickly, otherwise spring back. Up-and-down swipes are still left to the browser to scroll the
-       page. Snapping is switched off while dragging and back on once the panels have settled. */
-    row.addEventListener("pointerdown", e => {
-      if(e.button !== 0 || e.target.closest(e.pointerType === "mouse" ? "a,button" : "button")) return;
+       screen or flicked quickly, otherwise spring back. Snapping is switched off while dragging and back on once the panels have settled. */
+    const start = (x, id) => {
       recentre();
-      drag = {x: e.clientX, last: e.clientX, left: row.scrollLeft, from: at(), id: e.pointerId, pts: [[e.clientX, performance.now()]]};
+      drag = {x, last: x, left: row.scrollLeft, from: at(), id, pts: [[x, performance.now()]]};
       dragged = false; hold();
-    });
-    addEventListener("pointermove", e => {
-      if(!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
-      drag.last = e.clientX;
-      drag.pts.push([e.clientX, performance.now()]); if(drag.pts.length > 6) drag.pts.shift();
+    };
+    const follow = x => {
+      const dx = x - drag.x;
+      drag.last = x;
+      drag.pts.push([x, performance.now()]); if(drag.pts.length > 6) drag.pts.shift();
       if(!dragged && Math.abs(dx) < 10) return;
       if(!dragged){ dragged = true; row.classList.add("dragging"); }
       row.scrollLeft = drag.left - dx;
       hold();
-    });
-    const drop = e => {
-      if(!drag || e.pointerId !== drag.id) return;
+    };
+    const letGo = x => {
       const d = drag; drag = null;
       if(!dragged) return;
-      const x = e.type === "pointercancel" ? d.last : e.clientX, dx = x - d.x;
+      const dx = x - d.x;
       /* How fast it was moving just before you let go (pixels per millisecond) */
       const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
       const far = Math.abs(dx) > W() * .2 || (Math.abs(v) > .45 && Math.abs(dx) > 30 && Math.sign(v) === Math.sign(dx));
@@ -727,7 +723,37 @@ function initHome(){
       row.addEventListener("scrollend", settle, {once:true});
       setTimeout(settle, 800);
     };
-    addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+    /* Mouse */
+    row.addEventListener("pointerdown", e => {
+      if(e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("a,button")) return;
+      start(e.clientX, e.pointerId);
+    });
+    addEventListener("pointermove", e => { if(drag && e.pointerId === drag.id) follow(e.clientX); });
+    addEventListener("pointerup", e => { if(drag && e.pointerId === drag.id) letGo(e.clientX); });
+    /* Finger: each swipe picks one direction as soon as it starts moving and keeps it to the end. Mostly sideways
+       slides the panels and stops the page scrolling; mostly up or down scrolls the page and leaves the panels alone. */
+    let axis = "", t0 = null;
+    row.addEventListener("touchstart", e => {
+      if(e.touches.length !== 1 || e.target.closest("button")){ axis = "skip"; return; }
+      t0 = {x: e.touches[0].clientX, y: e.touches[0].clientY}; axis = "";
+    }, {passive:true});
+    row.addEventListener("touchmove", e => {
+      if(axis === "skip" || axis === "y" || !t0) return;
+      const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if(!axis){
+        if(Math.hypot(dx, dy) < 6) return;   /* wait for a few pixels of movement to tell which way */
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if(axis === "y") return;
+        start(t0.x, "touch");
+      }
+      if(e.cancelable) e.preventDefault();   /* sliding: the page doesn't scroll up or down at the same time */
+      follow(t.clientX);
+    }, {passive:false});
+    const touchEnd = e => {
+      if(axis === "x" && drag && drag.id === "touch") letGo(e.type === "touchcancel" ? drag.last : e.changedTouches[0].clientX);
+      axis = ""; t0 = null;
+    };
+    row.addEventListener("touchend", touchEnd); row.addEventListener("touchcancel", touchEnd);
     /* A drag isn't a click: don't open anything when the mouse is let go after dragging */
     row.addEventListener("click", e => { if(dragged){ e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     /* They also move on to the next panel by themselves every 6 seconds, round and round.
