@@ -145,8 +145,8 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
 .panel:nth-child(even)::after{background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
-/* Home panels sit side by side, each filling the screen; swipe (or scroll sideways) between them and they snap into place */
-.panels{flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* Home panels sit side by side, each filling the screen; swipe between them and they snap into place (site.js moves them on sideways swipes, hence pan-y: the browser only handles up and down) */
+.panels{touch-action:pan-y;flex-direction:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .panels::-webkit-scrollbar{display:none}
 .panel{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
 /* Home page: no pull-to-refresh (Android Chrome), so a slightly downward swipe between panels at the top of the page doesn't reload it */

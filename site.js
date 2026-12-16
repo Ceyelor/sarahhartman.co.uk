@@ -656,18 +656,22 @@ function initHome(){
       if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
       go(at() + (e.key === "ArrowRight" ? 1 : -1));
     });
-    /* With a mouse you can drag the panels sideways like a swipe: they follow the mouse, and on release go to the
-       next or previous panel if you dragged far enough (or flicked), otherwise spring back. Snapping is switched off
-       while dragging so the panels can move freely, and back on once they have settled. */
+    /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser, so even a
+       short, light swipe is enough: the panels follow your finger or mouse, and on release go to the next or previous
+       panel if you moved a little way (about a tenth of the screen) or flicked, otherwise spring back. Up-and-down
+       swipes are still left to the browser to scroll the page. Snapping is switched off while dragging and back on
+       once the panels have settled. */
     let drag = null, dragged = false;
     row.addEventListener("pointerdown", e => {
-      if(e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("a,button")) return;
-      drag = {x: e.clientX, left: row.scrollLeft, from: at(), t: performance.now(), id: e.pointerId};
+      if(e.button !== 0 || e.target.closest(e.pointerType === "mouse" ? "a,button" : "button")) return;
+      drag = {x: e.clientX, last: e.clientX, left: row.scrollLeft, from: at(), id: e.pointerId, pts: [[e.clientX, performance.now()]]};
       dragged = false; hold();
     });
     addEventListener("pointermove", e => {
       if(!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x;
+      drag.last = e.clientX;
+      drag.pts.push([e.clientX, performance.now()]); if(drag.pts.length > 6) drag.pts.shift();
       if(!dragged && Math.abs(dx) < 5) return;
       if(!dragged){ dragged = true; row.classList.add("dragging"); }
       row.scrollLeft = drag.left - dx;
@@ -675,10 +679,12 @@ function initHome(){
     });
     const drop = e => {
       if(!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x, v = dx / Math.max(1, performance.now() - drag.t), d = drag;
-      drag = null;
+      const d = drag; drag = null;
       if(!dragged) return;
-      const far = Math.abs(dx) > row.clientWidth * .15 || Math.abs(v) > .5;
+      const x = e.type === "pointercancel" ? d.last : e.clientX, dx = x - d.x;
+      /* How fast it was moving just before you let go (pixels per millisecond) */
+      const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
+      const far = Math.abs(dx) > row.clientWidth * .1 || (Math.abs(v) > .25 && Math.sign(v) === Math.sign(dx));
       const n = Math.max(0, Math.min(panels.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
       row.scrollTo({left: panels[n].offsetLeft, behavior: "smooth"});
       let done = false;
