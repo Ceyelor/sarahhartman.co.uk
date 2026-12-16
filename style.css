@@ -267,3 +267,6 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
   .photos{--gap:6px}
 }
+
+/* Titles in Oswald, everything else Geist */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Oswald","Geist",system-ui,sans-serif;letter-spacing:.01em}
