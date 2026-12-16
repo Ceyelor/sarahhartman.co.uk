@@ -268,5 +268,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Titles in Oswald, everything else Geist */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Oswald","Geist",system-ui,sans-serif;letter-spacing:.01em}
+/* Titles in Playfair Display, everything else Geist */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Playfair Display",Georgia,serif;letter-spacing:0}
