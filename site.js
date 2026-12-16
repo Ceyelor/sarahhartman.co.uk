@@ -187,15 +187,29 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
 })();
 
 /* Phones: the corner buttons are hidden and the same four appear as a row of icons at the bottom of the menu.
-   Each one just presses its corner button; the playlist and links boxes then open under the bar. */
+   Each one just presses its corner button (the playlist box then opens under the bar); the links button instead
+   shows the social links inside the menu, under the icons. */
 {
   const tools = document.createElement("div");
   tools.className = "menu-tools";
+  const menuLinks = document.createElement("div");
+  menuLinks.className = "menu-links"; menuLinks.hidden = true; menuLinks.innerHTML = socialLinks;
   document.querySelectorAll(".corner .cbtn").forEach(real => {
     const b = document.createElement("button");
     b.type = "button"; b.innerHTML = real.innerHTML; b.setAttribute("aria-label", real.getAttribute("aria-label"));
     if(real.classList.contains("theme")) b.classList.add("theme");
     const sync = () => b.classList.toggle("on", real.classList.contains("on"));
+    if(real.getAttribute("aria-controls") === "sociallinks"){
+      /* the links button opens the social links right under the icons, inside the menu, which stays open */
+      b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", e => {
+        e.stopPropagation();
+        const open = menuLinks.hidden;
+        menuLinks.hidden = !open; b.classList.toggle("on", open); b.setAttribute("aria-expanded", open);
+      });
+      tools.appendChild(b);
+      return;
+    }
     b.addEventListener("click", e => {
       e.stopPropagation();
       real.click(); sync();
@@ -207,7 +221,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
     sync();
     tools.appendChild(b);
   });
-  $("#siteNav").appendChild(tools);
+  $("#siteNav").append(tools, menuLinks);
 }
 
 /* Mobile: the three-line button opens and closes the menu */
