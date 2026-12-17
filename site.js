@@ -85,16 +85,16 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
-/* Buttons at the right end of the top bar: Tidal playlist and social links (each opens a small frosted box underneath),
+/* Buttons at the right end of the top bar: social links and Tidal playlist (each opens a small frosted box underneath),
    then snow and light/dark. On phones they live in the menu instead. */
 $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   <div class="corner corner-l">
-    ${TIDAL_PLAYLIST ? `<button class="cbtn" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="playlist">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
-    </button>` : ""}
     <button class="cbtn" type="button" aria-label="Social links" aria-expanded="false" aria-controls="sociallinks">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>
     </button>
+    ${TIDAL_PLAYLIST ? `<button class="cbtn" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="playlist">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+    </button>` : ""}
     ${TIDAL_PLAYLIST ? `<div class="pop playlist" id="playlist" hidden></div>` : ""}
     <div class="pop links" id="sociallinks" hidden>${socialLinks}</div>
   </div>
