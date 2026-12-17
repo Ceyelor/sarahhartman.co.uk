@@ -663,11 +663,11 @@ function initHome(){
       const cur = panels.indexOf(order[Math.round(f)]);
       dots.forEach((d, n) => { if(n === cur) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
     };
-    let drag = null, dragged = false;
+    let drag = null, dragged = false, anim = 0;
     /* Keep the current panel in the middle: move panels round from one end to the other (off screen) and shift the
        scroll by the same amount, so nothing visibly moves */
     const recentre = () => {
-      if(drag) return;
+      if(drag || anim) return;
       const k = at(), mid = Math.floor(dom().length / 2);
       if(k === mid || Math.abs(row.scrollLeft - k * W()) > 2) return;   /* already centred, or still moving */
       row.classList.add("looping");
@@ -703,7 +703,23 @@ function initHome(){
     /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser: the panels
        follow your finger or mouse, and on release go to the next or previous panel if you moved about a fifth of the
        screen or flicked quickly, otherwise spring back. Snapping is switched off while dragging and back on once the panels have settled. */
+    /* After a drag, slide the rest of the way ourselves (snapping stays off until the panel is fully in place).
+       Leaving it to the browser's smooth scroll could stop short: if the page was busy (e.g. decoding the About
+       photos) snapping came back on halfway and pulled the panel back. */
+    const glide = to => {
+      cancelAnimationFrame(anim);
+      const from = row.scrollLeft, t0 = performance.now(), ms = 380;
+      row.classList.add("dragging");
+      const frame = now => {
+        const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);   /* ease out */
+        row.scrollLeft = from + (to - from) * e;
+        if(t < 1) anim = requestAnimationFrame(frame);
+        else { row.scrollLeft = to; anim = 0; requestAnimationFrame(() => { if(!drag) row.classList.remove("dragging"); }); }
+      };
+      anim = requestAnimationFrame(frame);
+    };
     const start = (x, id) => {
+      cancelAnimationFrame(anim); anim = 0;
       recentre();
       drag = {x, last: x, left: row.scrollLeft, from: at(), id, pts: [[x, performance.now()]]};
       dragged = false; hold();
@@ -726,11 +742,7 @@ function initHome(){
       const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
       const far = Math.abs(dx) > W() * .2 || (Math.abs(v) > .45 && Math.abs(dx) > 30 && Math.sign(v) === Math.sign(dx));
       const order = dom(), n = Math.max(0, Math.min(order.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
-      row.scrollTo({left: order[n].offsetLeft, behavior: "smooth"});
-      let done = false;
-      const settle = () => { if(done) return; done = true; row.classList.remove("dragging"); };
-      row.addEventListener("scrollend", settle, {once:true});
-      setTimeout(settle, 800);
+      glide(order[n].offsetLeft);
     };
     /* Mouse */
     row.addEventListener("pointerdown", e => {
