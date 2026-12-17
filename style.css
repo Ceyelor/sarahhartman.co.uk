@@ -269,5 +269,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Inter everywhere, titles included; titles in bold */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-weight:700}
+/* Titles in Lexend Bold, everything else Inter */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Lexend",system-ui,sans-serif;font-weight:700}
