@@ -690,7 +690,12 @@ function initHome(){
     const go = el => { if(el){ hold(); row.scrollTo({left: el.offsetLeft, behavior: "smooth"}); } };
     const step = n => go(dom()[at() + n]);
     dots.forEach((d, i) => d.addEventListener("click", () => go(panels[i])));
-    document.querySelectorAll(".parrow").forEach(b => b.addEventListener("click", () => step(+b.dataset.step)));
+    let lastDrag = 0;
+    document.querySelectorAll(".parrow").forEach(b => b.addEventListener("click", () => {
+      if(Date.now() - lastDrag < 400) return;   /* the end of a swipe that started on the strip isn't a tap */
+      b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 250);
+      step(+b.dataset.step);
+    }));
     /* Left and right arrow keys move between panels too */
     addEventListener("keydown", e => {
       if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
@@ -716,6 +721,7 @@ function initHome(){
     const letGo = x => {
       const d = drag; drag = null;
       if(!dragged) return;
+      lastDrag = Date.now();
       const dx = x - d.x;
       /* How fast it was moving just before you let go (pixels per millisecond) */
       const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
@@ -737,11 +743,12 @@ function initHome(){
     /* Finger: each swipe picks one direction as soon as it starts moving and keeps it to the end. Mostly sideways
        slides the panels and stops the page scrolling; mostly up or down scrolls the page and leaves the panels alone. */
     let axis = "", t0 = null;
-    row.addEventListener("touchstart", e => {
-      if(e.touches.length !== 1 || e.target.closest("button")){ axis = "skip"; return; }
+    const swipeAreas = [row, ...document.querySelectorAll(".parrow")];   /* a swipe can start on the edge strips too */
+    swipeAreas.forEach(el => el.addEventListener("touchstart", e => {
+      if(e.touches.length !== 1 || e.target.closest(".dot")){ axis = "skip"; return; }
       t0 = {x: e.touches[0].clientX, y: e.touches[0].clientY}; axis = "";
-    }, {passive:true});
-    row.addEventListener("touchmove", e => {
+    }, {passive:true}));
+    swipeAreas.forEach(el => el.addEventListener("touchmove", e => {
       if(axis === "skip" || axis === "y" || !t0) return;
       const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
       if(!axis){
@@ -752,12 +759,12 @@ function initHome(){
       }
       if(e.cancelable) e.preventDefault();   /* sliding: the page doesn't scroll up or down at the same time */
       follow(t.clientX);
-    }, {passive:false});
+    }, {passive:false}));
     const touchEnd = e => {
       if(axis === "x" && drag && drag.id === "touch") letGo(e.type === "touchcancel" ? drag.last : e.changedTouches[0].clientX);
       axis = ""; t0 = null;
     };
-    row.addEventListener("touchend", touchEnd); row.addEventListener("touchcancel", touchEnd);
+    swipeAreas.forEach(el => { el.addEventListener("touchend", touchEnd); el.addEventListener("touchcancel", touchEnd); });
     /* A drag isn't a click: don't open anything when the mouse is let go after dragging */
     row.addEventListener("click", e => { if(dragged){ e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     /* They also move on to the next panel by themselves every 6 seconds, round and round.
