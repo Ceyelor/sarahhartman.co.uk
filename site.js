@@ -700,8 +700,8 @@ function initHome(){
       if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
       step(e.key === "ArrowRight" ? 1 : -1);
     });
-    /* Swiping with a finger moves the panels ourselves rather than leaving it to the browser: the panels
-       follow your finger, and on release go to the next or previous panel if you moved about a fifth of the
+    /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser: the panels
+       follow your finger or mouse, and on release go to the next or previous panel if you moved about a fifth of the
        screen or flicked quickly, otherwise spring back. Snapping is switched off while dragging and back on once the panels have settled. */
     /* After a drag, slide the rest of the way ourselves (snapping stays off until the panel is fully in place).
        Leaving it to the browser's smooth scroll could stop short: if the page was busy (e.g. decoding the About
@@ -744,6 +744,19 @@ function initHome(){
       const order = dom(), n = Math.max(0, Math.min(order.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
       glide(order[n].offsetLeft);
     };
+    /* Mouse */
+    row.addEventListener("pointerdown", e => {
+      if(e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("a,button")) return;
+      start(e.clientX, e.pointerId);
+    });
+    addEventListener("pointermove", e => { if(drag && e.pointerId === drag.id) follow(e.clientX); });
+    addEventListener("pointerup", e => { if(drag && e.pointerId === drag.id) letGo(e.clientX); });
+    /* If the browser interrupts the drag (it starts dragging a picture or text, the mouse is let go outside the
+       window, or the window loses focus), finish it from where the mouse last was, so the panels never get stuck
+       partway */
+    addEventListener("pointercancel", e => { if(drag && e.pointerId === drag.id) letGo(drag.last); });
+    addEventListener("blur", () => { if(drag && drag.id !== "touch") letGo(drag.last); });
+    row.addEventListener("dragstart", e => e.preventDefault());
     /* Finger: each swipe picks one direction as soon as it starts moving and keeps it to the end. Mostly sideways
        slides the panels and stops the page scrolling; mostly up or down scrolls the page and leaves the panels alone. */
     let axis = "", t0 = null;
@@ -769,6 +782,8 @@ function initHome(){
       axis = ""; t0 = null;
     };
     swipeAreas.forEach(el => { el.addEventListener("touchend", touchEnd); el.addEventListener("touchcancel", touchEnd); });
+    /* A drag isn't a click: don't open anything when the mouse is let go after dragging */
+    row.addEventListener("click", e => { if(dragged){ e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     /* They also move on to the next panel by themselves every 6 seconds, round and round.
        Touching or dragging them pauses that for a while, so it never fights your swipe. */
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
