@@ -20,12 +20,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
 /* Corner buttons: frosted rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
-.corner{position:fixed;top:7px;z-index:31;display:flex;gap:8px;transition:transform .3s ease}   /* they float with the bar: hide on scroll down, come back with it */
-.corner.hide{transform:translateY(calc(-100% - 14px))}
-.corner-l{left:12px}
-.corner-r{right:12px}
-.cbtn{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
-  background:none;transition:background .2s}   /* they sit inside the full-width bar now, so no frosted square of their own */
+/* (Desktop) the four buttons sit in one frosted strip on the right edge, halfway down; it stays put while scrolling */
+.side-tools{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:31;display:flex;flex-direction:column;gap:4px;padding:4px}
+.side-tools::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:8px;   /* glass on its own layer so the boxes that open from it are frosted too */
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
+.corner{position:relative;display:flex;flex-direction:column;gap:4px}
+.cbtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
+  background:none;transition:background .2s}   /* the strip is frosted, the buttons inside it aren't */
 .cbtn:hover,.cbtn.on{background:var(--hover)}
 .cbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 /* Snow: flakes fall over the page on a see-through layer that ignores clicks; the button stays highlighted while it's on */
@@ -34,7 +35,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 .theme .moon{display:none}
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
-.pop{position:absolute;top:calc(100% + 15px);left:0;padding:8px;border-radius:10px;
+.pop{position:absolute;top:0;right:calc(100% + 12px);padding:8px;border-radius:10px;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .pop[hidden]{display:none}
 .playlist{width:min(500px,calc(100vw - 24px))}
@@ -42,17 +43,16 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 /* Tidal's player follows the colour scheme of the frame it sits in: light on the light site, dark in dark mode
    (it used to say "light dark", which let it follow the computer's own setting and go black on a light page) */
 :root[data-theme="dark"] .playlist iframe{color-scheme:dark}
-.links{display:flex;flex-direction:column;min-width:170px;padding:6px;left:58px}   /* lines up with the left edge of its own button */
+.links{display:flex;flex-direction:column;min-width:170px;padding:6px;top:48px}   /* level with its own button */
 .links a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:var(--fg);transition:background .2s}
 .links a:hover{background:var(--hover)}
 .links svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 /* Smooth colour change when switching (only added for a moment by site.js) */
 html.theming *,html.theming *::before{transition:background-color .3s,color .3s,box-shadow .3s !important}
-/* The bar runs across the whole top edge of the screen; the name and links keep their usual 720px spot in the middle,
-   with the corner buttons at its two ends */
+/* The bar runs across the whole top edge of the screen: name on the left, links on the right */
 header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:100%;height:64px;margin:0 0 28px;
-  padding:0 max(140px,calc((100% - 720px) / 2 + 8px)) 0 max(140px,calc((100% - 720px) / 2 + 20px));transition:transform .3s ease}
+  padding:0 20px 0 28px;transition:transform .3s ease}
 /* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
@@ -241,10 +241,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .burger{display:block;padding:10px 8px}
   header{padding:0 10px 0 20px}   /* edge to edge like on desktop; 64px tall, the same as the home page cards */
   /* Phones: the corner buttons move into the menu (a row of icons under the links); their boxes open under the bar */
-  .corner .cbtn{display:none}
-  .corner-l{top:0;right:0;left:0;height:64px;pointer-events:none}
-  .corner-l .pop{pointer-events:auto;left:0}
-  .playlist{width:100%}
+  .side-tools{display:none}
   .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
   .menu-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg);cursor:pointer}
   .menu-tools button.on{background:var(--hover)}

@@ -31,7 +31,7 @@ const ABOUT_STACK = ["Photos/About/Stack/DSC02681.jpg", "Photos/About/Stack/DSC0
    mp4 is needed; webm (smaller), phone (a 3:4 cut for phones) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", phone:"Videos/Home/montage-loop-phone.mp4", poster:"Videos/Home/montage-loop.jpg"};
 
-/* Your Tidal playlist, played from the music button in the top left corner (the address from Tidal's embed code; "" hides the button). */
+/* Your Tidal playlist, played from the music button in the strip of buttons on the right edge (the address from Tidal's embed code; "" hides the button). */
 const TIDAL_PLAYLIST = "https://embed.tidal.com/playlists/2f291b97-1e67-47ef-9314-73d0214b318a";
 
 /* ============ END EDIT SECTION ============ */
@@ -59,7 +59,7 @@ const socials = [
   ["Instagram", SITE.instagram, icons.instagram, true],
   ["YouTube", SITE.youtube, icons.youtube, true]
 ].map(([l,h,i,ext]) => `<a href="${esc(h)}" aria-label="${l}" title="${l}"${ext?' target="_blank" rel="noopener"':''}>${i}</a>`).join("");
-/* The same links with their names, for the social links box in the top left corner */
+/* The same links with their names, for the social links box (opened from the strip of buttons on the right edge) */
 const socialLinks = [
   ["Email", "mailto:" + SITE.email, icons.email, false],
   ["Instagram", SITE.instagram, icons.instagram, true],
@@ -85,9 +85,9 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
-/* Frosted rounded-square buttons floating in the corners, level with the top bar (they hide and return with it):
-   top left = Tidal playlist and social links (each opens a small frosted box underneath), top right = light/dark */
-$("#siteHeader").insertAdjacentHTML("afterend", `
+/* A small frosted strip of buttons on the right edge of the screen, halfway down: Tidal playlist and social links
+   (each opens a small frosted box to its left), then snow and light/dark. On phones they live in the menu instead. */
+$("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   <div class="corner corner-l">
     ${TIDAL_PLAYLIST ? `<button class="cbtn" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="playlist">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
@@ -106,7 +106,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
     </button>
-  </div>`);
+  </div></div>`);
 
 /* Top-left buttons: each opens its box (one at a time); a click elsewhere or Esc closes it.
    The Tidal player loads the first time it's opened and keeps playing when its box is closed. */
@@ -248,7 +248,6 @@ $("#siteHeader").insertAdjacentHTML("afterend", `
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
-      document.querySelectorAll(".corner").forEach(c => c.classList.toggle("hide", header.classList.contains("hide") && !c.querySelector(".pop:not([hidden])")));   /* the corner buttons hide and return with the bar */
       ticking = false;
     });
   }, {passive:true});
