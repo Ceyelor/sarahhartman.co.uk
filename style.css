@@ -242,8 +242,13 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   header{padding:0 6px 0 18px}
   .burger{display:block;padding:10px 8px}
   header{padding:0 10px 0 20px}   /* edge to edge like on desktop; 64px tall, the same as the home page cards */
-  /* Phones: the corner buttons move into the menu (a row of icons under the links); their boxes open under the bar */
-  .side-tools{display:none}
+  /* Phones: the four buttons sit compactly at the left end of the bar (so they're no longer repeated in the menu) */
+  .side-tools,.corner{gap:0}
+  .side-tools{left:6px;top:17px}
+  .cbtn{width:30px;height:30px}
+  .cbtn svg{width:18px;height:18px}
+  .playlist{width:calc(100vw - 12px)}
+  .menu-tools,.menu-box,.menu-box[hidden]{display:none !important}
   .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
   .menu-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg);cursor:pointer}
   .menu-tools button.on{background:var(--hover)}
@@ -260,7 +265,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
-  .brand{position:static;transform:none}   /* phones: name on the left, menu button on the right */
+  .brand{left:max(50%,203px)}   /* phones: name centred, nudged right just enough to clear the buttons on narrow screens */
   nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;transform:none;min-width:160px;   /* as wide as the bar */
     flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
     background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
