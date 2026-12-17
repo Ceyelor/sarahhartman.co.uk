@@ -20,13 +20,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
 /* Corner buttons: frosted rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
-.corner{position:fixed;top:12px;z-index:31;display:flex;gap:8px;transition:transform .3s ease}   /* they float with the bar: hide on scroll down, come back with it */
-.corner.hide{transform:translateY(calc(-100% - 24px))}
+.corner{position:fixed;top:7px;z-index:31;display:flex;gap:8px;transition:transform .3s ease}   /* they float with the bar: hide on scroll down, come back with it */
+.corner.hide{transform:translateY(calc(-100% - 14px))}
 .corner-l{left:12px}
 .corner-r{right:12px}
 .cbtn{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06);transition:background .2s}
-.cbtn:hover,.cbtn.on{background:var(--glass-hover)}
+  background:none;transition:background .2s}   /* they sit inside the full-width bar now, so no frosted square of their own */
+.cbtn:hover,.cbtn.on{background:var(--hover)}
 .cbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 /* Snow: flakes fall over the page on a see-through layer that ignores clicks; the button stays highlighted while it's on */
 .snow{position:fixed;inset:0;z-index:40;pointer-events:none;width:100%;height:100%}
@@ -34,7 +34,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 .theme .moon{display:none}
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
-.pop{position:absolute;top:calc(100% + 8px);left:0;padding:8px;border-radius:10px;
+.pop{position:absolute;top:calc(100% + 15px);left:0;padding:8px;border-radius:10px;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .pop[hidden]{display:none}
 .playlist{width:min(500px,calc(100vw - 24px))}
@@ -48,16 +48,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 .links svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 /* Smooth colour change when switching (only added for a moment by site.js) */
 html.theming *,html.theming *::before{transition:background-color .3s,color .3s,box-shadow .3s !important}
-header{position:sticky;top:12px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
-  width:min(720px,calc(100% - 256px));height:50px;margin:12px auto 28px;   /* narrower on small screens to leave room for the corner buttons */
-  padding:0 8px 0 20px;transition:transform .3s ease}
+/* The bar runs across the whole top edge of the screen; the name and links keep their usual 720px spot in the middle,
+   with the corner buttons at its two ends */
+header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  width:100%;height:64px;margin:0 0 28px;
+  padding:0 max(140px,calc((100% - 720px) / 2 + 8px)) 0 max(140px,calc((100% - 720px) / 2 + 20px));transition:transform .3s ease}
 /* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
-header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--glass);
-  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 /* Browsers without blur get solid white */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header::before{background:var(--bg)}}
 html,body{overflow-x:clip}
-header.hide{transform:translateY(calc(-100% - 24px))}
+header.hide{transform:translateY(calc(-100% - 14px))}
 .brand,.right{display:flex;align-items:center}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
@@ -123,8 +125,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 /* Home: three full-width panels (edge to edge, square corners) stacked touching each other, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded frosted card with its title, a line of info and an Explore button,
    in alternating bottom corners: left, right, left. Only the buttons are links. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
-/* Each panel is exactly one screen tall; the first starts at the very top, behind the floating bar (12px gap + 50px bar + 28px space below it) */
-body[data-page="home"] .panels{margin-top:-90px}
+/* Each panel is exactly one screen tall; the first starts at the very top, behind the bar (64px bar + 28px space below it) */
+body[data-page="home"] .panels{margin-top:-92px}
 .panel{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:var(--tile);isolation:isolate}
 .panel-img{position:absolute;inset:0;z-index:0}
 .panel-img img,.panel-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -237,11 +239,10 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 @media (max-width:560px){
   header{padding:0 6px 0 18px}
   .burger{display:block;padding:10px 8px}
-  header{width:calc(100% - 24px);height:64px;padding:0 10px 0 20px}   /* full width: nothing beside it on phones; 64px tall, the same as the home page cards */
-  body[data-page="home"] .panels{margin-top:-104px}   /* 12px gap + 64px bar + 28px space below it */
+  header{padding:0 10px 0 20px}   /* edge to edge like on desktop; 64px tall, the same as the home page cards */
   /* Phones: the corner buttons move into the menu (a row of icons under the links); their boxes open under the bar */
   .corner .cbtn{display:none}
-  .corner-l{right:12px;height:64px;pointer-events:none}
+  .corner-l{top:0;right:0;left:0;height:64px;pointer-events:none}
   .corner-l .pop{pointer-events:auto;left:0}
   .playlist{width:100%}
   .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
@@ -260,8 +261,8 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
-  nav.tabs{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;min-width:160px;   /* as wide as the bar */
-    flex-direction:column;align-items:flex-end;padding:8px 6px;border-radius:6px;
+  nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;min-width:160px;   /* as wide as the bar */
+    flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
     background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
