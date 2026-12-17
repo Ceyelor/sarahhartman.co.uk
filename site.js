@@ -625,26 +625,36 @@ function initHome(){
   /* The panels sit side by side and you swipe between them, round and round: after About comes Photography again
      (and before Photography, About). To make that seamless the current panel is always kept in the middle of the row:
      once the panels settle, the one at the far end is quietly moved round to the other side, out of sight.
-     Little dots show which one you're on. */
+     The panels are slid with CSS transforms, which the browser animates by itself, so a slide stays smooth to the end
+     even while the page is busy (e.g. decoding the About photos). Little dots show which one you're on. */
   {
     const row = $("#homePanels"), panels = [...row.querySelectorAll(".panel")];   /* panels: in their proper order */
     panels.forEach((p, i) => p.classList.toggle("card-right", i % 2 === 1));   /* cards alternate left, right, left whatever the order on screen */
     const dom = () => [...row.children].filter(el => el.classList.contains("panel"));   /* panels: in their current order on screen */
     const W = () => row.clientWidth || 1;
-    const at = () => Math.round(row.scrollLeft / W());
+    const mid = Math.floor(panels.length / 2);
     row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map(p =>
       `<button type="button" class="dot" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
     const dots = [...document.querySelectorAll(".panel-dots .dot")];
     /* Left and right arrow buttons, halfway down the left and right edges of the screen */
     $(".panel-dots").insertAdjacentHTML("afterend", `<button type="button" class="parrow" data-step="-1" aria-label="Previous panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`);
     $(".panel-dots").insertAdjacentHTML("afterend", `<button type="button" class="parrow" data-step="1" aria-label="Next panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`);
+
+    /* Where the row is: pos = how far it's slid left, in panels (1 = the second panel fills the screen) */
+    let pos = mid, moving = false, watch = 0, done = 0;
+    /* Where it is on screen right now, mid-slide included */
+    const shown = () => {
+      if(!moving) return pos;
+      const m = new DOMMatrixReadOnly(getComputedStyle(dom()[0]).transform);
+      return -m.m41 / W();
+    };
     /* The dark bar over the current dot. Between two neighbouring panels its front edge runs ahead to the next dot during
        the first half of the swipe (the two dots merge into one long bar) and its back edge follows in the second half.
        Going round from the last panel to the first, it shrinks away on the last dot and grows back on the first. */
     const bar = document.createElement("span");
     bar.className = "dot-bar"; $(".panel-dots").appendChild(bar);
     const paint = () => {
-      const order = dom(), f = Math.max(0, Math.min(order.length - 1, row.scrollLeft / W()));
+      const order = dom(), f = Math.max(0, Math.min(order.length - 1, shown()));
       const k = Math.min(Math.floor(f), order.length - 2), q = f - k;
       const a = panels.indexOf(order[k]), b = panels.indexOf(order[k + 1]);
       const cell = dots[0].offsetWidth, x0 = dots[0].offsetLeft + 2, full = cell - 4;   /* the bar sits 2px in from each side of its dot's cell */
@@ -653,42 +663,69 @@ function initHome(){
         const lo = Math.min(a, b), t = b > a ? q : 1 - q;
         left = x0 + cell * (lo + Math.max(0, 2 * t - 1));
         width = x0 + cell * (lo + Math.min(1, 2 * t)) + full - left;
+        bar.style.opacity = 1;
       } else {
         const i = q < .5 ? a : b, s = q < .5 ? 1 - 2 * q : 2 * q - 1, w = Math.max(8, full * s);
         left = x0 + cell * i + (full - w) / 2; width = w;
         bar.style.opacity = Math.min(1, s * 2 + .2);
       }
-      if(Math.abs(a - b) === 1) bar.style.opacity = 1;
       bar.style.left = left + "px"; bar.style.width = width + "px";
       const cur = panels.indexOf(order[Math.round(f)]);
       dots.forEach((d, n) => { if(n === cur) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
     };
-    let drag = null, dragged = false, anim = 0;
-    /* Keep the current panel in the middle: move panels round from one end to the other (off screen) and shift the
-       scroll by the same amount, so nothing visibly moves */
-    const recentre = () => {
-      if(drag || anim) return;
-      const k = at(), mid = Math.floor(dom().length / 2);
-      if(k === mid || Math.abs(row.scrollLeft - k * W()) > 2) return;   /* already centred, or still moving */
-      row.classList.add("looping");
-      for(let i = k; i > mid; i--){ row.appendChild(dom()[0]); row.scrollLeft -= W(); }
-      for(let i = k; i < mid; i++){ const o = dom(); row.insertBefore(o[o.length - 1], o[0]); row.scrollLeft += W(); }
-      requestAnimationFrame(() => row.classList.remove("looping"));
-      paint();
+    /* Put the panels at p, either at once (following a finger) or sliding there */
+    const place = (p, slide) => {
+      pos = p;
+      if(moving !== !!slide){ moving = !!slide; row.classList.toggle("moving", moving); }
+      const x = `translate3d(${-p * W()}px,0,0)`;
+      dom().forEach(el => { el.style.transform = x; });
+      cancelAnimationFrame(watch); clearTimeout(done);
+      if(slide){
+        const loop = () => { paint(); watch = requestAnimationFrame(loop); };   /* the dots follow the slide */
+        watch = requestAnimationFrame(loop);
+        done = setTimeout(settle, 600);   /* the slide takes .55s */
+      } else paint();
     };
+    /* Stop where the panels are on screen right now (when a swipe starts mid-slide) */
+    const freeze = () => { if(moving) place(shown(), false); };
+    /* Keep the current panel in the middle: move panels round from one end to the other (off screen) and shift the
+       position by the same amount, so nothing visibly moves */
+    const recentre = () => {
+      const k = Math.round(pos);
+      if(k === mid) return;
+      for(let i = k; i > mid; i--){ row.appendChild(dom()[0]); pos--; }
+      for(let i = k; i < mid; i++){ const o = dom(); row.insertBefore(o[o.length - 1], o[0]); pos++; }
+      place(pos, false);
+    };
+    const settle = () => {
+      if(!moving) return;
+      if(Math.abs(shown() - pos) > .001){ done = setTimeout(settle, 100); return; }   /* the page was busy and the slide started late: let it finish */
+      cancelAnimationFrame(watch);
+      moving = false; row.classList.remove("moving");
+      paint();
+      if(!drag) recentre();
+    };
+    row.addEventListener("transitionend", e => { if(e.target.parentNode === row && e.propertyName === "transform" && Math.abs(shown() - pos) < .001) settle(); });
+
     /* Start on Photography, with About waiting just before it */
-    { const o = dom(); row.insertBefore(o[o.length - 1], o[0]); row.scrollLeft = W(); }
-    paint();
-    addEventListener("resize", () => { row.scrollLeft = Math.floor(dom().length / 2) * W(); paint(); });
-    let tick = 0, idle = 0;
-    row.addEventListener("scroll", () => {
-      if(!tick) tick = requestAnimationFrame(() => { tick = 0; paint(); });
-      clearTimeout(idle); idle = setTimeout(recentre, 150);   /* once the panels have stopped moving */
-    }, {passive:true});
+    { const o = dom(); row.insertBefore(o[o.length - 1], o[0]); }
+    place(mid, false);
+    addEventListener("resize", () => { freeze(); place(Math.round(pos), false); recentre(); });
     let held = 0;
     const hold = () => { held = Date.now(); };
-    const go = el => { if(el){ hold(); row.scrollTo({left: el.offsetLeft, behavior: "smooth"}); } };
-    const step = n => go(dom()[at() + n]);
+    /* Slide to panel n on screen (n may be past either end: the panels are moved round first) */
+    const slideTo = n => {
+      hold();
+      if(n < 0 || n > dom().length - 1){ freeze(); const p = pos; recentre(); n += pos - p; }
+      place(Math.max(0, Math.min(dom().length - 1, n)), true);
+    };
+    const step = n => { if(!drag) slideTo(Math.round(pos) + n); };   /* from where it's heading, so quick clicks add up */
+    const go = el => {
+      if(drag) return;
+      freeze(); recentre();
+      const n = dom().indexOf(el);
+      if(n !== Math.round(pos)) slideTo(n);
+    };
     dots.forEach((d, i) => d.addEventListener("click", () => go(panels[i])));
     let lastDrag = 0;
     document.querySelectorAll(".parrow").forEach(b => b.addEventListener("click", () => {
@@ -700,28 +737,13 @@ function initHome(){
       if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
       step(e.key === "ArrowRight" ? 1 : -1);
     });
-    /* Swiping (finger) or dragging (mouse) moves the panels ourselves rather than leaving it to the browser: the panels
-       follow your finger or mouse, and on release go to the next or previous panel if you moved about a fifth of the
-       screen or flicked quickly, otherwise spring back. Snapping is switched off while dragging and back on once the panels have settled. */
-    /* After a drag, slide the rest of the way ourselves (snapping stays off until the panel is fully in place).
-       Leaving it to the browser's smooth scroll could stop short: if the page was busy (e.g. decoding the About
-       photos) snapping came back on halfway and pulled the panel back. */
-    const glide = to => {
-      cancelAnimationFrame(anim);
-      const from = row.scrollLeft, t0 = performance.now(), ms = 380;
-      row.classList.add("dragging");
-      const frame = now => {
-        const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);   /* ease out */
-        row.scrollLeft = from + (to - from) * e;
-        if(t < 1) anim = requestAnimationFrame(frame);
-        else { row.scrollLeft = to; anim = 0; requestAnimationFrame(() => { if(!drag) row.classList.remove("dragging"); }); }
-      };
-      anim = requestAnimationFrame(frame);
-    };
+    /* Swiping (finger), dragging (mouse) or a sideways trackpad swipe: the panels follow your finger or mouse, and on
+       release slide on to the next or previous panel if you moved about a fifth of the screen or flicked quickly,
+       otherwise slide back. */
+    let drag = null, dragged = false;
     const start = (x, id) => {
-      cancelAnimationFrame(anim); anim = 0;
-      recentre();
-      drag = {x, last: x, left: row.scrollLeft, from: at(), id, pts: [[x, performance.now()]]};
+      freeze(); recentre();
+      drag = {x, last: x, from: pos, id, pts: [[x, performance.now()]]};
       dragged = false; hold();
     };
     const follow = x => {
@@ -730,19 +752,20 @@ function initHome(){
       drag.pts.push([x, performance.now()]); if(drag.pts.length > 6) drag.pts.shift();
       if(!dragged && Math.abs(dx) < 10) return;
       if(!dragged){ dragged = true; row.classList.add("dragging"); }
-      row.scrollLeft = drag.left - dx;
+      place(Math.max(0, Math.min(dom().length - 1, drag.from - dx / W())), false);
       hold();
     };
     const letGo = x => {
       const d = drag; drag = null;
-      if(!dragged) return;
+      row.classList.remove("dragging");
+      if(!dragged){ recentre(); return; }
       lastDrag = Date.now();
       const dx = x - d.x;
       /* How fast it was moving just before you let go (pixels per millisecond) */
       const [p0] = d.pts, v = (x - p0[0]) / Math.max(1, performance.now() - p0[1]);
       const far = Math.abs(dx) > W() * .2 || (Math.abs(v) > .45 && Math.abs(dx) > 30 && Math.sign(v) === Math.sign(dx));
-      const order = dom(), n = Math.max(0, Math.min(order.length - 1, d.from + (far ? (dx < 0 ? 1 : -1) : 0)));
-      glide(order[n].offsetLeft);
+      const k = Math.round(d.from);
+      slideTo(Math.max(0, Math.min(dom().length - 1, k + (far ? (dx < 0 ? 1 : -1) : 0))));
     };
     /* Mouse */
     row.addEventListener("pointerdown", e => {
@@ -757,6 +780,23 @@ function initHome(){
     addEventListener("pointercancel", e => { if(drag && e.pointerId === drag.id) letGo(drag.last); });
     addEventListener("blur", () => { if(drag && drag.id !== "touch") letGo(drag.last); });
     row.addEventListener("dragstart", e => e.preventDefault());
+    /* Trackpad: a sideways two-finger swipe works like a drag. It ends once the swipe stops; the trackpad's own
+       coasting afterwards is ignored, so one swipe moves one panel. */
+    let wx = 0, wEnd = 0, wQuiet = 0;
+    row.addEventListener("wheel", e => {
+      if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();   /* no browser back/forward swipe either */
+      const now = Date.now();
+      if(!drag && now - wQuiet < 250){ wQuiet = now; return; }   /* coasting after a swipe */
+      if(!drag){ start(0, "wheel"); wx = 0; }
+      if(drag.id !== "wheel") return;
+      wx -= e.deltaX * (e.deltaMode === 1 ? 16 : 1);
+      follow(wx);
+      clearTimeout(wEnd);
+      wEnd = setTimeout(() => { if(drag && drag.id === "wheel"){ letGo(drag.last); wQuiet = Date.now(); } }, 120);
+      /* far enough: move on now rather than waiting for the swipe to stop */
+      if(Math.abs(wx) > W() * .2){ clearTimeout(wEnd); letGo(wx); wQuiet = now; }
+    }, {passive:false});
     /* Finger: each swipe picks one direction as soon as it starts moving and keeps it to the end. Mostly sideways
        slides the panels and stops the page scrolling; mostly up or down scrolls the page and leaves the panels alone. */
     let axis = "", t0 = null;
@@ -797,7 +837,6 @@ function initHome(){
       }, 6000);
     }
   }
-
 
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
