@@ -751,6 +751,12 @@ function initHome(){
     });
     addEventListener("pointermove", e => { if(drag && e.pointerId === drag.id) follow(e.clientX); });
     addEventListener("pointerup", e => { if(drag && e.pointerId === drag.id) letGo(e.clientX); });
+    /* If the browser interrupts the drag (it starts dragging a picture or text, the mouse is let go outside the
+       window, or the window loses focus), finish it from where the mouse last was, so the panels never get stuck
+       partway */
+    addEventListener("pointercancel", e => { if(drag && e.pointerId === drag.id) letGo(drag.last); });
+    addEventListener("blur", () => { if(drag && drag.id !== "touch") letGo(drag.last); });
+    row.addEventListener("dragstart", e => e.preventDefault());
     /* Finger: each swipe picks one direction as soon as it starts moving and keeps it to the end. Mostly sideways
        slides the panels and stops the page scrolling; mostly up or down scrolls the page and leaves the panels alone. */
     let axis = "", t0 = null;
