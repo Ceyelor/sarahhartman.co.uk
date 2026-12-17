@@ -151,8 +151,9 @@ body[data-page="home"] .panels{margin-top:-92px}
 .panel-img .slide.on{opacity:1}
 /* No card: the title, line and a square Explore button sit straight on the photo, in white with a soft shadow */
 .panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
-.panel-text .pill{border-radius:0;text-shadow:none;box-shadow:0 6px 24px rgba(0,0,0,.18);background:var(--bg);color:var(--fg)}   /* follows the theme: white in light mode, dark in dark mode */
-.panel-text .pill:hover{background:var(--tile)}
+.panel-text .pill{border-radius:0;text-shadow:none;color:var(--fg);   /* frosted glass like the top bar, light or dark with the theme */
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.12)}
+.panel-text .pill:hover{background:var(--glass-hover)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
 .panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px);align-items:flex-end;text-align:right}   /* right-hand panels line up on the right */
 /* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
