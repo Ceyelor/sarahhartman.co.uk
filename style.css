@@ -164,7 +164,7 @@ body[data-page="home"] main{position:relative}
 .panel-dots .dot::before{content:"";width:8px;height:8px;border-radius:4px;background:#fff;opacity:.5;transition:opacity .2s}
 .panel-dots .dot:hover::before{opacity:.8}
 /* Arrows: each sits in a tall clickable strip down that edge of the panel, stopping above the cards so they stay
-   clickable. Hovering (or tapping) the strip shades it softly from the edge in. The arrow stays halfway down the screen. */
+   clickable. Hovering the strip with a mouse shades it softly from the edge in (no shade on touch screens). The arrow stays halfway down the screen. */
 .parrow{position:absolute;top:-90px;z-index:4;height:calc(100vh - 230px);height:calc(100svh - 230px);width:clamp(56px,8vw,140px);padding:0;border:0;background:none;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
 .parrow[data-step="-1"]{left:0}
 .parrow[data-step="1"]{right:0}
@@ -177,8 +177,7 @@ body[data-page="home"] main{position:relative}
 :root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.45}
 .parrow[data-step="-1"]::before{background:linear-gradient(to right,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0))}
 .parrow[data-step="1"]::before{background:linear-gradient(to left,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0))}
-@media (hover:hover){.parrow:hover::before{opacity:1}.parrow:hover svg{opacity:1}}
-.parrow:active::before,.parrow.flash::before{opacity:1;transition-duration:.1s}   /* touch: a quick shade when tapped */
+@media (hover:hover) and (pointer:fine){.parrow:hover::before{opacity:1}.parrow:hover svg{opacity:1}}
 .panel-dots .dot-bar{position:absolute;top:11px;left:0;height:8px;border-radius:4px;background:#fff;pointer-events:none}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}

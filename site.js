@@ -693,7 +693,6 @@ function initHome(){
     let lastDrag = 0;
     document.querySelectorAll(".parrow").forEach(b => b.addEventListener("click", () => {
       if(Date.now() - lastDrag < 400) return;   /* the end of a swipe that started on the strip isn't a tap */
-      b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 250);
       step(+b.dataset.step);
     }));
     /* Left and right arrow keys move between panels too */
