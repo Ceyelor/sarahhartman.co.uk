@@ -149,10 +149,10 @@ body[data-page="home"] .panels{margin-top:-92px}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
-/* The info card */
-.panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;
-  padding:clamp(18px,1.8vw,26px) clamp(20px,2vw,30px);border-radius:0;color:var(--fg);
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
+/* No card: just a square Explore button in the corner (the title and line are kept for screen readers only) */
+.panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;color:var(--fg)}
+.panel-text h2,.panel-text p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.panel-text .pill{border-radius:0;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
 .panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px)}
 /* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
@@ -165,13 +165,11 @@ body[data-page="home"] .panels{margin-top:-92px}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
 @media (max-width:560px){
-  /* phones: 3:4 portrait panels with a slim one-row card (title and line, round arrow button), and the whole panel is tappable */
+  /* phones: 3:4 portrait panels, the whole panel is tappable */
   .panel{min-height:0;height:auto;aspect-ratio:3/4;cursor:pointer}
-  .panel:nth-child(n) .panel-text{left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 12px 12px 16px}
-  .panel-text h2{font-size:20px;grid-column:1;grid-row:1}
-  .panel-text p{grid-column:1;grid-row:2;margin:2px 0 0;font-size:13px}
-  .panel-text .pill{grid-column:2;grid-row:1 / span 2;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0}
-  .panel-text .pill svg{width:18px;height:18px}
+  .panel:nth-child(odd) .panel-text{left:16px}
+  .panel:nth-child(even) .panel-text{right:16px}
+  .panel:nth-child(n) .panel-text{bottom:16px}
   .pill{height:40px;padding:0 14px;font-size:14px}
 }
 
