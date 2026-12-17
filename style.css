@@ -163,11 +163,21 @@ body[data-page="home"] main{position:relative}
 .panel-dots .dot{width:26px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .panel-dots .dot::before{content:"";width:8px;height:8px;border-radius:4px;background:#fff;opacity:.5;transition:opacity .2s}
 .panel-dots .dot:hover::before{opacity:.8}
-.parrow{position:absolute;top:calc(50vh - 90px);top:calc(50svh - 90px);transform:translateY(-50%);z-index:4;width:48px;height:64px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:#fff;opacity:.9;transition:opacity .2s;filter:drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 6px rgba(0,0,0,.35))}   /* the panels start 90px above main, behind the bar */
-.parrow[data-step="-1"]{left:clamp(4px,1.5vw,24px)}
-.parrow[data-step="1"]{right:clamp(4px,1.5vw,24px)}
-.parrow:hover{opacity:1}
-.parrow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Arrows: each sits in a tall clickable strip down that edge of the panel, stopping above the cards so they stay
+   clickable. Hovering the strip with a mouse shades it softly from the edge in (no shade on touch screens). The arrow stays halfway down the screen. */
+.parrow{position:absolute;top:-90px;z-index:4;height:calc(100vh - 230px);height:calc(100svh - 230px);width:clamp(56px,8vw,140px);padding:0;border:0;background:none;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
+.parrow[data-step="-1"]{left:0}
+.parrow[data-step="1"]{right:0}
+.parrow svg{position:absolute;top:calc(50vh - 14px);top:calc(50svh - 14px);left:50%;margin-left:-14px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  opacity:.9;filter:drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 6px rgba(0,0,0,.35));transition:opacity .25s}
+.parrow::before{content:"";position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;opacity:0;transition:opacity .3s ease;pointer-events:none}   /* full screen height so the shade isn't cut off; clicks still only count on the strip */
+/* The shade follows light/dark mode: a soft white wash in light mode, a soft dark one in dark mode */
+.parrow{--shade:255,255,255;--shade-a:.5}
+:root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.32}
+/* A soft half-circle glowing out from the edge around the arrow, as tall as it can be while just missing the corner buttons at the top (they end 62px down); eased stops so it fades out with no visible edge */
+.parrow[data-step="-1"]::before{background:radial-gradient(90% calc(50vh - 72px) at 0 50vh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%);background:radial-gradient(90% calc(50svh - 72px) at 0 50svh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%)}
+.parrow[data-step="1"]::before{background:radial-gradient(90% calc(50vh - 72px) at 100% 50vh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%);background:radial-gradient(90% calc(50svh - 72px) at 100% 50svh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%)}
+@media (hover:hover) and (pointer:fine){.parrow:hover::before{opacity:1}.parrow:hover svg{opacity:1}}
 .panel-dots .dot-bar{position:absolute;top:11px;left:0;height:8px;border-radius:4px;background:#fff;pointer-events:none}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
@@ -191,7 +201,8 @@ body[data-page="home"] main{position:relative}
   /* phones: slim one-row card (title and line, round arrow button) with the dots under it; only the arrow button opens the page */
   .panel{min-height:0}
   .panel-dots{bottom:10px}
-  .parrow{top:calc(50vh - 104px);top:calc(50svh - 104px)}   /* phones: the panels start 104px above main */
+  .parrow{top:-104px;height:calc(100vh - 150px);height:calc(100svh - 150px)}   /* phones: the panels start 104px above main; strips stop above the card */
+  .parrow svg{top:calc(50vh - 14px);top:calc(50svh - 14px)}
   .panel:nth-child(n) .panel-text{left:10px;right:10px;bottom:50px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 12px 12px 16px}
   .panel-text h2{font-size:20px;grid-column:1;grid-row:1}
   .panel-text p{grid-column:1;grid-row:2;margin:2px 0 0;font-size:13px}
