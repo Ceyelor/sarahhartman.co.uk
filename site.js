@@ -31,7 +31,7 @@ const ABOUT_STACK = ["Photos/About/Stack/DSC02681.jpg", "Photos/About/Stack/DSC0
    mp4 is needed; webm (smaller), phone (a 3:4 cut for phones) and poster (shown while it loads) are optional. Set mp4 to "" to go back to the picture. */
 const HOME_VIDEO = {mp4:"Videos/Home/montage-loop.mp4", webm:"Videos/Home/montage-loop.webm", phone:"Videos/Home/montage-loop-phone.mp4", poster:"Videos/Home/montage-loop.jpg"};
 
-/* Your Tidal playlist, played from the music button in the strip of buttons on the right edge (the address from Tidal's embed code; "" hides the button). */
+/* Your Tidal playlist, played from the music button in the buttons at the right of the top bar (the address from Tidal's embed code; "" hides the button). */
 const TIDAL_PLAYLIST = "https://embed.tidal.com/playlists/2f291b97-1e67-47ef-9314-73d0214b318a";
 
 /* ============ END EDIT SECTION ============ */
@@ -59,7 +59,7 @@ const socials = [
   ["Instagram", SITE.instagram, icons.instagram, true],
   ["YouTube", SITE.youtube, icons.youtube, true]
 ].map(([l,h,i,ext]) => `<a href="${esc(h)}" aria-label="${l}" title="${l}"${ext?' target="_blank" rel="noopener"':''}>${i}</a>`).join("");
-/* The same links with their names, for the social links box (opened from the strip of buttons on the right edge) */
+/* The same links with their names, for the social links box (opened from the buttons at the right of the top bar) */
 const socialLinks = [
   ["Email", "mailto:" + SITE.email, icons.email, false],
   ["Instagram", SITE.instagram, icons.instagram, true],
@@ -85,8 +85,8 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
     </nav>
   </div>`;
-/* A small frosted strip of buttons on the right edge of the screen, halfway down: Tidal playlist and social links
-   (each opens a small frosted box to its left), then snow and light/dark. On phones they live in the menu instead. */
+/* Buttons at the right end of the top bar: Tidal playlist and social links (each opens a small frosted box underneath),
+   then snow and light/dark. On phones they live in the menu instead. */
 $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   <div class="corner corner-l">
     ${TIDAL_PLAYLIST ? `<button class="cbtn" type="button" aria-label="Playlist" aria-expanded="false" aria-controls="playlist">
@@ -248,6 +248,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
       else if(dy > 6) header.classList.add("hide");
       else if(dy < -6) header.classList.remove("hide");
       if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
+      const tools = $(".side-tools"); if(tools) tools.classList.toggle("hide", header.classList.contains("hide") && !tools.querySelector(".pop:not([hidden])"));   /* the buttons hide and return with the bar */
       ticking = false;
     });
   }, {passive:true});
