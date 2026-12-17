@@ -34,7 +34,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 .theme .moon{display:none}
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
-.pop{position:absolute;top:calc(100% + 18px);right:0;padding:8px;border-radius:0;
+.pop{position:absolute;top:calc(100% + 18px);right:0;padding:8px;border-radius:10px;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .pop[hidden]{display:none}
 .playlist{width:min(500px,calc(100vw - 24px))}
@@ -102,12 +102,12 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 
 /* Videography: one video per row in a centred column, newest first, each with a frosted title card joined underneath */
 .videos{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);max-width:960px;margin:0 auto;padding:8px 0 clamp(40px,6vw,72px)}   /* extra room between the last video and the footer */
-.vitem{display:flex;flex-direction:column;gap:0;border-radius:0;   /* the title card is joined to the bottom of the video, */
+.vitem{display:flex;flex-direction:column;gap:0;border-radius:0 0 12px 12px;   /* the title card is joined to the bottom of the video, */
   box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}   /* and one shadow wraps both */
 .vmedia{aspect-ratio:16/9;background:#000;overflow:hidden}
 .vmedia video,.vmedia iframe{display:block;border:0;width:100%;height:100%;object-fit:contain;background:#000}
 .vmedia.empty{display:grid;place-items:center;color:var(--muted);font-size:15px}
-.vinfo{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(16px,1.6vw,22px) clamp(18px,2vw,26px);border-radius:0;
+.vinfo{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(16px,1.6vw,22px) clamp(18px,2vw,26px);border-radius:0 0 12px 12px;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .vtitle{font-weight:500;font-size:clamp(20px,1.8vw,26px);letter-spacing:-.01em;line-height:1.2;margin:0}
 .vmeta{color:var(--soft);margin:6px 0 0;font-size:15px}
@@ -151,7 +151,7 @@ body[data-page="home"] .panels{margin-top:-92px}
 .panel-img .slide.on{opacity:1}
 /* No card: the title, line and a square Explore button sit straight on the photo, in white with a soft shadow */
 .panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
-.panel-text .pill{border-radius:0;text-shadow:none;color:var(--fg);   /* frosted glass like the top bar, light or dark with the theme */
+.panel-text .pill{border-radius:6px;text-shadow:none;color:var(--fg);   /* frosted glass like the top bar, light or dark with the theme */
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.12)}
 .panel-text .pill:hover{background:var(--glass-hover)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
@@ -178,7 +178,7 @@ body[data-page="home"] .panels{margin-top:-92px}
 
 /* About */
 /* About: round avatar with name and role beside it, the text beneath */
-.about{max-width:720px;margin:0 auto;padding:clamp(18px,2.6vw,28px);border-radius:0;   /* one square frosted card holding everything, like the home page cards */
+.about{max-width:720px;margin:0 auto;padding:clamp(18px,2.6vw,28px);border-radius:12px;   /* one rounded frosted card holding everything, like the home page cards */
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
 .about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px)}
 /* A thin divider between the profile and the text: a line across on phones, a line down the middle on wider screens */
