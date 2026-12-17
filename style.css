@@ -172,11 +172,11 @@ body[data-page="home"] main{position:relative}
   opacity:.9;filter:drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 6px rgba(0,0,0,.35));transition:opacity .25s}
 .parrow::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
 /* The shade follows light/dark mode: a soft white wash in light mode, a soft dark one in dark mode */
-.parrow{--shade:255,255,255;--shade-a:.7}
-:root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.5}
-/* A soft half-circle glowing out from the edge around the arrow, clear of the corner buttons at the top */
-.parrow[data-step="-1"]::before{background:radial-gradient(100% 26vh at 0 50vh,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0));background:radial-gradient(100% 26svh at 0 50svh,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0))}
-.parrow[data-step="1"]::before{background:radial-gradient(100% 26vh at 100% 50vh,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0));background:radial-gradient(100% 26svh at 100% 50svh,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0))}
+.parrow{--shade:255,255,255;--shade-a:.5}
+:root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.32}
+/* A soft half-circle glowing out from the edge around the arrow, clear of the corner buttons at the top; eased stops so it fades out with no visible edge */
+.parrow[data-step="-1"]::before{background:radial-gradient(90% 30vh at 0 50vh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%);background:radial-gradient(90% 30svh at 0 50svh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%)}
+.parrow[data-step="1"]::before{background:radial-gradient(90% 30vh at 100% 50vh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%);background:radial-gradient(90% 30svh at 100% 50svh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%)}
 @media (hover:hover) and (pointer:fine){.parrow:hover::before{opacity:1}.parrow:hover svg{opacity:1}}
 .panel-dots .dot-bar{position:absolute;top:11px;left:0;height:8px;border-radius:4px;background:#fff;pointer-events:none}
 /* Photography slideshow: photos cross-fade every 10 seconds */
