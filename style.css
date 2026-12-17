@@ -120,7 +120,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .navopen .burger span:nth-child(2){opacity:0}
 .navopen .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 
-/* Home: three full-width panels (edge to edge, square corners), each filling the screen, side by side (see below). Each has a rounded frosted card with its title, a line of info and an Explore button,
+/* Home: three full-width panels (edge to edge, square corners) stacked touching each other, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded frosted card with its title, a line of info and an Explore button,
    in alternating bottom corners: left, right, left. Only the buttons are links. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
 /* Each panel is exactly one screen tall; the first starts at the very top, behind the floating bar (12px gap + 50px bar + 28px space below it) */
@@ -132,8 +132,8 @@ body[data-page="home"] .panels{margin-top:-90px}
 .panel-img video{opacity:0;transition:opacity .6s ease}
 .panel-img video.on{opacity:1}
 #panel-about .panel-img img{object-position:50% 72%} /* site.js fine-tunes this so Sarah and the dog sit in the middle */
-/* About panel photo stack: the photos fill the panel; each time the panel comes into view, the next two
-   pop in one after another like frames of a little flipbook */
+/* About panel photo stack: the photos fill the panel; the first time the panel comes into view, the next two
+   pop in one after another like frames of a little flipbook, then it stays on the last photo until the page is reloaded */
 .panel.stack .panel-img img{transition:opacity .12s linear}
 .panel.stack .panel-img img+img{opacity:0}
 .panel.stack.played .panel-img img+img{opacity:1}
@@ -144,44 +144,7 @@ body[data-page="home"] .panels{margin-top:-90px}
 /* A very subtle shadow fading out from the corner the info card sits in */
 .panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
-.panel.card-right::after{background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
-/* Home panels sit side by side, each filling the screen. site.js slides them with transforms (smooth even while the page is busy loading photos), and handles sideways swipes itself, hence pan-y: the browser only handles up and down */
-.panels{touch-action:pan-y;flex-direction:row;overflow:hidden}
-.panels>.panel{flex:0 0 100%;will-change:transform;transform:translate3d(0,0,0)}
-.panels.moving>.panel{transition:transform .55s cubic-bezier(.22,.61,.36,1)}
-
-/* Mouse: drag the panels sideways (site.js); a grab hand shows you can, and pictures can't be picked up while dragging */
-@media (pointer:fine){.panels{cursor:grab}.panels .panel-text{cursor:auto}}
-.panels.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.panels img,.panels video{-webkit-user-drag:none;user-select:none}
-/* Dots at the bottom middle at the bottom middle: which panel you're on (click one to jump to it); the current one is a longer bar */
-body[data-page="home"] main{position:relative}
-.panel-dots{position:absolute;left:50%;bottom:clamp(16px,3vw,48px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px;padding:0 8px;height:30px;
-  filter:drop-shadow(0 0 3px rgba(0,0,0,.45))}   /* no box: white dots with a soft shadow so they show on light and dark photos */
-/* Faint dots, one per panel, and one dark bar over the current one. As you swipe, the bar's front edge stretches
-   across to the next dot first, so the two briefly merge into one long bar, then its back edge catches up (site.js moves it with the swipe) */
-.panel-dots .dot{width:26px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-.panel-dots .dot::before{content:"";width:8px;height:8px;border-radius:4px;background:#fff;opacity:.5;transition:opacity .2s}
-.panel-dots .dot:hover::before{opacity:.8}
-/* Arrows: each sits in a tall clickable strip down that edge of the panel, stopping above the cards so they stay
-   clickable. Hovering the strip with a mouse shades it softly from the edge in (no shade on touch screens). The arrow stays halfway down the screen. */
-.parrow{position:absolute;top:-90px;z-index:4;height:calc(100vh - 230px);height:calc(100svh - 230px);width:clamp(56px,8vw,140px);padding:0;border:0;background:none;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
-.parrow[data-step="-1"]{left:calc(50% - 50vw)}   /* the screen edge, even where main is narrower than the screen */
-.parrow[data-step="1"]{right:calc(50% - 50vw)}
-.parrow svg{position:absolute;top:calc(50vh - 14px);top:calc(50svh - 14px);left:50%;margin-left:-14px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
-  opacity:.9;filter:drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 6px rgba(0,0,0,.35));transition:opacity .25s}
-.parrow::before{content:"";position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;opacity:0;transition:opacity .3s ease;pointer-events:none}   /* full screen height so the shade isn't cut off; clicks still only count on the strip */
-/* The arrows sit right at the screen edges (the strip behind them stays wide, so it's still easy to click) */
-.parrow[data-step="-1"] svg{left:12px;margin-left:0}
-.parrow[data-step="1"] svg{left:auto;right:12px;margin-left:0}
-/* The shade follows light/dark mode: a soft white wash in light mode, a soft dark one in dark mode */
-.parrow{--shade:255,255,255;--shade-a:.5}
-:root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.32}
-/* A soft half-circle glowing out from the edge around the arrow, as tall as it can be while just missing the corner buttons at the top (they end 62px down); eased stops so it fades out with no visible edge */
-.parrow[data-step="-1"]::before{background:radial-gradient(90% calc(50vh - 72px) at 0 50vh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%);background:radial-gradient(90% calc(50svh - 72px) at 0 50svh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%)}
-.parrow[data-step="1"]::before{background:radial-gradient(90% calc(50vh - 72px) at 100% 50vh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%);background:radial-gradient(90% calc(50svh - 72px) at 100% 50svh,rgba(var(--shade),var(--shade-a)) 0%,rgba(var(--shade),calc(var(--shade-a) * .72)) 22%,rgba(var(--shade),calc(var(--shade-a) * .42)) 44%,rgba(var(--shade),calc(var(--shade-a) * .18)) 66%,rgba(var(--shade),calc(var(--shade-a) * .05)) 84%,rgba(var(--shade),0) 100%)}
-@media (hover:hover) and (pointer:fine){.parrow:hover::before{opacity:1}.parrow:hover svg{opacity:1}}
-.panel-dots .dot-bar{position:absolute;top:11px;left:0;height:8px;border-radius:4px;background:#fff;pointer-events:none}
+.panel:nth-child(even)::after{background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
@@ -189,8 +152,8 @@ body[data-page="home"] main{position:relative}
 .panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;
   padding:clamp(18px,1.8vw,26px) clamp(20px,2vw,30px);border-radius:12px;color:var(--fg);
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
-.panel .panel-text{left:clamp(16px,3vw,48px)}
-.panel.card-right .panel-text{left:auto;right:clamp(16px,3vw,48px)}
+.panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
+.panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px)}
 /* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
 .card-mark{position:absolute;left:0;right:0;bottom:0;pointer-events:none;visibility:hidden}
 /* Home cards simply sit in place (no fade or slide) */
@@ -201,12 +164,9 @@ body[data-page="home"] main{position:relative}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
 @media (max-width:560px){
-  /* phones: slim one-row card (title and line, round arrow button) with the dots under it; only the arrow button opens the page */
-  .panel{min-height:0}
-  .panel-dots{bottom:10px}
-  .parrow{top:-104px;height:calc(100vh - 150px);height:calc(100svh - 150px)}   /* phones: the panels start 104px above main; strips stop above the card */
-  .parrow svg{top:calc(50vh - 14px);top:calc(50svh - 14px)}
-  .panel:nth-child(n) .panel-text{left:10px;right:10px;bottom:50px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 12px 12px 16px}
+  /* phones: 3:4 portrait panels with a slim one-row card (title and line, round arrow button), and the whole panel is tappable */
+  .panel{min-height:0;height:auto;aspect-ratio:3/4;cursor:pointer}
+  .panel:nth-child(n) .panel-text{left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 12px 12px 16px}
   .panel-text h2{font-size:20px;grid-column:1;grid-row:1}
   .panel-text p{grid-column:1;grid-row:2;margin:2px 0 0;font-size:13px}
   .panel-text .pill{grid-column:2;grid-row:1 / span 2;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0}
