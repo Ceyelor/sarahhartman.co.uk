@@ -269,4 +269,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Questrial everywhere, titles included */
+/* Questrial everywhere; titles in bold (Questrial has one weight, so the browser draws the bold) */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-weight:700}
