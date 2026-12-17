@@ -171,6 +171,9 @@ body[data-page="home"] main{position:relative}
 .parrow svg{position:absolute;top:calc(50vh - 14px);top:calc(50svh - 14px);left:50%;margin-left:-14px;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
   opacity:.9;filter:drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 6px rgba(0,0,0,.35));transition:opacity .25s}
 .parrow::before{content:"";position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;opacity:0;transition:opacity .3s ease;pointer-events:none}   /* full screen height so the shade isn't cut off; clicks still only count on the strip */
+/* The arrows sit right at the screen edges (the strip behind them stays wide, so it's still easy to click) */
+.parrow[data-step="-1"] svg{left:12px;margin-left:0}
+.parrow[data-step="1"] svg{left:auto;right:12px;margin-left:0}
 /* The shade follows light/dark mode: a soft white wash in light mode, a soft dark one in dark mode */
 .parrow{--shade:255,255,255;--shade-a:.5}
 :root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.32}
