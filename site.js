@@ -633,8 +633,11 @@ function initHome(){
     const W = () => row.clientWidth || 1;
     const at = () => Math.round(row.scrollLeft / W());
     row.insertAdjacentHTML("afterend", `<div class="panel-dots" aria-label="Panels">${panels.map(p =>
-      `<button type="button" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
-    const dots = [...document.querySelectorAll(".panel-dots button")];
+      `<button type="button" class="dot" aria-label="${esc(p.querySelector("h2").textContent)}"></button>`).join("")}</div>`);
+    const dots = [...document.querySelectorAll(".panel-dots .dot")];
+    /* Left and right arrow buttons, halfway down the left and right edges of the screen */
+    $(".panel-dots").insertAdjacentHTML("afterend", `<button type="button" class="parrow" data-step="-1" aria-label="Previous panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`);
+    $(".panel-dots").insertAdjacentHTML("afterend", `<button type="button" class="parrow" data-step="1" aria-label="Next panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`);
     /* The dark bar over the current dot. Between two neighbouring panels its front edge runs ahead to the next dot during
        the first half of the swipe (the two dots merge into one long bar) and its back edge follows in the second half.
        Going round from the last panel to the first, it shrinks away on the last dot and grows back on the first. */
@@ -687,6 +690,7 @@ function initHome(){
     const go = el => { if(el){ hold(); row.scrollTo({left: el.offsetLeft, behavior: "smooth"}); } };
     const step = n => go(dom()[at() + n]);
     dots.forEach((d, i) => d.addEventListener("click", () => go(panels[i])));
+    document.querySelectorAll(".parrow").forEach(b => b.addEventListener("click", () => step(+b.dataset.step)));
     /* Left and right arrow keys move between panels too */
     addEventListener("keydown", e => {
       if((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.target.closest("input,textarea,iframe")) return;
