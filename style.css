@@ -269,4 +269,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Inter everywhere, titles included */
+/* Inter everywhere, titles included; titles in bold */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-weight:700}
