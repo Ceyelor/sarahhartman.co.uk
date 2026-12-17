@@ -269,5 +269,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Titles in Merriweather, everything else Inter */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Merriweather",Georgia,serif;letter-spacing:0}
+/* Titles in Playfair Display, everything else Inter */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Playfair Display",Georgia,serif;letter-spacing:0}
