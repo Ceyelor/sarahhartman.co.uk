@@ -172,11 +172,13 @@ body[data-page="home"] main{position:relative}
   opacity:.9;filter:drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 6px rgba(0,0,0,.35));transition:opacity .25s}
 .parrow::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s ease;
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 120px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 120px),transparent)}   /* the shade fades out towards the card */
-.parrow[data-step="-1"]::before{background:linear-gradient(to right,rgba(0,0,0,.35),rgba(0,0,0,0))}
-.parrow[data-step="1"]::before{background:linear-gradient(to left,rgba(0,0,0,.35),rgba(0,0,0,0))}
+/* The shade follows light/dark mode: a soft white wash in light mode, a soft dark one in dark mode */
+.parrow{--shade:255,255,255;--shade-a:.5}
+:root[data-theme="dark"] .parrow{--shade:0,0,0;--shade-a:.45}
+.parrow[data-step="-1"]::before{background:linear-gradient(to right,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0))}
+.parrow[data-step="1"]::before{background:linear-gradient(to left,rgba(var(--shade),var(--shade-a)),rgba(var(--shade),0))}
 @media (hover:hover){.parrow:hover::before{opacity:1}.parrow:hover svg{opacity:1}}
 .parrow:active::before,.parrow.flash::before{opacity:1;transition-duration:.1s}   /* touch: a quick shade when tapped */
-}
 .panel-dots .dot-bar{position:absolute;top:11px;left:0;height:8px;border-radius:4px;background:#fff;pointer-events:none}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
