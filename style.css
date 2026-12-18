@@ -53,12 +53,6 @@ header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-betwe
   padding:0 20px;transition:transform .3s ease}
 /* The bar is fully see-through at the top of the page; once scrolled it turns fully solid (white, or dark grey in dark mode) with a light shadow */
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:transparent;box-shadow:none;transition:background-color .3s,box-shadow .3s}
-/* Home page, at the very top: the bar sits clear over the photo, so its (normal colour) name, links and icons get a soft glow
-   in the page colour behind them (white in light mode, dark in dark mode) to stand out from the photo */
-:root{--halo:rgba(255,255,255,.85)}
-:root[data-theme="dark"]{--halo:rgba(0,0,0,.7)}
-body[data-page="home"] header:not(.scrolled):not(.navopen){text-shadow:0 0 6px var(--halo),0 0 14px var(--halo),0 0 24px var(--halo)}
-body[data-page="home"] header:not(.scrolled):not(.navopen) svg,body[data-page="home"] header:not(.scrolled):not(.navopen) .burger{filter:drop-shadow(0 0 3px var(--halo)) drop-shadow(0 0 8px var(--halo))}
 header{transition:transform .3s ease,color .3s}
 header.navopen::before,header.scrolled::before{background:var(--bar);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 html,body{overflow-x:clip}
