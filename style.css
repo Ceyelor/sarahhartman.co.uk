@@ -57,7 +57,7 @@ html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
-.brand{position:absolute;left:50%;transform:translateX(-50%)}   /* name centred on the screen */
+/* Name at the top left of the bar (social icons live in the footer) */
 .right{margin-left:auto}
 /* Social icons (Email, Instagram, YouTube) at the top left of the bar; no hover effect */
 .bar-social{display:flex;align-items:center;gap:14px}
@@ -176,7 +176,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
   body[data-page="home"] .panels{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:0}
   body[data-page="home"] .panel{display:flex;flex-direction:column;min-height:0}
   body[data-page="home"] .panel-img{flex:1 1 auto;min-height:0;aspect-ratio:auto}
-  body[data-page="home"] .site-footer{padding:40px 20px 24px}   /* a bit more room between the panel text and the copyright line */
+  body[data-page="home"] .site-footer{padding:40px 20px 24px}   /* a bit more room between the panel text and the footer */
+  body[data-page="home"] .footer-social{margin-bottom:12px}
 }
 @media (max-width:560px){
   /* phones: the panels stack one under another */
