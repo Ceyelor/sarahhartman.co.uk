@@ -87,7 +87,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:0;
   background:var(--glass);box-shadow:none}
 .switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:0;font-size:15px;color:var(--soft)}
-.switch a.on{background:var(--btn);color:var(--btn-fg)}
+.switch a.on{color:var(--fg);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}   /* the current tab is underlined, no background */
 .photos{transition:opacity .25s ease}
 .photos.fading{opacity:0}
 .photo{display:block;width:100%;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
