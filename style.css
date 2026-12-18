@@ -152,11 +152,9 @@ body[data-page="home"] .panels{margin-top:-92px}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
-/* A plain white card (no shadow) holds the title, line and a black Explore button, so the text stands out on the photo */
-.panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;
-  color:var(--fg);background:#fff;border-radius:12px;padding:clamp(18px,2vw,28px) clamp(20px,2.2vw,32px)}
-.panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
-.panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px);align-items:flex-end;text-align:right}   /* right-hand panels line up on the right */
+/* A plain white square-cornered box (no shadow), flush in the bottom-left corner of every panel, holds the title, line and a black Explore button, so the text stands out on the photo */
+.panel-text{position:absolute;bottom:0;left:0;z-index:3;display:flex;flex-direction:column;align-items:flex-start;
+  color:var(--fg);background:#fff;border-radius:0;padding:clamp(18px,2vw,28px) clamp(20px,2.2vw,32px)}
 /* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
 .card-mark{position:absolute;left:0;right:0;bottom:0;pointer-events:none;visibility:hidden}
 /* Home cards simply sit in place (no fade or slide) */
@@ -169,9 +167,6 @@ body[data-page="home"] .panels{margin-top:-92px}
 @media (max-width:560px){
   /* phones: 3:4 portrait panels, the whole panel is tappable */
   .panel{min-height:0;height:auto;aspect-ratio:3/4;cursor:pointer}
-  .panel:nth-child(odd) .panel-text{left:16px}
-  .panel:nth-child(even) .panel-text{right:16px}
-  .panel:nth-child(n) .panel-text{bottom:16px}
   .panel-text h2{font-size:32px}
   .panel-text p{margin:4px 0 14px;font-size:17px}
   .pill{height:40px;padding:0 14px;font-size:14px}
