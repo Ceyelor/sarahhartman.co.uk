@@ -10,22 +10,22 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:"Questrial",syste
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
-/* Top bar: a compact frosted-glass bar, 720 x 50, floating at the top centre */
-:root{--glass:rgba(255,255,255,.72);--glass-hover:rgba(255,255,255,.95);--blur:saturate(180%) blur(20px);--ring:rgba(0,0,0,.06);
+/* Top bar: a compact solid bar, 720 x 50, floating at the top centre */
+:root{--glass:#ffffff;--glass-hover:#f2f2f2;--ring:rgba(0,0,0,.06);
   --soft:#555;--dim:#b4b4b4;--hover:rgba(0,0,0,.04);--btn:#111;--btn-fg:#fff;--btn-hover:#333;--veil:rgba(255,255,255,.9)}
 /* Dark mode: chosen with the button in the top bar (remembered), otherwise follows the visitor's system setting.
    The inline script in each page's <head> sets data-theme on <html> before the page draws, so there's no white flash. */
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
-  --glass:rgba(30,30,30,.66);--glass-hover:rgba(45,45,45,.92);--ring:rgba(255,255,255,.09);
+  --glass:#1e1e1e;--glass-hover:#2a2a2a;--ring:rgba(255,255,255,.09);
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
-/* Corner buttons: frosted rounded-square buttons floating level with the top bar at the top of the page.
-   Top left: Tidal playlist and social links, each opening a small frosted box underneath. Top right: light/dark (sun in light mode, moon in dark). */
+/* Corner buttons: solid rounded-square buttons floating level with the top bar at the top of the page.
+   Top left: Tidal playlist and social links, each opening a small solid box underneath. Top right: light/dark (sun in light mode, moon in dark). */
 /* (Desktop) the four buttons sit at the left end of the top bar, and hide and return with it */
 .side-tools{position:fixed;left:16px;top:10px;z-index:31;display:flex;gap:4px;transition:transform .3s ease}
 .side-tools.hide{transform:translateY(calc(-100% - 24px))}
 .corner{position:relative;display:flex;gap:4px}
 .cbtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:6px;color:var(--fg);cursor:pointer;
-  background:none;transition:background .2s}   /* plain icons on the frosted bar */
+  background:none;transition:background .2s}   /* plain icons on the solid bar */
 .cbtn:hover,.cbtn.on{background:var(--hover)}
 .cbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 /* Snow: flakes fall over the page on a see-through layer that ignores clicks; the button stays highlighted while it's on */
@@ -35,7 +35,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
 .pop{position:absolute;top:calc(100% + 18px);left:0;padding:8px;border-radius:10px;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .pop[hidden]{display:none}
 .playlist{width:min(500px,calc(100vw - 24px))}
 .playlist iframe{display:block;width:100%;height:275px;border:0;border-radius:6px;color-scheme:light}
@@ -52,11 +52,9 @@ html.theming *,html.theming *::before{transition:background-color .3s,color .3s,
 header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:100%;height:64px;margin:0 0 28px;
   padding:0 20px 0 220px;transition:transform .3s ease}
-/* The glass sits on a layer behind the contents (so the Photography menu can be frosted too) */
+/* The glass sits on a layer behind the contents (solid colour) */
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);
-  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
-/* Browsers without blur get solid white */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){header::before{background:var(--bg)}}
+  box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 html,body{overflow-x:clip}
 header.hide{transform:translateY(calc(-100% - 14px))}
 .brand,.right{display:flex;align-items:center}
@@ -83,9 +81,9 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .photos[hidden]{display:none}
 /* Page title, centred above the photos */
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
-/* Digital / 35mm Film switcher under the title: frosted like the top bar, the current page in black like the Explore buttons */
+/* Digital / 35mm Film switcher under the title: solid like the top bar, the current page in black like the Explore buttons */
 .switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:10px;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
 .switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:6px;font-size:15px;color:var(--soft);transition:background .2s,color .2s}
 .switch a:hover{color:var(--fg);background:var(--hover)}
 .switch a.on{background:var(--btn);color:var(--btn-fg)}
@@ -102,7 +100,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .footer-social a{display:inline-flex;color:var(--fg)}
 .footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
 
-/* Videography: one video per row in a centred column, newest first, each with a frosted title card joined underneath */
+/* Videography: one video per row in a centred column, newest first, each with a solid title card joined underneath */
 .videos{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);max-width:960px;margin:0 auto;padding:8px 0 clamp(40px,6vw,72px)}   /* extra room between the last video and the footer */
 .vitem{display:flex;flex-direction:column;gap:0;border-radius:0 0 12px 12px;   /* the title card is joined to the bottom of the video, */
   box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}   /* and one shadow wraps both */
@@ -110,7 +108,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .vmedia video,.vmedia iframe{display:block;border:0;width:100%;height:100%;object-fit:contain;background:#000}
 .vmedia.empty{display:grid;place-items:center;color:var(--muted);font-size:15px}
 .vinfo{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(16px,1.6vw,22px) clamp(18px,2vw,26px);border-radius:0 0 12px 12px;
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  background:var(--glass)}
 .vtitle{font-weight:500;font-size:clamp(20px,1.8vw,26px);letter-spacing:-.01em;line-height:1.2;margin:0}
 .vmeta{color:var(--soft);margin:6px 0 0;font-size:15px}
 .vdesc{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--soft)}
@@ -123,7 +121,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .navopen .burger span:nth-child(2){opacity:0}
 .navopen .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 
-/* Home: three full-width panels (edge to edge, square corners) stacked touching each other, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded frosted card with its title, a line of info and an Explore button,
+/* Home: three full-width panels (edge to edge, square corners) stacked touching each other, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded solid card with its title, a line of info and an Explore button,
    in alternating bottom corners: left, right, left. Only the buttons are links. */
 .panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
 /* Each panel is exactly one screen tall; the first starts at the very top, behind the bar (64px bar + 28px space below it) */
@@ -153,8 +151,8 @@ body[data-page="home"] .panels{margin-top:-92px}
 .panel-img .slide.on{opacity:1}
 /* No card: the title, line and a square Explore button sit straight on the photo, in white with a soft shadow */
 .panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
-.panel-text .pill{border-radius:6px;text-shadow:none;color:var(--fg);   /* frosted glass like the top bar, light or dark with the theme */
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.12)}
+.panel-text .pill{border-radius:6px;text-shadow:none;color:var(--fg);   /* solid like the top bar, light or dark with the theme */
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.12)}
 .panel-text .pill:hover{background:var(--glass-hover)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
 .panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px);align-items:flex-end;text-align:right}   /* right-hand panels line up on the right */
@@ -180,8 +178,8 @@ body[data-page="home"] .panels{margin-top:-92px}
 
 /* About */
 /* About: round avatar with name and role beside it, the text beneath */
-.about{max-width:720px;margin:0 auto;padding:clamp(18px,2.6vw,28px);border-radius:12px;   /* one rounded frosted card holding everything, like the home page cards */
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
+.about{max-width:720px;margin:0 auto;padding:clamp(18px,2.6vw,28px);border-radius:12px;   /* one rounded solid card holding everything, like the home page cards */
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
 .about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px)}
 /* A thin divider between the profile and the text: a line across on phones, a line down the middle on wider screens */
 .about-text{margin-top:clamp(20px,3vw,28px);padding-top:clamp(20px,3vw,28px);border-top:1px solid var(--line)}
@@ -207,7 +205,7 @@ body[data-page="home"] .panels{margin-top:-92px}
 
 
 /* Single-photo viewer */
-/* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay frosted */
+/* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay solid */
 .viewer{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,28px);overflow:hidden;overflow:clip;
   background:var(--veil)}
 html:has(body.viewing){overflow:hidden}
@@ -231,11 +229,11 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 /* The arrows' clickable area runs the full height of the viewer, so they're easy to hit */
 .vnav{flex:none;align-self:stretch;width:clamp(44px,8vw,96px);min-height:48px;display:grid;place-items:center;padding:0}
 .vnav svg{width:22px;height:22px;box-sizing:content-box;padding:11px;border-radius:50%;color:var(--fg);
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08);transition:background .2s}
-.vnav:hover svg{background:var(--glass-hover)}   /* round frosted arrow buttons, like the top bar */
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08);transition:background .2s}
+.vnav:hover svg{background:var(--glass-hover)}   /* round solid arrow buttons, like the top bar */
 @media (max-width:560px){.vnav svg{width:18px;height:18px;padding:9px}}
 .vclose{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;font-size:14px;color:var(--fg);
-  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08)}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08)}
 .vclose svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 
 @media (max-width:560px){
@@ -263,7 +261,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   /* phones: name centred too, menu button on the right */
   nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;transform:none;min-width:160px;   /* as wide as the bar */
     flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
-    background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
+    background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
   .photos{--gap:6px}
