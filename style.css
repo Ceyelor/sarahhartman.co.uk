@@ -203,6 +203,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .about-social a{display:inline-flex;color:var(--fg)}
 .about-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
+.about-text p:last-child{margin-bottom:0}
 .about-text > :last-child{margin-bottom:0}
 .about-links .pill{border-radius:0}   /* square buttons on the About page */
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
