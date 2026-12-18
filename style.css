@@ -98,7 +98,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .site-footer{text-align:center;font-size:13px;line-height:1;color:var(--muted);padding:32px 20px}
 /* Social links above the copyright line: 22px icons like the About tile */
 .footer-social{display:flex;justify-content:center;gap:16px;margin-bottom:18px}
-.footer-social a{display:inline-flex;color:var(--fg)}
+.footer-social a{display:inline-flex;color:var(--muted)}   /* same grey as the description text */
 .footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
 
 /* Videography: one video per row in a centred column, newest first, each with a solid title card joined underneath */
@@ -201,7 +201,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .about-role{margin:4px 0 0;font-size:16px;color:var(--muted)}
 /* Social links in the About tile: 22px icons, always black */
 .about-social{display:flex;gap:16px;margin-top:14px}
-.about-social a{display:inline-flex;color:var(--fg)}
+.about-social a{display:inline-flex;color:var(--muted)}   /* same grey as the role line */
 .about-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
 .about-text p:last-child{margin-bottom:0}
