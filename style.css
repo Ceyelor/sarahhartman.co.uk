@@ -277,5 +277,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Questrial everywhere; titles in bold (Questrial has one weight, so the browser draws the bold) */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-weight:700}
+/* Titles in Instrument Serif (one weight, so no bold); everything else Questrial */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0}
