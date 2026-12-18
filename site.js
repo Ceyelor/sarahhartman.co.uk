@@ -84,6 +84,7 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(isPhoto)}" href="/photography/">Photography</a>
       <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
+      <div class="menu-social" aria-label="Social links">${socials}</div>
     </nav>
   </div>`;
 /* Buttons at the right end of the top bar: social links and Tidal playlist (each opens a small frosted box underneath),

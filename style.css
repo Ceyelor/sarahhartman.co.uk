@@ -53,9 +53,12 @@ header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-betwe
   padding:0 20px;transition:transform .3s ease}
 /* The bar is fully see-through at the top of the page; once scrolled it turns fully solid (white, or dark grey in dark mode) with a light shadow */
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:transparent;box-shadow:none;transition:background-color .3s,box-shadow .3s}
-/* Home page, at the very top: the bar sits clear over the photo, so its name, links and icons turn white with a soft shadow (like the panel titles) */
-body[data-page="home"] header:not(.scrolled):not(.navopen){--fg:#fff;--dim:rgba(255,255,255,.6);color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.35),0 0 2px rgba(0,0,0,.2)}
-body[data-page="home"] header:not(.scrolled):not(.navopen) svg,body[data-page="home"] header:not(.scrolled):not(.navopen) .burger{filter:drop-shadow(0 1px 4px rgba(0,0,0,.35))}
+/* Home page, at the very top: the bar sits clear over the photo, so its (normal colour) name, links and icons get a soft glow
+   in the page colour behind them (white in light mode, dark in dark mode) to stand out from the photo */
+:root{--halo:rgba(255,255,255,.85)}
+:root[data-theme="dark"]{--halo:rgba(0,0,0,.7)}
+body[data-page="home"] header:not(.scrolled):not(.navopen){text-shadow:0 0 6px var(--halo),0 0 14px var(--halo),0 0 24px var(--halo)}
+body[data-page="home"] header:not(.scrolled):not(.navopen) svg,body[data-page="home"] header:not(.scrolled):not(.navopen) .burger{filter:drop-shadow(0 0 3px var(--halo)) drop-shadow(0 0 8px var(--halo))}
 header{transition:transform .3s ease,color .3s}
 header.navopen::before,header.scrolled::before{background:var(--bar);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 html,body{overflow-x:clip}
@@ -69,6 +72,7 @@ nav.tabs{display:flex;align-items:center;gap:0}
 .bar-social a{display:inline-flex;color:var(--fg);transition:color .2s}
 .bar-social:has(a:hover) a{color:var(--dim)}
 .bar-social a:hover{color:var(--fg) !important}
+.menu-social{display:none}   /* phones only: the social icons sit under the page links in the menu */
 .bar-social svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 /* No buttons in the bar: links/music/snow/dark mode buttons are gone on desktop and from the phone menu (snow stays on, dark mode follows the device) */
 .side-tools,.menu-tools{display:none !important}
@@ -268,7 +272,10 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
-  .bar-social{gap:10px}   /* phones: a little tighter so the icons keep clear of the centred name */
+  .bar-social{display:none}   /* phones: the social icons live in the menu, under the page links */
+  .menu-social{display:flex;justify-content:flex-end;gap:18px;align-self:stretch;margin-top:6px;padding:14px 14px 4px;border-top:1px solid var(--ring)}
+  .menu-social a{display:inline-flex;color:var(--fg)}
+  .menu-social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
   /* phones: name centred too, menu button on the right */
   nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;transform:none;min-width:160px;   /* as wide as the bar */
     flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
