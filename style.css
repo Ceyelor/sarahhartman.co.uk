@@ -55,7 +55,7 @@ header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-betwe
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);box-shadow:none}
 html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
-.name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
+.name{font-size:20px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
 /* Name at the top left of the bar (social icons live in the footer) */
 .right{margin-left:auto}
@@ -66,10 +66,11 @@ nav.tabs{display:flex;align-items:center;gap:0}
 .bar-social svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 /* No buttons in the bar: links/music/snow/dark mode buttons are gone on desktop and from the phone menu (snow stays on, dark mode follows the device) */
 .side-tools,.menu-tools{display:none !important}
-nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
+nav.tabs a.tab{display:block;padding:6px 10px;font-size:16px;letter-spacing:.04em;text-transform:uppercase;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
 /* Top bar links are all black, with no hover effect */
 nav.tabs a{color:var(--fg)}
+nav.tabs a.tab.on{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}   /* the current page is underlined, like the Photography tabs */
 
 main{padding:0 clamp(12px,3vw,40px);max-width:1600px;margin:0 auto;width:100%;flex:1 0 auto}
 /* Photography and Videography use nearly the full width: a slim 12px margin at the sides */
@@ -87,7 +88,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:0;
   background:var(--glass);box-shadow:none}
 .switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:0;font-size:15px;color:var(--soft)}
-.switch a.on{background:var(--btn);color:var(--btn-fg)}
+.switch a.on{color:var(--fg);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}   /* the current tab is underlined, no background */
 .photos{transition:opacity .25s ease}
 .photos.fading{opacity:0}
 .photo{display:block;width:100%;padding:0;border:0;background:var(--tile);cursor:zoom-in;overflow:hidden}
@@ -98,8 +99,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .site-footer{text-align:center;font-size:13px;line-height:1;color:var(--muted);padding:32px 20px}
 /* Social links above the copyright line: 22px icons like the About tile */
 .footer-social{display:flex;justify-content:center;gap:16px;margin-bottom:18px}
-.footer-social a{display:inline-flex;color:var(--fg)}
-.footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
+.footer-social a{display:inline-flex;color:var(--muted)}   /* same grey as the description text */
+.footer-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}   /* same space above and below the line */
 
 /* Videography: one video per row in a centred column, newest first, each with a solid title card joined underneath */
 .videos{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);max-width:960px;margin:0 auto;padding:8px 0 clamp(40px,6vw,72px)}   /* extra room between the last video and the footer */
@@ -201,8 +202,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .about-role{margin:4px 0 0;font-size:16px;color:var(--muted)}
 /* Social links in the About tile: 22px icons, always black */
 .about-social{display:flex;gap:16px;margin-top:14px}
-.about-social a{display:inline-flex;color:var(--fg)}
-.about-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.about-social a{display:inline-flex;color:var(--muted)}   /* same grey as the role line */
+.about-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
 .about-text p:last-child{margin-bottom:0}
 .about-text > :last-child{margin-bottom:0}

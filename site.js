@@ -50,7 +50,7 @@ if(PAGE === "home" && OLD[oldHash]) location.replace(OLD[oldHash]);
 /* ---------- Header (same on every page) ---------- */
 /* Social icons drawn on a 16px grid with 1px lines on whole/half pixels, so they stay sharp on every screen */
 const icons = {
-  instagram:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5"/><circle cx="8" cy="8" r="3"/><circle cx="11.75" cy="4.25" r=".5" fill="currentColor"/></svg>',
+  instagram:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5"/><circle cx="8" cy="8" r="3"/><circle cx="11.75" cy="4.25" r=".6" fill="currentColor" stroke="none"/></svg>',
   youtube:'<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="2.5"/><path d="M6.75 6.25v3.5l3-1.75z" fill="currentColor"/></svg>',
   email:'<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5l6 4 6-4"/></svg>'
 };
