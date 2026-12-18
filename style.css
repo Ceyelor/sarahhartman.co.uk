@@ -207,9 +207,9 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .about-text > :last-child{margin-bottom:0}
 .about-links .pill{border-radius:0}   /* square buttons on the About page */
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
-/* Every screen size: avatar with name, role and socials beside it, the paragraphs beneath, all centred */
-.about-head{justify-content:center}
-.about-text{text-align:center}
+/* Every screen size: avatar with name, role and socials beside it, the paragraphs beneath; everything left-aligned
+   inside one column that sits in the middle of the page */
+.about{max-width:680px}
 .about-links{display:none}
 
 /* Single-photo viewer */
