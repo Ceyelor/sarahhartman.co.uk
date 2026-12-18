@@ -168,6 +168,18 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .pill:hover{background:var(--btn-hover)}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
+/* Desktop and tablets: the whole home page (bar, three panels with their text, footer) fits on one screen.
+   The pictures stretch to fill whatever height is left, so there is no empty space to scroll past. */
+@media (min-width:561px){
+  body[data-page="home"]{height:100vh;height:100svh;min-height:560px}
+  body[data-page="home"] header{margin-bottom:16px}
+  body[data-page="home"] main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body[data-page="home"] .panels{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:0}
+  body[data-page="home"] .panel{display:flex;flex-direction:column;min-height:0}
+  body[data-page="home"] .panel-img{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+  body[data-page="home"] .site-footer{padding:20px}
+  body[data-page="home"] .footer-social{margin-bottom:12px}
+}
 @media (max-width:560px){
   /* phones: the panels stack one under another */
   .panels{grid-template-columns:1fr;gap:32px}
