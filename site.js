@@ -72,6 +72,7 @@ const cls = on => on ? ' on" aria-current="page' : '';
 $("main").insertAdjacentHTML("afterend", `<footer class="site-footer"><div class="footer-social" aria-label="Social links">${socials}</div>©2026 — All rights reserved. Sarah Hartman</footer>`);
 
 $("#siteHeader").innerHTML = `
+  <div class="bar-social" aria-label="Social links">${socials}</div>
   <div class="brand">
     <div class="namerow">
       <h1 class="name"><a href="/">${esc(SITE.name)}</a></h1>
