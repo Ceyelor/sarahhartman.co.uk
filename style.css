@@ -11,12 +11,12 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
 /* Top bar: a compact solid bar, 720 x 50, floating at the top centre */
-:root{--glass:#ffffff;--glass-hover:#f2f2f2;--bar:rgba(255,255,255,.1);--ring:rgba(0,0,0,.06);
+:root{--glass:#ffffff;--glass-hover:#f2f2f2;--bar:#ffffff;--ring:rgba(0,0,0,.06);
   --soft:#555;--dim:#b4b4b4;--hover:rgba(0,0,0,.04);--btn:#111;--btn-fg:#fff;--btn-hover:#333;--veil:rgba(255,255,255,.9)}
 /* Dark mode: chosen with the button in the top bar (remembered), otherwise follows the visitor's system setting.
    The inline script in each page's <head> sets data-theme on <html> before the page draws, so there's no white flash. */
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
-  --glass:#1e1e1e;--glass-hover:#2a2a2a;--bar:rgba(30,30,30,.1);--ring:rgba(255,255,255,.09);
+  --glass:#1e1e1e;--glass-hover:#2a2a2a;--bar:#1e1e1e;--ring:rgba(255,255,255,.09);
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
 /* Corner buttons: solid rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small solid box underneath. Top right: light/dark (sun in light mode, moon in dark). */
@@ -51,7 +51,7 @@ html.theming *,html.theming *::before{transition:background-color .3s,color .3s,
 header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:100%;height:64px;margin:0 0 28px;
   padding:0 20px 0 220px;transition:transform .3s ease}
-/* The bar is fully see-through at the top of the page; once scrolled it's 10% solid colour (no blur) with a light shadow */
+/* The bar is fully see-through at the top of the page; once scrolled it turns fully solid (white, or dark grey in dark mode) with a light shadow */
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:transparent;box-shadow:none;transition:background-color .3s,box-shadow .3s}
 header.scrolled::before{background:var(--bar);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 html,body{overflow-x:clip}
