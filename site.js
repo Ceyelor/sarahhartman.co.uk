@@ -72,6 +72,7 @@ const cls = on => on ? ' on" aria-current="page' : '';
 $("main").insertAdjacentHTML("afterend", `<footer class="site-footer"><div class="footer-social" aria-label="Social links">${socials}</div>©2026 — All rights reserved. Sarah Hartman</footer>`);
 
 $("#siteHeader").innerHTML = `
+  <div class="bar-social" aria-label="Social links">${socials}</div>
   <div class="brand">
     <div class="namerow">
       <h1 class="name"><a href="/">${esc(SITE.name)}</a></h1>
@@ -83,6 +84,7 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(isPhoto)}" href="/photography/">Photography</a>
       <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
+      <div class="menu-social" aria-label="Social links">${socials}</div>
     </nav>
   </div>`;
 /* Buttons at the right end of the top bar: social links and Tidal playlist (each opens a small frosted box underneath),
@@ -233,13 +235,6 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   });
   /* Tap anywhere outside the menu: close it (and whatever box was open in it) */
   document.addEventListener("click", e => { if(header.classList.contains("navopen") && !e.target.closest("#siteHeader")) closeMenu(); });
-}
-
-/* The bar stays put. At the very top of the page it's fully see-through; once you scroll down it gets a faint (10%) tint. */
-{
-  const header = $("#siteHeader");
-  const update = () => header.classList.toggle("scrolled", scrollY > 4);
-  addEventListener("scroll", update, {passive:true}); update();
 }
 
 /* Placeholder tint for tiles without an image */

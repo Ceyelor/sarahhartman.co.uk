@@ -11,12 +11,12 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
 /* Top bar: a compact solid bar, 720 x 50, floating at the top centre */
-:root{--glass:#ffffff;--glass-hover:#f2f2f2;--bar:rgba(255,255,255,.1);--ring:rgba(0,0,0,.06);
+:root{--glass:#ffffff;--glass-hover:#f2f2f2;--ring:rgba(0,0,0,.06);
   --soft:#555;--dim:#b4b4b4;--hover:rgba(0,0,0,.04);--btn:#111;--btn-fg:#fff;--btn-hover:#333;--veil:rgba(255,255,255,.9)}
 /* Dark mode: chosen with the button in the top bar (remembered), otherwise follows the visitor's system setting.
    The inline script in each page's <head> sets data-theme on <html> before the page draws, so there's no white flash. */
 :root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--fg:#ededed;--muted:#8c8c8c;--line:#2a2a2a;--tile:#1d1d1d;
-  --glass:#1e1e1e;--glass-hover:#2a2a2a;--bar:rgba(30,30,30,.1);--ring:rgba(255,255,255,.09);
+  --glass:#1e1e1e;--glass-hover:#2a2a2a;--ring:rgba(255,255,255,.09);
   --soft:#a8a8a8;--dim:#5e5e5e;--hover:rgba(255,255,255,.06);--btn:#f2f2f2;--btn-fg:#111;--btn-hover:#d6d6d6;--veil:rgba(17,17,17,.92)}
 /* Corner buttons: solid rounded-square buttons floating level with the top bar at the top of the page.
    Top left: Tidal playlist and social links, each opening a small solid box underneath. Top right: light/dark (sun in light mode, moon in dark). */
@@ -50,16 +50,24 @@ html.theming *,html.theming *::before{transition:background-color .3s,color .3s,
 /* The bar runs across the whole top edge of the screen: buttons on the left, name in the middle, links on the right */
 header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:100%;height:64px;margin:0 0 28px;
-  padding:0 20px 0 220px;transition:transform .3s ease}
-/* The bar is fully see-through at the top of the page; once scrolled it's 10% solid colour (no blur) with a light shadow */
-header::before{content:"";position:absolute;inset:0;z-index:-1;background:transparent;box-shadow:none;transition:background-color .3s,box-shadow .3s}
-header.scrolled::before{background:var(--bar);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
+  padding:0 20px;transition:transform .3s ease}
+/* The bar is solid (white, or dark grey in dark mode) at all times, with a light shadow; it always stays at the top */
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
 .brand{position:absolute;left:50%;transform:translateX(-50%)}   /* name centred on the screen */
 .right{margin-left:auto}
+/* Social icons (Email, Instagram, YouTube) at the top left of the bar; hovering one greys the others, like the page links */
+.bar-social{display:flex;align-items:center;gap:14px}
+.bar-social a{display:inline-flex;color:var(--fg);transition:color .2s}
+.bar-social:has(a:hover) a{color:var(--dim)}
+.bar-social a:hover{color:var(--fg) !important}
+.menu-social{display:none}   /* phones only: the social icons sit under the page links in the menu */
+.bar-social svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+/* No buttons in the bar: links/music/snow/dark mode buttons are gone on desktop and from the phone menu (snow stays on, dark mode follows the device) */
+.side-tools,.menu-tools{display:none !important}
 nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
 /* Top bar links are all black; hovering one keeps it black and greys out the rest */
@@ -240,7 +248,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   header{padding:0 10px 0 20px}   /* edge to edge like on desktop; 64px tall, the same as the home page cards */
   /* Phones: the corner buttons move into the menu (a row of icons under the links, on the right); their boxes open under them */
   .side-tools{display:none}
-  .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
+  .menu-tools{justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
   .menu-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg);cursor:pointer}
   .menu-tools button.on{background:var(--hover)}
   .menu-box{align-self:stretch;margin-top:8px;padding-top:8px;border-top:1px solid var(--ring)}   /* a divider under the icons */
@@ -256,6 +264,10 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
+  .bar-social{display:none}   /* phones: the social icons live in the menu, under the page links */
+  .menu-social{display:flex;justify-content:flex-end;gap:18px;align-self:stretch;margin-top:6px;padding:14px 14px 4px;border-top:1px solid var(--ring)}
+  .menu-social a{display:inline-flex;color:var(--fg)}
+  .menu-social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
   /* phones: name centred too, menu button on the right */
   nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;transform:none;min-width:160px;   /* as wide as the bar */
     flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
