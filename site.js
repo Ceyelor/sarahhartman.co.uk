@@ -516,11 +516,10 @@ function initAbout(){
 function initHome(){
   const panel = (key, title, line, href, button, img) => `
     <section class="panel" id="panel-${key}">
-      <div class="panel-img"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</div>
+      <a class="panel-img" href="${href}" aria-label="${title}"${img ? "" : ` style="background:${tint(key.length)}"`}>${img ? `<img src="${esc(img)}" alt="" loading="eager" decoding="async">` : ""}</a>
       <div class="panel-text">
-        <h2>${title}</h2>
+        <h2><a href="${href}">${title}</a></h2>
         <p>${line}</p>
-        ${button}
       </div>
     </section>`;
   const vid = VIDEOS[0] && youtubeId(VIDEOS[0].src);
@@ -531,23 +530,25 @@ function initHome(){
   const aboutImg = HOME_PANELS.about || ABOUT_PHOTO;
 
   $("#homePanels").innerHTML =
-    panel("photography", "Photography", "Digital &amp; 35mm Film", "/photography/", `<a class="pill" href="/photography/">Explore ${arrow}</a>`,
+    panel("photography", "Photography", "Digital &amp; 35mm Film", "/photography/", "",
           HOME_PANELS.photography ? url(encodeURI(HOME_PANELS.photography)) : "") +
     panel("videography", "Videography", "Short films and video projects.", "/videography/",
-          `<a class="pill" href="/videography/">Explore ${arrow}</a>`, videoImg) +
+          "", videoImg) +
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
-          `<a class="pill" href="/about/">Explore ${arrow}</a>`, aboutImg ? url(encodeURI(aboutImg)) : "");
+          "", aboutImg ? url(encodeURI(aboutImg)) : "");
 
-  /* About panel photo stack: the photos fill the panel like the other panels' pictures. The first time at least
-     half the panel is on screen they slide up one after another; after that it stays on the last photo until a reload. */
+  /* About panel photo stack: the photos fill the panel like the other panels' pictures. With a mouse the next two pop in
+     while you hover the picture or title; on touch screens they play once when half the panel is on screen. */
   if(ABOUT_STACK.length){
     const p = $("#panel-about");
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
     p.classList.add("stack");
     p.querySelector(".panel-img").innerHTML = ABOUT_STACK.map((s, i) =>
-      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 100vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
+      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 34vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
       `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
-    if("IntersectionObserver" in window){
+    /* Touch screens only: with a mouse the flipbook plays on hover instead (style.css) */
+    if(matchMedia("(hover:hover)").matches){}
+    else if("IntersectionObserver" in window){
       const io = new IntersectionObserver(es => es.forEach(e => {
         if(e.isIntersecting){ p.classList.add("played"); io.disconnect(); }
       }), {threshold:.5});
@@ -556,7 +557,7 @@ function initHome(){
     /* Keep Sarah and the dog in the middle of the panel whatever the screen shape: the photos are square and
        lined up with each other, and the pair sit about 60% of the way down them. */
     const centre = () => {
-      const w = p.clientWidth, h = p.clientHeight;
+      const box = p.querySelector(".panel-img"), w = box.clientWidth, h = box.clientHeight;
       const y = w > h ? Math.min(100, Math.max(0, (.6 * w - h / 2) / (w - h) * 100)) : 50;
       p.querySelectorAll(".panel-img img").forEach(i => i.style.objectPosition = `50% ${y.toFixed(1)}%`);
     };
@@ -584,11 +585,6 @@ function initHome(){
     fit(); addEventListener("resize", fit);
   }
 
-  /* Phones: tapping anywhere on a panel opens it, not just the arrow */
-  document.querySelectorAll(".panel").forEach(el => el.addEventListener("click", e => {
-    const a = el.querySelector(".pill");
-    if(a && !e.target.closest("a") && matchMedia("(max-width:560px)").matches) location.href = a.href;
-  }));
 
   /* Photography panel: a slideshow of the landscape photos on the Digital and 35mm Film pages, in random order,
      unless one fixed picture is set above */
