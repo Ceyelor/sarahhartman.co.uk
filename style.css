@@ -70,6 +70,7 @@ nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.04e
 .namerow{display:flex;align-items:center;gap:16px}
 /* Top bar links are all black, with no hover effect */
 nav.tabs a{color:var(--fg)}
+nav.tabs a.tab.on{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}   /* the current page is underlined, like the Photography tabs */
 
 main{padding:0 clamp(12px,3vw,40px);max-width:1600px;margin:0 auto;width:100%;flex:1 0 auto}
 /* Photography and Videography use nearly the full width: a slim 12px margin at the sides */
