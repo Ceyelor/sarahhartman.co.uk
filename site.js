@@ -169,24 +169,8 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   btn.addEventListener("click", () => { const on = !canvas; set(on); try { localStorage.setItem("snow", on ? "on" : "off"); } catch(e){} });
 }
 
-/* Light / dark mode: the button flips it and remembers the choice; until then the site follows the system setting */
-(() => {
-  const root = document.documentElement, btn = $(".corner .theme");
-  const sys = matchMedia("(prefers-color-scheme: dark)");
-  const set = (t, smooth) => {
-    if(smooth){ root.classList.add("theming"); setTimeout(() => root.classList.remove("theming"), 350); }
-    root.dataset.theme = t;
-    btn.setAttribute("aria-pressed", t === "dark");
-  };
-  let saved = null; try { saved = localStorage.getItem("theme"); } catch(e){}
-  set(saved || (sys.matches ? "dark" : "light"));
-  btn.addEventListener("click", () => {
-    const t = root.dataset.theme === "dark" ? "light" : "dark";
-    set(t, true);
-    try { localStorage.setItem("theme", t); } catch(e){}
-  });
-  sys.addEventListener("change", e => { let s = null; try { s = localStorage.getItem("theme"); } catch(_){} if(!s) set(e.matches ? "dark" : "light", true); });
-})();
+/* The site is always light (no dark mode) */
+document.documentElement.dataset.theme = "light";
 
 /* Phones: the corner buttons are hidden and the same four appear as a row of icons at the bottom of the menu.
    Snow and light/dark just press their corner button. Music and links open their box inside the menu, under the
