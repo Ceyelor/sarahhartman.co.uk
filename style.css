@@ -55,7 +55,7 @@ header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-betwe
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);box-shadow:none}
 html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
-.name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
+.name{font-size:20px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
 /* Name at the top left of the bar (social icons live in the footer) */
 .right{margin-left:auto}
@@ -66,7 +66,7 @@ nav.tabs{display:flex;align-items:center;gap:0}
 .bar-social svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 /* No buttons in the bar: links/music/snow/dark mode buttons are gone on desktop and from the phone menu (snow stays on, dark mode follows the device) */
 .side-tools,.menu-tools{display:none !important}
-nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;transition:color .2s;white-space:nowrap}
+nav.tabs a.tab{display:block;padding:6px 10px;font-size:16px;letter-spacing:.04em;text-transform:uppercase;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
 /* Top bar links are all black, with no hover effect */
 nav.tabs a{color:var(--fg)}
