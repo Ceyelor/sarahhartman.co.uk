@@ -6,7 +6,7 @@
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:400;line-height:1.5}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
@@ -274,5 +274,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Titles in Instrument Serif at its one normal weight (no bold); everything else Instrument Sans */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0}
+/* Inter everywhere; titles in bold capitals */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-weight:700;text-transform:uppercase;letter-spacing:0}
