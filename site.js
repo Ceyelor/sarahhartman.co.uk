@@ -235,23 +235,11 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   document.addEventListener("click", e => { if(header.classList.contains("navopen") && !e.target.closest("#siteHeader")) closeMenu(); });
 }
 
-/* Hide the header while scrolling down, show it again as soon as you scroll up. */
+/* The bar stays put. At the very top of the page it's fully see-through; once you scroll down it gets a faint (10%) tint. */
 {
   const header = $("#siteHeader");
-  let lastY = scrollY, ticking = false;
-  addEventListener("scroll", () => {
-    if(ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const y = Math.max(0, scrollY), dy = y - lastY;
-      if(y < header.offsetHeight || header.classList.contains("navopen")) header.classList.remove("hide");
-      else if(dy > 6) header.classList.add("hide");
-      else if(dy < -6) header.classList.remove("hide");
-      if(Math.abs(dy) > 6 || y < header.offsetHeight) lastY = y;
-      const tools = $(".side-tools"); if(tools) tools.classList.toggle("hide", header.classList.contains("hide") && !tools.querySelector(".pop:not([hidden])"));   /* the buttons hide and return with the bar */
-      ticking = false;
-    });
-  }, {passive:true});
+  const update = () => header.classList.toggle("scrolled", scrollY > 4);
+  addEventListener("scroll", update, {passive:true}); update();
 }
 
 /* Placeholder tint for tiles without an image */
