@@ -274,5 +274,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Titles in Instrument Serif, bold (it has one weight, so the browser draws the bold); everything else Instrument Sans */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Instrument Serif",Georgia,serif;font-weight:700;letter-spacing:0}
+/* Titles in Instrument Serif at its one normal weight (no bold); everything else Instrument Sans */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0}
