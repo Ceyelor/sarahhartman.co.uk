@@ -50,7 +50,7 @@ html.theming *,html.theming *::before{transition:background-color .3s,color .3s,
 /* The bar runs across the whole top edge of the screen: buttons on the left, name in the middle, links on the right */
 header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:100%;height:64px;margin:0 0 28px;
-  padding:0 20px 0 220px;transition:transform .3s ease}
+  padding:0 20px 0 10px;transition:transform .3s ease}   /* page links at the left (their own 10px padding lines the text up 20px in) */
 /* The bar is fully see-through at the top of the page; once scrolled it turns fully solid (white, or dark grey in dark mode) with a light shadow */
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:transparent;box-shadow:none;transition:background-color .3s,box-shadow .3s}
 header.scrolled::before{background:var(--bar);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
@@ -59,7 +59,9 @@ html,body{overflow-x:clip}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
 .brand{position:absolute;left:50%;transform:translateX(-50%)}   /* name centred on the screen */
-.right{margin-left:auto}
+.right{margin-left:0}   /* page links sit at the top left */
+/* No buttons in the bar: links/music/snow/dark mode buttons are gone on desktop and from the phone menu (snow stays on, dark mode follows the device) */
+.side-tools,.menu-tools{display:none !important}
 nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
 /* Top bar links are all black; hovering one keeps it black and greys out the rest */
@@ -240,7 +242,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   header{padding:0 10px 0 20px}   /* edge to edge like on desktop; 64px tall, the same as the home page cards */
   /* Phones: the corner buttons move into the menu (a row of icons under the links, on the right); their boxes open under them */
   .side-tools{display:none}
-  .menu-tools{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
+  .menu-tools{justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
   .menu-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg);cursor:pointer}
   .menu-tools button.on{background:var(--hover)}
   .menu-box{align-self:stretch;margin-top:8px;padding-top:8px;border-top:1px solid var(--ring)}   /* a divider under the icons */
@@ -255,7 +257,7 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .burger span+span{margin-top:5px}
   .navopen .burger span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
-  .right{position:static}
+  .right{position:static;margin-left:auto}   /* phones: menu button stays on the right */
   /* phones: name centred too, menu button on the right */
   nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;transform:none;min-width:160px;   /* as wide as the bar */
     flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
