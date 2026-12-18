@@ -237,13 +237,6 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   document.addEventListener("click", e => { if(header.classList.contains("navopen") && !e.target.closest("#siteHeader")) closeMenu(); });
 }
 
-/* The bar stays put. At the very top of the page it's fully see-through; once you scroll down it gets a faint (10%) tint. */
-{
-  const header = $("#siteHeader");
-  const update = () => header.classList.toggle("scrolled", scrollY > 4);
-  addEventListener("scroll", update, {passive:true}); update();
-}
-
 /* Placeholder tint for tiles without an image */
 const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*47+30)%360} 14% 66%))`;
 
