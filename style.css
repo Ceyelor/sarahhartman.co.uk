@@ -207,14 +207,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .about-text > :last-child{margin-bottom:0}
 .about-links .pill{border-radius:0}   /* square buttons on the About page */
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
-/* Wider screens: profile on the left (photo above name), text and buttons on the right, divided by a vertical line */
-@media (min-width:861px){
-  .about{max-width:1000px;display:grid;grid-template-columns:300px minmax(0,1fr);align-items:center;padding:clamp(28px,3vw,40px)}
-  .about-head{flex-direction:column;align-items:flex-start;padding-right:clamp(28px,3.4vw,48px)}
-  .about-photo{width:136px}
-  .about-text{margin:0;padding:6px 0 6px clamp(28px,3.4vw,48px);border-top:0;border-left:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-}
-
+/* Every screen size: avatar with name, role and socials beside it, the paragraphs beneath, all centred */
+.about-head{justify-content:center}
+.about-text{text-align:center}
+.about-links{display:none}
 
 /* Single-photo viewer */
 /* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay solid */
