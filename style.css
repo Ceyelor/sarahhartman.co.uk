@@ -127,13 +127,11 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .navopen .burger span:nth-child(2){opacity:0}
 .navopen .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
 
-/* Home: three full-width panels (edge to edge, square corners) stacked touching each other, each filling the screen below the top bar (so you scroll from one to the next). Each has a rounded solid card with its title, a line of info and an Explore button,
-   in alternating bottom corners: left, right, left. Only the buttons are links. */
-.panels{display:flex;flex-direction:column;margin:0 calc(50% - 50vw)}   /* break out of main's side padding to the screen edges */
-/* Each panel is exactly one screen tall; the first starts at the very top, behind the bar (64px bar + 28px space below it) */
-body[data-page="home"] .panels{margin-top:-92px}
-.panel{position:relative;height:100vh;height:100svh;min-height:420px;overflow:hidden;background:var(--tile);isolation:isolate}
-.panel-img{position:absolute;inset:0;z-index:0}
+/* Home: three panels side by side. Only the buttons are links (phones: the whole panel). */
+/* Smaller panels side by side (three across), each a 4:5 picture with its title, line and Explore button underneath */
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);padding-bottom:clamp(32px,5vw,64px)}
+.panel{position:relative;isolation:isolate}
+.panel-img{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--tile);z-index:0}
 .panel-img img,.panel-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 /* Videography clip: fades in over its poster picture once it starts playing */
 .panel-img video{opacity:0;transition:opacity .6s ease}
@@ -152,23 +150,23 @@ body[data-page="home"] .panels{margin-top:-92px}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
-/* A plain white square-cornered box (no shadow), flush in the bottom-left corner of every panel, holds the title, line and a black Explore button, so the text stands out on the photo */
-.panel-text{position:absolute;bottom:0;left:0;z-index:3;display:flex;flex-direction:column;align-items:flex-start;
-  color:var(--fg);background:#fff;border-radius:0;padding:clamp(18px,2vw,28px) clamp(20px,2.2vw,32px)}
+/* Title, line and a black Explore button sit underneath the picture, on the page */
+.panel-text{display:flex;flex-direction:column;align-items:flex-start;color:var(--fg);padding-top:clamp(12px,1.4vw,18px)}
 /* The cards fade and slide in from their own side (left or right) each time a panel comes into view; on phones they rise up from the bottom edge */
 .card-mark{position:absolute;left:0;right:0;bottom:0;pointer-events:none;visibility:hidden}
 /* Home cards simply sit in place (no fade or slide) */
-.panel-text h2{margin:0;font-size:clamp(34px,3.8vw,60px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
-.panel-text p{margin:6px 0 20px;font-size:clamp(17px,1.5vw,22px);color:var(--soft)}
+.panel-text h2{margin:0;font-size:clamp(22px,2vw,30px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
+.panel-text p{margin:4px 0 16px;font-size:clamp(15px,1.1vw,17px);color:var(--soft)}
 .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:var(--btn);color:var(--btn-fg);font-size:15px;font-weight:500;white-space:nowrap;transition:background .2s}
 .pill:hover{background:var(--btn-hover)}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
 @media (max-width:560px){
-  /* phones: 3:4 portrait panels, the whole panel is tappable */
-  .panel{min-height:0;height:auto;aspect-ratio:3/4;cursor:pointer}
-  .panel-text h2{font-size:32px}
-  .panel-text p{margin:4px 0 14px;font-size:17px}
+  /* phones: the panels stack one under another; the whole panel is tappable */
+  .panels{grid-template-columns:1fr;gap:32px}
+  .panel{cursor:pointer}
+  .panel-text h2{font-size:24px}
+  .panel-text p{margin:2px 0 12px;font-size:16px}
   .pill{height:40px;padding:0 14px;font-size:14px}
 }
 

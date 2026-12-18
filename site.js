@@ -545,7 +545,7 @@ function initHome(){
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
     p.classList.add("stack");
     p.querySelector(".panel-img").innerHTML = ABOUT_STACK.map((s, i) =>
-      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 100vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
+      `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 34vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
       `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
     if("IntersectionObserver" in window){
       const io = new IntersectionObserver(es => es.forEach(e => {
@@ -556,7 +556,7 @@ function initHome(){
     /* Keep Sarah and the dog in the middle of the panel whatever the screen shape: the photos are square and
        lined up with each other, and the pair sit about 60% of the way down them. */
     const centre = () => {
-      const w = p.clientWidth, h = p.clientHeight;
+      const box = p.querySelector(".panel-img"), w = box.clientWidth, h = box.clientHeight;
       const y = w > h ? Math.min(100, Math.max(0, (.6 * w - h / 2) / (w - h) * 100)) : 50;
       p.querySelectorAll(".panel-img img").forEach(i => i.style.objectPosition = `50% ${y.toFixed(1)}%`);
     };
