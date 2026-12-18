@@ -11,7 +11,7 @@ a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
 
 /* Top bar: a compact solid bar, 720 x 50, floating at the top centre */
-:root{--glass:#ffffff;--glass-hover:#f2f2f2;--ring:rgba(0,0,0,.1);
+:root{--glass:#ffffff;--glass-hover:#f2f2f2;--ring:rgba(0,0,0,.06);
   --soft:#555;--dim:#b4b4b4;--hover:rgba(0,0,0,.04);--btn:#111;--btn-fg:#fff;--btn-hover:#333;--veil:rgba(255,255,255,.9)}
 /* Dark mode: chosen with the button in the top bar (remembered), otherwise follows the visitor's system setting.
    The inline script in each page's <head> sets data-theme on <html> before the page draws, so there's no white flash. */
@@ -34,7 +34,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
 .pop{position:absolute;top:calc(100% + 18px);left:0;padding:8px;border-radius:10px;
-  background:var(--glass);box-shadow:none}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.12)}
 .pop[hidden]{display:none}
 .playlist{width:min(500px,calc(100vw - 24px))}
 .playlist iframe{display:block;width:100%;height:275px;border:0;border-radius:6px;color-scheme:light}
@@ -51,8 +51,8 @@ html.theming *,html.theming *::before{transition:background-color .3s,color .3s,
 header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:16px;
   width:100%;height:64px;margin:0 0 28px;
   padding:0 20px;transition:transform .3s ease}
-/* The bar is solid (white, or dark grey in dark mode) at all times, with no line under it; it always stays at the top */
-header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);box-shadow:none}
+/* The bar is solid (white, or dark grey in dark mode) at all times, with a light shadow; it always stays at the top */
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);box-shadow:0 1px 0 var(--ring),0 6px 24px rgba(0,0,0,.06)}
 html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
@@ -89,7 +89,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
 /* Digital / 35mm Film switcher under the title: solid like the top bar, the current page in black like the Explore buttons */
 .switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:10px;
-  background:var(--glass);box-shadow:none}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
 .switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:6px;font-size:15px;color:var(--soft);transition:background .2s,color .2s}
 .switch a:hover{color:var(--fg);background:var(--hover)}
 .switch a.on{background:var(--btn);color:var(--btn-fg)}
@@ -109,7 +109,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 /* Videography: one video per row in a centred column, newest first, each with a solid title card joined underneath */
 .videos{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);max-width:960px;margin:0 auto;padding:8px 0 clamp(40px,6vw,72px)}   /* extra room between the last video and the footer */
 .vitem{display:flex;flex-direction:column;gap:0;border-radius:0 0 12px 12px;   /* the title card is joined to the bottom of the video, */
-  box-shadow:none}
+  box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}   /* and one shadow wraps both */
 .vmedia{aspect-ratio:16/9;background:#000;overflow:hidden}
 .vmedia video,.vmedia iframe{display:block;border:0;width:100%;height:100%;object-fit:contain;background:#000}
 .vmedia.empty{display:grid;place-items:center;color:var(--muted);font-size:15px}
@@ -148,14 +148,17 @@ body[data-page="home"] .panels{margin-top:-92px}
 .panel.stack.played .panel-img img:nth-child(3){transition-delay:.75s}
 @media (prefers-reduced-motion:reduce){.panel.stack .panel-img img+img{opacity:1;transition:none}}
 
-/* Flat: no shadows, glows or gradients; everything sits on one layer */
+/* A very subtle shadow fading out from the corner the info card sits in */
+.panel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(120% 90% at 0% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
+.panel:nth-child(even)::after{background:radial-gradient(120% 90% at 100% 100%,rgba(0,0,0,.26) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,0) 65%)}
 /* Photography slideshow: photos cross-fade every 10 seconds */
 .panel-img .slide{opacity:0;transition:opacity 1.5s ease}
 .panel-img .slide.on{opacity:1}
-/* No card: the title, line and a square Explore button sit straight on the photo, in plain white, no shadow */
-.panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;color:#fff}
+/* No card: the title, line and a square Explore button sit straight on the photo, in white with a soft shadow */
+.panel-text{position:absolute;bottom:clamp(16px,3vw,48px);z-index:3;display:flex;flex-direction:column;align-items:flex-start;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .panel-text .pill{border-radius:6px;text-shadow:none;color:var(--fg);   /* solid like the top bar, light or dark with the theme */
-  background:var(--glass);box-shadow:none}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.12)}
 .panel-text .pill:hover{background:var(--glass-hover)}
 .panel:nth-child(odd) .panel-text{left:clamp(16px,3vw,48px)}
 .panel:nth-child(even) .panel-text{right:clamp(16px,3vw,48px);align-items:flex-end;text-align:right}   /* right-hand panels line up on the right */
@@ -182,10 +185,10 @@ body[data-page="home"] .panels{margin-top:-92px}
 /* About */
 /* About: round avatar with name and role beside it, the text beneath */
 .about{max-width:720px;margin:0 auto;padding:clamp(18px,2.6vw,28px);border-radius:12px;   /* one rounded solid card holding everything, like the home page cards */
-  background:var(--glass);box-shadow:none}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 10px 32px rgba(0,0,0,.08)}
 .about-head{display:flex;align-items:center;gap:clamp(18px,3vw,32px)}
-/* Space (no divider) between the profile and the text */
-.about-text{margin-top:clamp(20px,3vw,28px);padding-top:clamp(20px,3vw,28px);border-top:0}
+/* A thin divider between the profile and the text: a line across on phones, a line down the middle on wider screens */
+.about-text{margin-top:clamp(20px,3vw,28px);padding-top:clamp(20px,3vw,28px);border-top:1px solid var(--line)}
 .about-photo{flex:none;width:clamp(96px,14vw,136px);aspect-ratio:1/1;border-radius:50%;background:var(--tile);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center}
 .about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
   transform:translate(3%,20%) scale(2.6);transform-origin:47% 21%}   /* zoom in on the face; adjust these two if the photo changes */
@@ -203,7 +206,7 @@ body[data-page="home"] .panels{margin-top:-92px}
   .about{max-width:1000px;display:grid;grid-template-columns:300px minmax(0,1fr);align-items:center;padding:clamp(28px,3vw,40px)}
   .about-head{flex-direction:column;align-items:flex-start;padding-right:clamp(28px,3.4vw,48px)}
   .about-photo{width:136px}
-  .about-text{margin:0;padding:6px 0 6px clamp(28px,3.4vw,48px);border-top:0;border-left:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  .about-text{margin:0;padding:6px 0 6px clamp(28px,3.4vw,48px);border-top:0;border-left:1px solid var(--line);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 }
 
 
@@ -232,11 +235,11 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
 /* The arrows' clickable area runs the full height of the viewer, so they're easy to hit */
 .vnav{flex:none;align-self:stretch;width:clamp(44px,8vw,96px);min-height:48px;display:grid;place-items:center;padding:0}
 .vnav svg{width:22px;height:22px;box-sizing:content-box;padding:11px;border-radius:50%;color:var(--fg);
-  background:var(--glass);box-shadow:none;transition:background .2s}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08);transition:background .2s}
 .vnav:hover svg{background:var(--glass-hover)}   /* round solid arrow buttons, like the top bar */
 @media (max-width:560px){.vnav svg{width:18px;height:18px;padding:9px}}
 .vclose{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;font-size:14px;color:var(--fg);
-  background:var(--glass);box-shadow:none}
+  background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.08)}
 .vclose svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 
 @media (max-width:560px){
@@ -245,10 +248,10 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   header{padding:0 10px 0 20px}   /* edge to edge like on desktop; 64px tall, the same as the home page cards */
   /* Phones: the corner buttons move into the menu (a row of icons under the links, on the right); their boxes open under them */
   .side-tools{display:none}
-  .menu-tools{justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:0;align-self:stretch}
+  .menu-tools{justify-content:flex-end;gap:4px;margin-top:6px;padding-top:8px;border-top:1px solid var(--ring);align-self:stretch}
   .menu-tools button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;color:var(--fg);cursor:pointer}
   .menu-tools button.on{background:var(--hover)}
-  .menu-box{align-self:stretch;margin-top:8px;padding-top:8px;border-top:0}   
+  .menu-box{align-self:stretch;margin-top:8px;padding-top:8px;border-top:1px solid var(--ring)}   /* a divider under the icons */
   .menu-box[hidden]{display:none}
   .menu-links{display:flex;flex-direction:column;align-items:flex-end;padding-top:4px}
   .menu-links a{display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:16px;color:var(--fg)}
@@ -262,13 +265,13 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .navopen .burger span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
   .right{position:static}
   .bar-social{display:none}   /* phones: the social icons live in the menu, under the page links */
-  .menu-social{display:flex;justify-content:flex-end;gap:18px;align-self:stretch;margin-top:6px;padding:14px 14px 4px;border-top:0}
+  .menu-social{display:flex;justify-content:flex-end;gap:18px;align-self:stretch;margin-top:6px;padding:14px 14px 4px;border-top:1px solid var(--ring)}
   .menu-social a{display:inline-flex;color:var(--fg)}
   .menu-social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
   /* phones: name centred too, menu button on the right */
   nav.tabs{display:none;position:absolute;top:100%;left:0;right:0;transform:none;min-width:160px;   /* as wide as the bar */
     flex-direction:column;align-items:flex-end;padding:8px 16px 12px;border-radius:0;
-    background:var(--glass);box-shadow:none}
+    background:var(--glass);box-shadow:0 0 0 1px var(--ring),0 6px 24px rgba(0,0,0,.06)}
   .navopen nav.tabs{display:flex}
   nav.tabs a.tab{padding:9px 14px;font-size:16px;text-align:right}
   .photos{--gap:6px}
