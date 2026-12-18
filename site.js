@@ -72,7 +72,6 @@ const cls = on => on ? ' on" aria-current="page' : '';
 $("main").insertAdjacentHTML("afterend", `<footer class="site-footer"><div class="footer-social" aria-label="Social links">${socials}</div>©2026 — All rights reserved. Sarah Hartman</footer>`);
 
 $("#siteHeader").innerHTML = `
-  <div class="bar-social" aria-label="Social links">${socials}</div>
   <div class="brand">
     <div class="namerow">
       <h1 class="name"><a href="/">${esc(SITE.name)}</a></h1>
@@ -84,7 +83,6 @@ $("#siteHeader").innerHTML = `
       <a class="tab${cls(isPhoto)}" href="/photography/">Photography</a>
       <a class="tab${cls(PAGE === "videography")}" href="/videography/">Videography</a>
       <a class="tab${cls(PAGE === "about")}" href="/about/">About</a>
-      <div class="menu-social" aria-label="Social links">${socials}</div>
     </nav>
   </div>`;
 /* Buttons at the right end of the top bar: social links and Tidal playlist (each opens a small frosted box underneath),
@@ -126,48 +124,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   document.addEventListener("keydown", e => { if(e.key === "Escape") shut(); });
 }
 
-/* Winter snow: the snowflake button turns gently falling snow on or off (on by default; remembered between visits) */
-{
-  const btn = $(".snowbtn");
-  let canvas = null, flakes = [], raf = 0, last = 0;
-  /* Phones draw at normal resolution (the flakes are soft dots, so sharper pixels aren't worth the extra work) */
-  const phone = matchMedia("(max-width:560px), (pointer:coarse)").matches;
-  const size = () => { const d = phone ? 1 : Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; canvas.getContext("2d").setTransform(d, 0, 0, d, 0, 0); };
-  const flake = top => ({x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight, r: 1 + Math.random() * 2.4,
-    vy: 25 + Math.random() * 45, sway: Math.random() * Math.PI * 2, swaySpeed: .5 + Math.random(), a: [.55, .75, .95][Math.floor(Math.random() * 3)]});   /* three brightness levels, so all flakes draw in three batches */
-  const draw = t => {
-    const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
-    const ctx = canvas.getContext("2d"), dark = document.documentElement.dataset.theme === "dark";
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    /* white flakes in dark mode; on the white page they're a soft blue-grey with a faint edge so they show */
-    ctx.fillStyle = dark ? "#fff" : "#c9d6e3";
-    for(const f of flakes){
-      f.y += f.vy * dt; f.sway += f.swaySpeed * dt; f.x += Math.sin(f.sway) * 12 * dt;
-      if(f.y > innerHeight + 10){ Object.assign(f, flake(true)); }
-    }
-    for(const a of [.55, .75, .95]){
-      ctx.globalAlpha = a; ctx.beginPath();
-      for(const f of flakes) if(f.a === a){ ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); }
-      ctx.fill();
-    }
-    raf = requestAnimationFrame(draw);
-  };
-  const set = on => {
-    btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on);
-    if(on && !canvas){
-      canvas = document.createElement("canvas"); canvas.className = "snow"; canvas.setAttribute("aria-hidden", "true");
-      document.body.appendChild(canvas); size(); addEventListener("resize", size);
-      const n = Math.round(Math.min(160, innerWidth * innerHeight / 9000));
-      flakes = Array.from({length: n}, () => flake(false));
-      last = performance.now(); raf = requestAnimationFrame(draw);
-    } else if(!on && canvas){
-      cancelAnimationFrame(raf); removeEventListener("resize", size); canvas.remove(); canvas = null;
-    }
-  };
-  let saved = null; try { saved = localStorage.getItem("snow"); } catch(e){}
-  set(saved !== "off");   /* on by default; a visitor who turns it off stays off */
-  btn.addEventListener("click", () => { const on = !canvas; set(on); try { localStorage.setItem("snow", on ? "on" : "off"); } catch(e){} });
-}
+/* No falling snow (removed) */
 
 /* The site is always light (no dark mode) */
 document.documentElement.dataset.theme = "light";

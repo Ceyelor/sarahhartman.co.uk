@@ -57,7 +57,7 @@ html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
 .name{font-size:17px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
-.brand{position:absolute;left:50%;transform:translateX(-50%)}   /* name centred on the screen */
+/* Name at the top left of the bar (social icons live in the footer) */
 .right{margin-left:auto}
 /* Social icons (Email, Instagram, YouTube) at the top left of the bar; no hover effect */
 .bar-social{display:flex;align-items:center;gap:14px}
@@ -84,10 +84,9 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 /* Page title, centred above the photos */
 .page-title{margin:clamp(24px,5vw,64px) 0 clamp(28px,5vw,64px);text-align:center;font-size:2.5rem;font-weight:500;letter-spacing:-.02em;line-height:1}
 /* Digital / 35mm Film switcher under the title: solid like the top bar, the current page in black like the Explore buttons */
-.switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:10px;
+.switch{display:flex;width:max-content;margin:calc(-1 * clamp(12px,3vw,40px)) auto clamp(28px,4vw,48px);padding:4px;gap:4px;border-radius:0;
   background:var(--glass);box-shadow:none}
-.switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:6px;font-size:15px;color:var(--soft);transition:background .2s,color .2s}
-.switch a:hover{color:var(--fg);background:var(--hover)}
+.switch a{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:0;font-size:15px;color:var(--soft)}
 .switch a.on{background:var(--btn);color:var(--btn-fg)}
 .photos{transition:opacity .25s ease}
 .photos.fading{opacity:0}
@@ -168,6 +167,18 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .pill:hover{background:var(--btn-hover)}
 .pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 .pill:hover .arrow{transform:translateX(3px)}
+/* Desktop and tablets: the whole home page (bar, three panels with their text, footer) fits on one screen.
+   The pictures stretch to fill whatever height is left, so there is no empty space to scroll past. */
+@media (min-width:561px){
+  body[data-page="home"]{height:100vh;height:100svh;min-height:560px}
+  body[data-page="home"] header{margin-bottom:16px}
+  body[data-page="home"] main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body[data-page="home"] .panels{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:0}
+  body[data-page="home"] .panel{display:flex;flex-direction:column;min-height:0}
+  body[data-page="home"] .panel-img{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+  body[data-page="home"] .site-footer{padding:40px 20px 24px}   /* a bit more room between the panel text and the footer */
+  body[data-page="home"] .footer-social{margin-bottom:12px}
+}
 @media (max-width:560px){
   /* phones: the panels stack one under another */
   .panels{grid-template-columns:1fr;gap:32px}
@@ -186,23 +197,21 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 .about-photo{flex:none;width:clamp(96px,14vw,136px);aspect-ratio:1/1;border-radius:50%;background:var(--tile);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:12px;text-align:center}
 .about-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block;
   transform:translate(3%,20%) scale(2.6);transform-origin:47% 21%}   /* zoom in on the face; adjust these two if the photo changes */
-.about-name{margin:0;font-size:clamp(24px,2.6vw,32px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
+.about-name{margin:0;white-space:nowrap;font-size:clamp(22px,2.3vw,28px);font-weight:500;letter-spacing:-.01em;line-height:1.15}
 .about-role{margin:4px 0 0;font-size:16px;color:var(--muted)}
 /* Social links in the About tile: 22px icons, always black */
 .about-social{display:flex;gap:16px;margin-top:14px}
 .about-social a{display:inline-flex;color:var(--fg)}
 .about-social svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
 .about-text p{font-size:17px;line-height:1.6;margin:0 0 1.1em}
+.about-text p:last-child{margin-bottom:0}
 .about-text > :last-child{margin-bottom:0}
+.about-links .pill{border-radius:0}   /* square buttons on the About page */
 .about-links{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 calc(1.1em + 10px)}   /* same black buttons as the home page */
-/* Wider screens: profile on the left (photo above name), text and buttons on the right, divided by a vertical line */
-@media (min-width:861px){
-  .about{max-width:1000px;display:grid;grid-template-columns:300px minmax(0,1fr);align-items:center;padding:clamp(28px,3vw,40px)}
-  .about-head{flex-direction:column;align-items:flex-start;padding-right:clamp(28px,3.4vw,48px)}
-  .about-photo{width:136px}
-  .about-text{margin:0;padding:6px 0 6px clamp(28px,3.4vw,48px);border-top:0;border-left:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-}
-
+/* Every screen size: avatar with name, role and socials beside it, the paragraphs beneath; everything left-aligned
+   inside one column that sits in the middle of the page */
+.about{max-width:680px}
+.about-links{display:none}
 
 /* Single-photo viewer */
 /* Opens over the page on slightly see-through white (no blur), over everything, top bar included (which keeps whatever state it was in); the buttons stay solid */
