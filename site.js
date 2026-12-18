@@ -228,7 +228,6 @@ const tint = i => `linear-gradient(135deg, hsl(${(i*47)%360} 12% 78%), hsl(${(i*
 function initGallery(){
   let cur = -1;
   let PHOTOS = [], DATA = {};
-  const SETS = {digital:"Digital Photography", film:"35mm Film"};
   const PLACEHOLDER = n => Array.from({length:n}, (_,i) => ({src:"", alt:"Photo " + (i+1), ratio:[3/2,2/3,1,4/5][i%4]}));
 
   /* Smaller copies made at deploy time (see make_photos_json.py); falls back to the original */
@@ -450,9 +449,7 @@ function initGallery(){
   function setFromHash(){ return location.hash === "#film" ? "film" : "digital"; }
   function showSet(set, animate){
     if(cur >= 0) closeViewer();
-    const name = SETS[set];
-    $(".page-title").textContent = name;
-    document.title = name + " – " + SITE.name;
+    /* The title stays "Photography" on both Digital and 35mm Film */
     document.querySelectorAll(".switch a").forEach(a => {
       const on = a.dataset.set === set;
       a.classList.toggle("on", on);
