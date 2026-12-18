@@ -86,7 +86,7 @@ $("#siteHeader").innerHTML = `
     </nav>
   </div>`;
 /* Buttons at the right end of the top bar: social links and Tidal playlist (each opens a small frosted box underneath),
-   then snow and light/dark. On phones they live in the menu instead. */
+   then weather (snow / rain / none) and light/dark. On phones they live in the menu instead. */
 $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   <div class="corner corner-l">
     <button class="cbtn" type="button" aria-label="Social links" aria-expanded="false" aria-controls="sociallinks">
@@ -99,8 +99,9 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
     <div class="pop links" id="sociallinks" hidden>${socialLinks}</div>
   </div>
   <div class="corner corner-r">
-    <button class="cbtn snowbtn" type="button" aria-label="Falling snow" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5M4.1 10.6l3.4-.9-.9-3.4M19.9 13.4l-3.4.9.9 3.4M4.1 13.4l3.4.9-.9 3.4M19.9 10.6l-3.4-.9.9-3.4"/></svg>
+    <button class="cbtn snowbtn" type="button" aria-label="Weather: snow (press for rain)">
+      <svg class="ic-snow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5M4.1 10.6l3.4-.9-.9-3.4M19.9 13.4l-3.4.9.9 3.4M4.1 13.4l3.4.9-.9 3.4M19.9 10.6l-3.4-.9.9-3.4"/></svg>
+      <svg class="ic-rain" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14.5a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 6.5a3.5 3.5 0 0 1 .5 7H7z"/><path d="M8.5 17l-1 2.5M12.5 17l-1 2.5M16.5 17l-1 2.5M10.5 20.5l-.6 1.5M14.5 20.5l-.6 1.5"/></svg>
     </button>
     <button class="cbtn theme" type="button" aria-label="Switch dark mode on or off">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
@@ -124,47 +125,75 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
   document.addEventListener("keydown", e => { if(e.key === "Escape") shut(); });
 }
 
-/* Winter snow: the snowflake button turns gently falling snow on or off (on by default; remembered between visits) */
+/* Weather: one button cycles snow -> rain -> none -> snow. It shows a snowflake or a rain cloud for what's falling
+   (highlighted), and an unhighlighted snowflake when nothing is. Snow is on by default; the choice is remembered between visits. */
 {
-  const btn = $(".snowbtn");
-  let canvas = null, flakes = [], raf = 0, last = 0;
-  /* Phones draw at normal resolution (the flakes are soft dots, so sharper pixels aren't worth the extra work) */
+  const btn = $(".snowbtn"), NEXT = {snow: "rain", rain: "off", off: "snow"};
+  const LABEL = {snow: "Weather: snow (press for rain)", rain: "Weather: rain (press to turn off)", off: "Weather: off (press for snow)"};
+  let canvas = null, parts = [], raf = 0, last = 0, mode = "off";
+  /* Phones draw at normal resolution (the flakes and drops are soft and thin, so sharper pixels aren't worth the extra work) */
   const phone = matchMedia("(max-width:560px), (pointer:coarse)").matches;
   const size = () => { const d = phone ? 1 : Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * d; canvas.height = innerHeight * d; canvas.getContext("2d").setTransform(d, 0, 0, d, 0, 0); };
+  const LEVELS = [.55, .75, .95];   /* three brightness levels, so everything draws in three batches */
   const flake = top => ({x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight, r: 1 + Math.random() * 2.4,
-    vy: 25 + Math.random() * 45, sway: Math.random() * Math.PI * 2, swaySpeed: .5 + Math.random(), a: [.55, .75, .95][Math.floor(Math.random() * 3)]});   /* three brightness levels, so all flakes draw in three batches */
+    vy: 25 + Math.random() * 45, sway: Math.random() * Math.PI * 2, swaySpeed: .5 + Math.random(), a: LEVELS[Math.floor(Math.random() * 3)]});
+  /* Raindrops: thin streaks falling fast at a slight slant; nearer (brighter) drops are longer and quicker */
+  const SLANT = .12;
+  const drop = top => { const k = Math.floor(Math.random() * 3), vy = 650 + k * 180 + Math.random() * 150;
+    return {x: Math.random() * (innerWidth + 60) - 30, y: top ? -30 - Math.random() * 60 : Math.random() * innerHeight, vy, len: 10 + k * 5 + Math.random() * 6, a: LEVELS[k]}; };
   const draw = t => {
     const dt = Math.min((t - last) / 1000 || 0, .05); last = t;
     const ctx = canvas.getContext("2d"), dark = document.documentElement.dataset.theme === "dark";
     ctx.clearRect(0, 0, innerWidth, innerHeight);
-    /* white flakes in dark mode; on the white page they're a soft blue-grey with a faint edge so they show */
-    ctx.fillStyle = dark ? "#fff" : "#c9d6e3";
-    for(const f of flakes){
-      f.y += f.vy * dt; f.sway += f.swaySpeed * dt; f.x += Math.sin(f.sway) * 12 * dt;
-      if(f.y > innerHeight + 10){ Object.assign(f, flake(true)); }
-    }
-    for(const a of [.55, .75, .95]){
-      ctx.globalAlpha = a; ctx.beginPath();
-      for(const f of flakes) if(f.a === a){ ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); }
-      ctx.fill();
+    if(mode === "snow"){
+      /* white flakes in dark mode; on the white page they're a soft blue-grey so they show */
+      ctx.fillStyle = dark ? "#fff" : "#c9d6e3";
+      for(const f of parts){
+        f.y += f.vy * dt; f.sway += f.swaySpeed * dt; f.x += Math.sin(f.sway) * 12 * dt;
+        if(f.y > innerHeight + 10) Object.assign(f, flake(true));
+      }
+      for(const a of LEVELS){
+        ctx.globalAlpha = a; ctx.beginPath();
+        for(const f of parts) if(f.a === a){ ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); }
+        ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = dark ? "#dfe8f2" : "#9fb2c6"; ctx.lineWidth = 1.1; ctx.lineCap = "round";
+      for(const d of parts){
+        d.y += d.vy * dt; d.x -= d.vy * SLANT * dt;
+        if(d.y - d.len > innerHeight || d.x < -30) Object.assign(d, drop(true));
+      }
+      for(const a of LEVELS){
+        ctx.globalAlpha = a * (dark ? .55 : .8); ctx.beginPath();
+        for(const d of parts) if(d.a === a){ ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.len * SLANT, d.y - d.len); }
+        ctx.stroke();
+      }
     }
     raf = requestAnimationFrame(draw);
   };
-  const set = on => {
-    btn.setAttribute("aria-pressed", on); btn.classList.toggle("on", on);
-    if(on && !canvas){
+  const set = m => {
+    mode = m;
+    btn.classList.toggle("on", m !== "off"); btn.classList.toggle("rain", m === "rain"); btn.setAttribute("aria-label", LABEL[m]);
+    if(m === "off"){
+      if(canvas){ cancelAnimationFrame(raf); removeEventListener("resize", size); canvas.remove(); canvas = null; }
+      return;
+    }
+    if(!canvas){
       canvas = document.createElement("canvas"); canvas.className = "snow"; canvas.setAttribute("aria-hidden", "true");
       document.body.appendChild(canvas); size(); addEventListener("resize", size);
-      const n = Math.round(Math.min(160, innerWidth * innerHeight / 9000));
-      flakes = Array.from({length: n}, () => flake(false));
       last = performance.now(); raf = requestAnimationFrame(draw);
-    } else if(!on && canvas){
-      cancelAnimationFrame(raf); removeEventListener("resize", size); canvas.remove(); canvas = null;
     }
+    const area = innerWidth * innerHeight;
+    parts = m === "snow" ? Array.from({length: Math.round(Math.min(160, area / 9000))}, () => flake(false))
+                         : Array.from({length: Math.round(Math.min(phone ? 90 : 140, area / 8000))}, () => drop(false));
   };
-  let saved = null; try { saved = localStorage.getItem("snow"); } catch(e){}
-  set(saved !== "off");   /* on by default; a visitor who turns it off stays off */
-  btn.addEventListener("click", () => { const on = !canvas; set(on); try { localStorage.setItem("snow", on ? "on" : "off"); } catch(e){} });
+  /* "weather" remembers snow / rain / off; older visits only saved "snow" = on/off */
+  let saved = null; try { saved = localStorage.getItem("weather") || (localStorage.getItem("snow") === "off" ? "off" : null); } catch(e){}
+  set(saved === "rain" || saved === "off" ? saved : "snow");
+  btn.addEventListener("click", () => {
+    const m = NEXT[mode]; set(m);
+    try { localStorage.setItem("weather", m); } catch(e){}
+  });
 }
 
 /* Light / dark mode: the button flips it and remembers the choice; until then the site follows the system setting */
@@ -187,7 +216,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
 })();
 
 /* Phones: the corner buttons are hidden and the same four appear as a row of icons at the bottom of the menu.
-   Snow and light/dark just press their corner button. Music and links open their box inside the menu, under the
+   Weather and light/dark just press their corner button. Music and links open their box inside the menu, under the
    icons (one at a time), and the menu stays open. Tapping anywhere outside the menu closes it and its box. */
 {
   const tools = document.createElement("div");
@@ -219,7 +248,7 @@ $("#siteHeader").insertAdjacentHTML("afterend", `<div class="side-tools">
       tools.appendChild(b);
       return;
     }
-    const sync = () => b.classList.toggle("on", real.classList.contains("on"));
+    const sync = () => { b.classList.toggle("on", real.classList.contains("on")); b.classList.toggle("rain", real.classList.contains("rain")); b.setAttribute("aria-label", real.getAttribute("aria-label")); };
     b.addEventListener("click", e => { e.stopPropagation(); real.click(); sync(); });
     new MutationObserver(sync).observe(real, {attributes:true, attributeFilter:["class"]});
     sync();

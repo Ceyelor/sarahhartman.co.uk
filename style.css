@@ -31,6 +31,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:
 /* Snow: flakes fall over the page on a see-through layer that ignores clicks; the button stays highlighted while it's on */
 .snow{position:fixed;inset:0;z-index:40;pointer-events:none;width:100%;height:100%}
 .menu-tools{display:none}
+/* Weather button: snowflake for snow (and for off), rain cloud while it rains */
+.ic-rain,.rain>.ic-snow{display:none}.rain>.ic-rain{display:block}
 .theme .moon{display:none}
 :root[data-theme="dark"] .theme .moon{display:block}
 :root[data-theme="dark"] .theme .sun{display:none}
