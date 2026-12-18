@@ -59,21 +59,17 @@ html,body{overflow-x:clip}
 nav.tabs{display:flex;align-items:center;gap:0}
 .brand{position:absolute;left:50%;transform:translateX(-50%)}   /* name centred on the screen */
 .right{margin-left:auto}
-/* Social icons (Email, Instagram, YouTube) at the top left of the bar; hovering one greys the others, like the page links */
+/* Social icons (Email, Instagram, YouTube) at the top left of the bar; no hover effect */
 .bar-social{display:flex;align-items:center;gap:14px}
 .bar-social a{display:inline-flex;color:var(--fg);transition:color .2s}
-.bar-social:has(a:hover) a{color:var(--dim)}
-.bar-social a:hover{color:var(--fg) !important}
 .menu-social{display:none}   /* phones only: the social icons sit under the page links in the menu */
 .bar-social svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 /* No buttons in the bar: links/music/snow/dark mode buttons are gone on desktop and from the phone menu (snow stays on, dark mode follows the device) */
 .side-tools,.menu-tools{display:none !important}
 nav.tabs a.tab{display:block;padding:6px 10px;font-size:14px;letter-spacing:.02em;transition:color .2s;white-space:nowrap}
 .namerow{display:flex;align-items:center;gap:16px}
-/* Top bar links are all black; hovering one keeps it black and greys out the rest */
+/* Top bar links are all black, with no hover effect */
 nav.tabs a{color:var(--fg)}
-header:has(nav.tabs a:hover) nav.tabs a{color:var(--dim)}
-header:has(nav.tabs a:hover) nav.tabs a:hover{color:var(--fg)}
 
 main{padding:0 clamp(12px,3vw,40px);max-width:1600px;margin:0 auto;width:100%;flex:1 0 auto}
 /* Photography and Videography use nearly the full width: a slim 12px margin at the sides */
@@ -141,9 +137,19 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
    pop in one after another like frames of a little flipbook, then it stays on the last photo until the page is reloaded */
 .panel.stack .panel-img img{transition:opacity .12s linear}
 .panel.stack .panel-img img+img{opacity:0}
-.panel.stack.played .panel-img img+img{opacity:1}
-.panel.stack.played .panel-img img:nth-child(2){transition-delay:.35s}
-.panel.stack.played .panel-img img:nth-child(3){transition-delay:.75s}
+/* With a mouse it plays each time you hover the picture or title (and resets when you move away);
+   on touch screens (no hover) it plays once when the panel comes into view */
+@media (hover:hover){
+  .panel.stack:has(.panel-img:hover,h2 a:hover) .panel-img img+img{opacity:1}
+  .panel.stack:has(.panel-img:hover,h2 a:hover) .panel-img img:nth-child(2){transition-delay:.35s}
+  .panel.stack:has(.panel-img:hover,h2 a:hover) .panel-img img:nth-child(3){transition-delay:.75s}
+}
+@media (hover:none){
+  .panel.stack.played .panel-img img+img{opacity:1}
+  .panel.stack.played .panel-img img:nth-child(2){transition-delay:.35s}
+  .panel.stack.played .panel-img img:nth-child(3){transition-delay:.75s}
+}
+
 @media (prefers-reduced-motion:reduce){.panel.stack .panel-img img+img{opacity:1;transition:none}}
 
 /* Flat: no shadows, glows, gradients, outlines or dividers */

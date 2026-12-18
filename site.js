@@ -537,8 +537,8 @@ function initHome(){
     panel("about", "About", "Photographer and filmmaker from the North East.", "/about/",
           "", aboutImg ? url(encodeURI(aboutImg)) : "");
 
-  /* About panel photo stack: the photos fill the panel like the other panels' pictures. The first time at least
-     half the panel is on screen they slide up one after another; after that it stays on the last photo until a reload. */
+  /* About panel photo stack: the photos fill the panel like the other panels' pictures. With a mouse the next two pop in
+     while you hover the picture or title; on touch screens they play once when half the panel is on screen. */
   if(ABOUT_STACK.length){
     const p = $("#panel-about");
     const small = s => s.replace(/(\.[a-z]+)$/i, "-1200$1");
@@ -546,7 +546,9 @@ function initHome(){
     p.querySelector(".panel-img").innerHTML = ABOUT_STACK.map((s, i) =>
       `<img src="${esc(url(encodeURI(small(s))))}" srcset="${esc(url(encodeURI(small(s))))} 1200w, ${esc(url(encodeURI(s)))} 2400w" sizes="(max-width:560px) 1200px, 34vw" alt=`   /* phones (smaller panel): the 1200px copy is sharp enough */ +
       `"${i ? "" : "Sarah on a pier by the sea, with a dog running towards the camera with a stick"}" decoding="async">`).join("");
-    if("IntersectionObserver" in window){
+    /* Touch screens only: with a mouse the flipbook plays on hover instead (style.css) */
+    if(matchMedia("(hover:hover)").matches){}
+    else if("IntersectionObserver" in window){
       const io = new IntersectionObserver(es => es.forEach(e => {
         if(e.isIntersecting){ p.classList.add("played"); io.disconnect(); }
       }), {threshold:.5});
