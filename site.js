@@ -51,8 +51,8 @@ if(PAGE === "home" && OLD[oldHash]) location.replace(OLD[oldHash]);
 /* Social icons drawn on a 16px grid with 1px lines on whole/half pixels, so they stay sharp on every screen */
 const icons = {
   instagram:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5"/><circle cx="8" cy="8" r="3"/><circle cx="11.75" cy="4.25" r=".6" fill="currentColor" stroke="none"/></svg>',
-  youtube:'<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="2.5"/><path d="M6.75 6.25v3.5l3-1.75z" fill="currentColor"/></svg>',
-  email:'<svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M2 4.5l6 4 6-4"/></svg>'
+  youtube:'<svg viewBox="0 0 16 16"><path d="M4 3h8a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM6.5 5.75v4.5l3.75-2.25z" fill="currentColor" fill-rule="evenodd" stroke="none"/></svg>',
+  email:'<svg viewBox="0 0 16 16"><path d="M3 3h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM2.6 4.9L8 8.5l5.4-3.6v1.4L8 9.9 2.6 6.3z" fill="currentColor" fill-rule="evenodd" stroke="none"/></svg>'
 };
 const socials = [
   ["Email", "mailto:" + SITE.email, icons.email, false],
