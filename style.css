@@ -178,8 +178,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
   /* On big screens the panels use the full width (no 1600px cap), so they don't get tall and thin on 1440p/4K monitors;
      the width is only capped on very wide screens, where the pictures would otherwise get wider than 4:5 */
   body[data-page="home"] main{max-width:calc((100svh - 300px) * .8 * 3 + 300px);padding:0 clamp(24px,4vw,100px)}
-  /* a bit more white space around and between the panels */
-  body[data-page="home"] .panels{gap:clamp(16px,2.4vw,48px)}
+  /* same 12px gap between panels as between photos on the Photography page */
+  body[data-page="home"] .panels{gap:12px}
   body[data-page="home"] header{margin-bottom:clamp(16px,2vw,40px)}
   body[data-page="home"] .panels{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr);padding-bottom:0}
   body[data-page="home"] .panel{display:flex;flex-direction:column;min-height:0}
