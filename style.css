@@ -281,5 +281,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Instrument Sans for text; titles in Instrument Serif capitals (one weight, no fake bold) */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Instrument Serif",Georgia,serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+/* Instrument Sans for text; titles in Instrument Serif, normal case (one weight, no fake bold) */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0}
