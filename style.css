@@ -282,5 +282,5 @@ body.zoomed.grabbing #vStage img{cursor:grabbing}
   .photos{--gap:6px}
 }
 
-/* Inter for text; titles in DM Serif Display, normal case (one weight, no fake bold) */
-.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:0}
+/* Inter everywhere; titles bold, normal case */
+.name,.page-title,.panel-text h2,.vtitle,.about-name{font-family:"Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-0.01em}
