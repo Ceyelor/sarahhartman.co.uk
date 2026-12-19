@@ -55,7 +55,7 @@ header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-betwe
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);box-shadow:none}
 html,body{overflow-x:clip}
 .brand,.right{display:flex;align-items:center}
-.name{font-size:20px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
+.name{font-size:26px;font-weight:500;letter-spacing:-.01em;margin:0;white-space:nowrap}
 nav.tabs{display:flex;align-items:center;gap:0}
 /* Name at the top left of the bar (social icons live in the footer) */
 .right{margin-left:auto}
